@@ -115,6 +115,7 @@ namespace Afterglow.M01.EditorTools
                 door.transform.position = V(d["trigger"]); door.destination = (string)d["to"]; door.arrival = V(d["arrival"]);
                 door.requiresInteract = true; door.interactionRadius = 1.8f; door.verticalTolerance = .85f; door.fade = true; door.blockedWhenWorldClosed = door.destination == "M01_MAPA";
                 door.wrongDoor = (bool?)d["wrong"] ?? false;
+                door.requiredOpening = (int?)d["requiredOpening"] ?? -1; // E03: salida del final, abierta tras el aporte
                 if (door.destination == id && !door.wrongDoor) throw new Exception("Puerta circular sin marcar en " + id);
                 Label((string)d["name"] + "  [E]", V(d["trigger"]) + Vector3.up * ((int?)d["lights"] > 0 ? 4.0f : 3.1f));
             }
@@ -249,7 +250,10 @@ namespace Afterglow.M01.EditorTools
                 if (kind == "story")
                 {
                     var sp = go.AddComponent<M01StoryPoint>(); sp.dialogue = dialogue; sp.eventId = (string)n["event"]; sp.lineIds = lines; sp.automatic = (bool?)n["automatic"] ?? false; sp.radius = (float?)n["radius"] ?? 2.4f; sp.giftLevel = (string)n["gift"];
-                    var talk = go.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { lines.Last() }; talk.radius = 2.2f;
+                    // E19 (10 nov): las instrucciones de Platicio empiezan al entrar en la sala, sin esperar a que el jugador se acerque.
+                    if ((string)n["id"] == "PLATICIO" && sp.automatic) sp.radius = 80;
+                    // E25: un punto oculto (marca del equipo) solo habla la primera vez; no se repite con E.
+                    if (!((bool?)n["hidden"] ?? false)) { var talk = go.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { lines.Last() }; talk.radius = 2.2f; }
                 }
                 else if (kind == "quest")
                 {

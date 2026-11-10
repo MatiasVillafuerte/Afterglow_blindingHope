@@ -26,8 +26,8 @@ namespace Afterglow.M01
             if (!player || player.Dead || dialogue.IsOpen || Vector3.Distance(player.transform.position, transform.position) > interactionRadius) return;
             int missing = Mathf.Max(0, M01Progress.Quotas[quotaIndex] - data.contributions[quotaIndex]);
             if (data.worldClosed || missing == 0 || data.offerings.Count == 0) { Present(data.Offer(quotaIndex)); return; }
-            var preview = data.offerings.Where(item => !item.stolen).Take(missing).Select(item => item.kind).ToArray();
-            dialogue.BeginChoice("Unidades que se tomarán para el aporte: " + (preview.Length > 0 ? string.Join(", ", preview) : "ninguna disponible") + ".", new[] { "Entregar", "Cancelar" }, selection =>
+            // E04: la confirmación no anticipa cuántas ofrendas tomará el Tío.
+            dialogue.BeginChoice("¿Entregar tus ofrendas al Tío?", new[] { "Entregar", "Cancelar" }, selection =>
             {
                 if (selection != 0) return;
                 // Commit only after confirmation, before presentation; held input cannot duplicate it.
@@ -38,7 +38,37 @@ namespace Afterglow.M01
         {
             dialogue.BeginResolved(result.lineId, result.missing);
             if (result.rejected > 0) StartCoroutine(Reprimand());
+            if (result.lineId == "ALT.13" || result.lineId == "ALT.07") StartCoroutine(PlaticioHint());
         }
+        /// <summary>E04: Platicio sugiere preguntar a la lectora de coca cuando las ofrendas no alcanzan.</summary>
+        IEnumerator PlaticioHint()
+        {
+            yield return null; while (dialogue.IsOpen) yield return null;
+            dialogue.Begin(new[] { "ALT.14", "ALT.15" });
+        }
+        /// <summary>Espera a que no haya otro diálogo abierto (Begin se ignora si lo hay) y reintenta; así una escena no queda colgada.</summary>
+        IEnumerator Talk(params string[] lines)
+        {
+            bool done = false;
+            for (int tries = 0; tries < 600 && !done; tries++)
+            {
+                while (dialogue.IsOpen) yield return null;
+                dialogue.Begin(lines, () => done = true);
+                if (dialogue.IsOpen || done) break;
+                yield return null;
+            }
+            while (!done) yield return null;
+        }
+        static IEnumerator Fade(CanvasGroup fade, float to, float seconds = .35f)
+        {
+            if (!fade) yield break; fade.transform.SetAsLastSibling(); float from = fade.alpha;
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) { fade.alpha = Mathf.Lerp(from, to, t / seconds); yield return null; }
+            fade.alpha = to;
+        }
+        /// <summary>Sprite del minero que aparece en la escena de desbloqueo; si falta, se toma el de un minero de la sala.</summary>
+        public Sprite minerSprite;
+        /// <summary>Verdadero mientras duran la escena de desbloqueo (E02) y la pantalla de nivel completado (E06).</summary>
+        public static bool Unlocking { get; private set; }
         IEnumerator Reprimand()
         {
             var player = FindAnyObjectByType<AfterglowPlayer>();
@@ -53,13 +83,43 @@ namespace Afterglow.M01
             }
             Destroy(stone);
         }
+        /// <summary>
+        /// E02 y E06: tras el mensaje del altar, corte a negro y aparece el minero del final del nivel (ALT.17); otro corte
+        /// y Platicio celebra (ALT.19); después la pantalla de nivel completado queda congelada hasta pulsar E.
+        /// </summary>
         IEnumerator Open()
         {
-            opening = true;
-            yield return new WaitForSeconds(2);
-            while (dialogue.IsOpen) yield return null;
-            if (M01Session.Instance.data.TryOpen(quotaIndex)) dialogue.Begin(new[] { "ALT.11" });
-            opening = false;
+            opening = true; Unlocking = true;
+            yield return new WaitForSeconds(.5f);
+            while (dialogue.IsOpen || M01KeyItemCelebration.Playing) yield return null;
+            if (!M01Session.Instance.data.TryOpen(quotaIndex)) { opening = false; Unlocking = false; yield break; }
+            var player = FindAnyObjectByType<AfterglowPlayer>();
+            var rules = player ? player.GetComponent<M01PlayerRules>() : null; var fade = rules ? rules.fade : null;
+            if (rules) rules.scriptedControl = true;
+            yield return Fade(fade, 1);
+            var miner = SpawnMiner(player);
+            yield return Fade(fade, 0);
+            yield return Talk("ALT.17");
+            yield return Fade(fade, 1);
+            if (miner) Destroy(miner);
+            yield return Fade(fade, 0);
+            yield return Talk("ALT.19");
+            if (rules) rules.scriptedControl = false;
+            M01KeyItemCelebration.LevelComplete();
+            yield return null; while (M01KeyItemCelebration.Playing) yield return null;
+            Unlocking = false; opening = false;
+        }
+        GameObject SpawnMiner(AfterglowPlayer player)
+        {
+            if (!player) return null;
+            Sprite sprite = minerSprite; Vector3 scale = Vector3.one; Quaternion rotation = Quaternion.identity;
+            if (!sprite)
+                foreach (var r in FindObjectsByType<SpriteRenderer>())
+                    if (r.sprite && r.sprite.name.Contains("Minero") && !r.GetComponentInParent<AfterglowPlayer>()) { sprite = r.sprite; scale = r.transform.lossyScale; rotation = r.transform.rotation; break; }
+            if (!sprite) return null;
+            var go = new GameObject("Minero del final (escena de desbloqueo)"); var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite;
+            go.transform.SetPositionAndRotation(player.transform.position + Vector3.right * 1.5f, rotation); go.transform.localScale = scale; sr.flipX = true;
+            return go;
         }
     }
 }

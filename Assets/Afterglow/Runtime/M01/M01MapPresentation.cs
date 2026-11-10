@@ -104,14 +104,15 @@ namespace Afterglow.M01
                 checks[i].enabled = investigated;
                 locks[i].enabled = !available;
                 labels[i].color = available ? new Color(.98f, .93f, .8f) : new Color(.72f, .68f, .62f);
-                routes[i].color = available ? new Color(1f, .82f, .3f, .55f) : new Color(.3f, .28f, .27f, .35f);
+                // E34: la línea guía entre nodos ya no se dibuja; se conserva el objeto por si otro sistema lo usa.
+                routes[i].enabled = false;
             }
             title.text = "N" + (focus + 1) + " · " + M01RouteMap.Names[focus];
             bool open = M01RouteMap.Available(data, focus);
             if (focus < 5)
                 state.text = (open ? "<color=#2F7D57><b>Disponible</b></color>" : "<color=#8A3A2A><b>Cerrado</b></color>") +
                     "   ·   Investigación de N" + (focus + 1) + ": " + (data.investigated[focus] ? "<color=#2F7D57>completa</color>" : "pendiente") +
-                    "   ·   Aporte para abrir N" + (focus + 2) + ": " + data.contributions[focus] + " / " + M01Progress.Quotas[focus];
+                    "   ·   Aporte para abrir N" + (focus + 2) + ": " + (data.opened[focus] ? "<color=#2F7D57>completo</color>" : "pendiente");
             else state.text = (open ? "<color=#2F7D57><b>Disponible</b></color>" : "<color=#8A3A2A><b>Cerrado</b></color>") + "   ·   Rescate y batalla final. No tiene cuota posterior.";
             if (focus == 0) requirement.text = open ? "Entrada al refugio con el altar compartido." : "Completa el encargo del capitán.";
             else
@@ -119,7 +120,7 @@ namespace Afterglow.M01
                 int p = focus - 1;
                 string Mark(bool ok) => ok ? "<color=#2F7D57><b>[listo]</b></color>" : "<color=#B0402C><b>[falta]</b></color>";
                 requirement.text = open ? (M01RouteMap.HasScene(focus) ? "Entrada lista desde el acceso." : "<color=#8A5A1A>Entrada en producción.</color>")
-                    : "Para abrir: " + Mark(data.investigated[p]) + " investigar el final de N" + focus + "   " + Mark(data.contributions[p] >= M01Progress.Quotas[p]) + " aporte de N" + focus + " en el altar (" + data.contributions[p] + " / " + M01Progress.Quotas[p] + ")";
+                    : "Para abrir: " + Mark(data.investigated[p]) + " investigar el final de N" + focus + "   " + Mark(data.contributions[p] >= M01Progress.Quotas[p]) + " aporte de N" + focus + " en el altar";
             }
             if (!string.IsNullOrEmpty(message)) requirement.text = message;
             instructions.text = "Flechas · elegir     [E] entrar" + (canReturn ? "\n[Esc] volver al acceso" : "");

@@ -29,7 +29,7 @@ public sealed class N3PlayChecks : M01RouteRunner
         CompleteBefore(3);
         yield return EnterFromMap(3); if (SceneId != "N03S01") yield break;
         yield return Capture("01_Bocamina");
-        yield return Walk(-4.5f, -3.2f); yield return Speak();
+        yield return Speak(); yield return Walk(-5.4f, -3.2f); yield return Speak(); // 10 nov: Platicio habla al entrar (E19) y es sólido (E18)
         Check("Platicio explica el código de faroles (N3.01–02) y evalúa su regalo", Data.events.Contains("N3.INTRO") && Data.events.Any(e => e.StartsWith("PLATICIO.REGALO.N3.")));
         yield return Walk(-4, 0.4f); yield return Walk(-4, 2f, true); yield return Walk(-4, 3.5f);
         Check("Ofrenda de la terraza de la bocamina", Data.collectedStaticIds.Contains("EXP.N03S01.0"));

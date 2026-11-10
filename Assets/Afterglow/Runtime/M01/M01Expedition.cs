@@ -85,7 +85,7 @@ namespace Afterglow.M01
                     root.name = "Botín restaurado"; root.transform.position = item.position;
                     root.transform.localScale = Vector3.one * .3f;
                     root.GetComponent<Renderer>().sharedMaterial = lootMaterial;
-                    var loot = root.AddComponent<M01Loot>(); loot.kind = item.kind;
+                    var loot = root.AddComponent<M01Loot>(); loot.kind = item.kind; M01EnemyLoot.Tint(root, item.kind);
                     loot.amount = item.amount; loot.remaining = item.remaining;
                 }
             }
@@ -132,7 +132,8 @@ namespace Afterglow.M01
             if (enter && !data.expeditionActive)
             {
                 data.expeditionAttempt++; data.expeditionActive = true;
-                foreach(var quest in data.quests)if((quest.id=="Q01"||quest.id=="Q07"||quest.id=="Q10")&&quest.attempt!=data.expeditionAttempt){quest.active=quest.paid=false;quest.count=0;quest.attempt=data.expeditionAttempt;}
+                // E27 (10 nov): un encargo cobrado no vuelve a ofrecerse.
+                foreach(var quest in data.quests)if((quest.id=="Q01"||quest.id=="Q07"||quest.id=="Q10")&&!quest.paid&&quest.attempt!=data.expeditionAttempt){quest.active=quest.paid=false;quest.count=0;quest.attempt=data.expeditionAttempt;}
                 data.rooms.RemoveAll(r => r.id.StartsWith("N"));
                 data.collectedStaticIds.RemoveAll(id => id.StartsWith("EXP."));
             }

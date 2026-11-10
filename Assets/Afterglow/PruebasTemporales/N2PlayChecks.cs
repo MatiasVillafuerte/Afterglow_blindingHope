@@ -39,6 +39,9 @@ public sealed class N2PlayChecks : MonoBehaviour
     IEnumerator Walk(float x, float z, bool jump = false, float timeout = 12)
     {
         float end = Now + timeout; bool reached = false, jumpSent = !jump;
+        // 10 nov: Platicio y los mineros son sólidos (E18). Si el paso recto choca de frente con uno, se rodea como haría
+        // un jugador: tras 0,5 s sin avanzar se da un paso lateral, alternando el lado.
+        Vector3 lastPos = Player.transform.position; float checkAt = Now + .5f; int side = 1;
         while (Now < end && !Player.Dead)
         {
             if (Dialogue && Dialogue.IsOpen) { Keys(); yield return Speak(); end = Now + timeout; }
@@ -46,6 +49,18 @@ public sealed class N2PlayChecks : MonoBehaviour
             if (d.magnitude < .25f) { reached = true; break; }
             Key h = Mathf.Abs(d.x) < .15f ? Key.None : d.x > 0 ? Key.RightArrow : Key.LeftArrow;
             Key v = Mathf.Abs(d.y) < .15f ? Key.None : d.y > 0 ? Key.UpArrow : Key.DownArrow;
+            if (Now >= checkAt)
+            {
+                var moved = Player.transform.position - lastPos; moved.y = 0; lastPos = Player.transform.position; checkAt = Now + .5f;
+                bool npcAhead = Physics.OverlapSphere(Player.transform.position + new Vector3(d.normalized.x, .9f, d.normalized.y) * .7f, .45f).Any(c => c.attachedRigidbody && c.attachedRigidbody.isKinematic && !c.GetComponentInParent<AfterglowEnemy>() && !c.GetComponentInParent<AfterglowPlayer>());
+                if (moved.magnitude < .05f && npcAhead)
+                {
+                    Key sk = Mathf.Abs(d.x) >= Mathf.Abs(d.y) ? (side > 0 ? Key.DownArrow : Key.UpArrow) : (side > 0 ? Key.LeftArrow : Key.RightArrow); side = -side;
+                    for (float until = Now + .45f; Now < until;) { Keys(sk); yield return null; }
+                    for (float until = Now + .35f; Now < until;) { Keys(h, v); yield return null; }
+                    continue;
+                }
+            }
             if (!jumpSent && Player.Grounded) { Keys(h, v, Key.Space); jumpSent = true; } else Keys(h, v);
             yield return null;
         }
@@ -85,6 +100,19 @@ public sealed class N2PlayChecks : MonoBehaviour
     /// Espera a que el texto del diálogo termine de escribirse: la primera E sobre un texto a medias solo lo completa, y el
     /// texto avanza en tiempo real, así que con el editor lento una espera fija deja la E sin elegir la opción.
     /// </summary>
+    readonly System.Collections.Generic.HashSet<string> seenLines = new System.Collections.Generic.HashSet<string>();
+    /// <summary>10 nov: conversa hasta que no quede diálogo, escena de desbloqueo ni celebración.</summary>
+    IEnumerator Converse(float idle = .8f, float timeout = 45)
+    {
+        float quiet = 0;
+        for (float end = Now + timeout; Now < end;)
+        {
+            if (Dialogue && Dialogue.IsOpen) { quiet = 0; seenLines.Add(Dialogue.CurrentId); yield return WaitTyped(); yield return Tap(Key.E); }
+            else if (M01KeyItemCelebration.Playing) { quiet = 0; if (M01KeyItemCelebration.Phase == "Hold") { yield return new WaitForSecondsRealtime(.8f); yield return Tap(Key.E); } else yield return null; }
+            else if (M01Altar.Unlocking) { quiet = 0; yield return null; }
+            else { quiet += Time.unscaledDeltaTime; if (quiet > idle) yield break; yield return null; }
+        }
+    }
     IEnumerator WaitTyped(float timeout = 5)
     {
         yield return null;
@@ -270,20 +298,29 @@ public sealed class N2PlayChecks : MonoBehaviour
         Check("Ofrenda de la orilla norte", d.collectedStaticIds.Contains("EXP.N02S05.0"));
         yield return Walk(-4, 6.4f); yield return Walk(-4, 8, true); yield return Walk(-4, 10, true); yield return Walk(-2.5f, 11.8f, true);
         yield return Capture("09_Galeria_derrumbe");
-        yield return Walk(-1.6f, 11.8f); yield return Tap(Key.E); yield return Speak();
+        yield return Walk(-.5f, 11.3f); yield return Tap(Key.E); yield return Speak(); // 10 nov: el minero es sólido (E18)
         Check("Investigación de N2 registrada", d.investigated[1]);
         report += $"\nRuta N2 automatizada hasta investigar: {Now - started:F1} s (incluye diálogos, capturas y combates).\n";
 
-        // Teléfono, altar compartido y apertura de N3.
+        // 10 nov (E01–E06): teléfono al inicio de N2, salida al selector, N1, altar, escena de desbloqueo y «Nivel completado».
         int before = d.offerings.Count(o => !o.stolen);
-        Check("Ofrendas legítimas suficientes para la cuota 5: " + before, before >= 5);
-        yield return Tap(Key.T); yield return Speak();
-        yield return Arrival("N01S01"); if (SceneId != "N01S01") yield break;
-        Check("El teléfono vuelve al refugio sin cambiar el nivel de la expedición", d.currentLevel == 2);
-        yield return Walk(4, -4.4f); yield return Tap(Key.E); yield return Speak();
-        float deadline = Now + 10; while (!d.opened[1] && Now < deadline) { if (Dialogue && Dialogue.IsOpen) yield return Speak(); yield return null; }
+        Check($"Ofrendas legítimas suficientes para la cuota {M01Progress.Quotas[1]}: {before}", before >= M01Progress.Quotas[1]);
+        for (int attempt = 0; attempt < 3 && !(Dialogue && Dialogue.IsOpen); attempt++) { yield return new WaitForSecondsRealtime(.3f); yield return Tap(Key.T); yield return new WaitForSecondsRealtime(.2f); }
         yield return Speak();
-        Check("Altar compartido acredita 5 en la cuota de N2 y abre N3", d.contributions[1] == 5 && d.opened[1]);
+        yield return Arrival("N02S01"); if (SceneId != "N02S01") yield break;
+        Check("El teléfono vuelve al inicio de N2 sin cambiar el nivel de la expedición", d.currentLevel == 2);
+        var exit = FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).FirstOrDefault(x => x.destination == "M01_MAPA" && x.requiredOpening < 0);
+        if (exit) { yield return Walk(exit.transform.position.x, exit.transform.position.z + .6f); yield return Tap(Key.E); }
+        yield return Arrival("M01_MAPA"); if (SceneId != "M01_MAPA") yield break;
+        map = FindAnyObjectByType<M01RouteMap>(); yield return new WaitForSecondsRealtime(.5f);
+        for (int guard = 0; map && map.Focused != 0 && guard < 4; guard++) yield return Tap(Key.LeftArrow);
+        yield return Tap(Key.E); yield return Arrival("N01S01"); if (SceneId != "N01S01") yield break;
+        yield return Converse();
+        yield return Walk(4, -4.4f); yield return Tap(Key.E);
+        int shown = M01KeyItemCelebration.LevelsShown; seenLines.Clear();
+        yield return Converse(1.5f, 120);
+        Check($"Altar compartido acredita {M01Progress.Quotas[1]} en la cuota de N2 y abre N3", d.contributions[1] == M01Progress.Quotas[1] && d.opened[1]);
+        Check("Escena de desbloqueo (ALT.17, ALT.19) y «Nivel completado»", seenLines.Contains("ALT.17") && seenLines.Contains("ALT.19") && M01KeyItemCelebration.LevelsShown == shown + 1);
         yield return Walk(-1, -6.6f); yield return Tap(Key.E);
         yield return Arrival("M01_MAPA");
         map = FindAnyObjectByType<M01RouteMap>();

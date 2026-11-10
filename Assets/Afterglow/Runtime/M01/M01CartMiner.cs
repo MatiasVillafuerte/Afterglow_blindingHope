@@ -49,8 +49,8 @@ namespace Afterglow.M01
             if (Data.events.Contains(rewardEvent)) { dialogue.BeginText("Minero del andén", minerals + " minerales. Buen viaje; la recompensa ya te la había dado."); return; }
             Data.events.Add(rewardEvent);
             int missing = Mathf.Max(0, M01Progress.Quotas[4] - Data.contributions[4]);
-            int held = Data.offerings.Count(o => !o.stolen);
-            int give = Mathf.Max(0, missing - held);
+            // E05: el premio iguala lo que pide el Tío para N5, sin descontar lo que ya se lleva encima.
+            int give = missing;
             for (int i = 0; i < give; i++) Data.CollectOffering("N5.PREMIO." + i, "Coca", false);
             dialogue.Begin(new[] { "N5.04" });
         }

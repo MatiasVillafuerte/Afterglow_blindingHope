@@ -38,6 +38,10 @@ namespace Afterglow.M01
         void OnEnable() { M01Progress.Acquired += OnAcquired; }
         void OnDisable() { M01Progress.Acquired -= OnAcquired; Playing = false; Phase = "Idle"; }
         void OnAcquired(string name, int count, bool keyItem) { if (keyItem) { pending.Enqueue(name); if (!Playing) StartCoroutine(Run()); } }
+        const string LevelToken = "#NIVEL_COMPLETADO";
+        /// <summary>E06: «Nivel completado». Pose de victoria del personaje activo con los rayos de objeto clave; queda congelado hasta pulsar E.</summary>
+        public static void LevelComplete() { if (!instance) Install(); instance.pending.Enqueue(LevelToken); if (!Playing) instance.StartCoroutine(instance.Run()); Playing = true; }
+        public static int LevelsShown { get; private set; }
 
         IEnumerator Run()
         {
@@ -77,8 +81,16 @@ namespace Afterglow.M01
             var focus = player.transform.position + Vector3.up * (headTop + .1f);
             var closePosition = focus - startRotation * Vector3.forward * 6.2f;
 
+            bool level = name == LevelToken; float size = level ? 3.4f : 1;
             var item = BuildItem(player, name, headTop);
-            var banner = BuildBanner(name);
+            var banner = BuildBanner(level ? null : name);
+            if (level)
+            {
+                // Rayos grandes detrás del personaje en lugar de un icono sobre la cabeza.
+                item.icon.gameObject.SetActive(false);
+                item.root.transform.position = player.transform.position + Vector3.up * (headTop * .55f) + cam.transform.forward * .4f;
+                item.glow.GetComponent<SpriteRenderer>().sortingOrder = -5;
+            }
             var interact = new InputAction("Skip celebration", InputActionType.Button, "<Keyboard>/e"); bool skip = false;
             interact.performed += _ => skip = true; interact.Enable();
 
@@ -88,19 +100,19 @@ namespace Afterglow.M01
                 float k = Mathf.SmoothStep(0, 1, t / ZoomIn);
                 cam.transform.position = Vector3.Lerp(startPosition, closePosition, k);
                 armBlend = Mathf.Clamp01(t / Raise);
-                Animate(item, banner, t, Mathf.Clamp01((t - .15f) / .3f));
+                Animate(item, banner, t, Mathf.Clamp01((t - .15f) / .3f), size);
                 yield return null;
             }
             cam.transform.position = closePosition; armBlend = 1;
             Phase = "Hold"; skip = false;
-            for (float t = 0; t < Hold && !(skip && t > MinHold); t += Time.unscaledDeltaTime) { Animate(item, banner, ZoomIn + t, 1); yield return null; }
+            for (float t = 0; level ? !(skip && t > .6f) : t < Hold && !(skip && t > MinHold); t += Time.unscaledDeltaTime) { Animate(item, banner, ZoomIn + t, 1, size); yield return null; }
             Phase = "ZoomOut";
             for (float t = 0; t < ZoomOut; t += Time.unscaledDeltaTime)
             {
                 float k = Mathf.SmoothStep(0, 1, t / ZoomOut);
                 cam.transform.SetPositionAndRotation(Vector3.Lerp(closePosition, startPosition, k), startRotation);
                 armBlend = 1 - k;
-                Animate(item, banner, 3, 1 - k);
+                Animate(item, banner, 3, 1 - k, size);
                 yield return null;
             }
             interact.Dispose();
@@ -108,7 +120,7 @@ namespace Afterglow.M01
             armBlend = 0; ApplyArms();
             Destroy(item.root); Destroy(banner.root);
             if (modal) dialogue.ReleaseModal(); else Time.timeScale = previousScale <= 0 ? 1 : previousScale;
-            Played++;
+            if (level) LevelsShown++; else Played++;
         }
 
         void LateUpdate() { if (Playing) ApplyArms(); }
@@ -169,22 +181,24 @@ namespace Afterglow.M01
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             label.transform.SetParent(panel.transform, false);
             var text = label.GetComponent<TextMeshProUGUI>();
-            text.text = "Conseguiste <color=#FFC94F><b>" + name + "</b></color>"; text.fontSize = 46; text.alignment = TextAlignmentOptions.Center; text.color = new Color(.97f, .95f, .9f);
+            bool level = name == null;
+            text.text = level ? "<color=#FFC94F><b>¡Nivel completado!</b></color>\n<size=55%>[E] Continuar</size>" : "Conseguiste <color=#FFC94F><b>" + name + "</b></color>"; text.fontSize = level ? 66 : 46; text.alignment = TextAlignmentOptions.Center; text.color = new Color(.97f, .95f, .9f);
             text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             var l = (RectTransform)label.transform; l.anchorMin = Vector2.zero; l.anchorMax = Vector2.one; l.offsetMin = l.offsetMax = Vector2.zero;
             text.ForceMeshUpdate();
-            rect.sizeDelta = new Vector2(text.preferredWidth + 90, 92);
+            rect.sizeDelta = new Vector2(text.preferredWidth + 90, level ? 180 : 92);
+            if (level) rect.anchoredPosition = new Vector2(0, 330);
             var group = root.GetComponent<CanvasGroup>(); group.alpha = 0;
             return new Visual { root = root, group = group, panel = rect };
         }
 
-        static void Animate(Visual item, Visual banner, float t, float visibility)
+        static void Animate(Visual item, Visual banner, float t, float visibility, float size = 1)
         {
             var cam = Camera.main;
             if (cam) item.root.transform.rotation = cam.transform.rotation;
             float pop = Mathf.Clamp01(t / .3f);
             float scale = (pop < 1 ? Mathf.Lerp(.2f, 1.15f, pop) : 1 + Mathf.Sin(t * 4) * .04f) * visibility;
-            item.root.transform.localScale = Vector3.one * Mathf.Max(.001f, scale);
+            item.root.transform.localScale = Vector3.one * Mathf.Max(.001f, scale * size);
             item.glow.localRotation = Quaternion.Euler(0, 0, t * 40);
             item.glow.localScale = Vector3.one * (1.2f + Mathf.Sin(t * 5) * .1f);
             banner.group.alpha = visibility;

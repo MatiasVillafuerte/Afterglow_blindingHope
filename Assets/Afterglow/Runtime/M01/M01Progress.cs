@@ -38,7 +38,8 @@ namespace Afterglow.M01
             new M01Member { id = "HIJO", health = 14, maxHealth = 14 }
         };
         public M01Member Active => members[activeMember];
-        public static readonly int[] Quotas = { 3, 5, 7, 9, 12 };
+        /// <summary>Cuotas ocultas (E05, 10 nov): +20 % redondeado hacia arriba sobre 3, 5, 7, 9 y 12. Solo la lectora de coca las revela.</summary>
+        public static readonly int[] Quotas = { 4, 6, 9, 11, 15 };
         public int currentLevel = 1;
         public int lastMapNode=1;
         public bool pickaxeOwned, expeditionActive;
@@ -122,7 +123,8 @@ namespace Afterglow.M01
             }
             result.missing = Quotas[index] - contributions[index];
             result.canOpen = result.missing == 0 && investigated[index] && !opened[index];
-            result.lineId = result.rejected > 0 ? (count > 0 ? "ALT.07" : "ALT.05") : result.missing > 0 ? (count > 0 ? "ALT.02" : "ALT.01") : offerings.Count > 0 ? "ALT.08" : "ALT.03";
+            // E04: ningún texto dice cuánto falta. Las insuficientes usan ALT.13 y Platicio sugiere a la lectora de coca.
+            result.lineId = result.rejected > 0 ? (count > 0 ? "ALT.07" : "ALT.05") : result.missing > 0 ? (count > 0 ? "ALT.13" : "ALT.01") : offerings.Count > 0 ? "ALT.08" : "ALT.03";
             return result;
         }
         public bool TryOpen(int index)

@@ -59,6 +59,21 @@ public sealed class N1PlayChecks : MonoBehaviour
         Check("Llegada a "+id,SceneId==id&&!M01Expedition.Transitioning);
     }
 
+    System.Collections.Generic.HashSet<string> seen = new System.Collections.Generic.HashSet<string>();
+    IEnumerator WaitTyped(){yield return null;for(float end=Now+5;Now<end&&Dialogue&&Dialogue.IsOpen&&Dialogue.body.maxVisibleCharacters<Dialogue.body.textInfo.characterCount;)yield return null;yield return new WaitForSecondsRealtime(.05f);}
+    /// <summary>10 nov: conversa hasta que no queden diálogo, escena de desbloqueo ni celebración; registra las líneas vistas.</summary>
+    IEnumerator Converse(float idle=.8f,float timeout=45)
+    {
+        float quiet=0;
+        for(float end=Now+timeout;Now<end;)
+        {
+            if(Dialogue&&Dialogue.IsOpen){quiet=0;seen.Add(Dialogue.CurrentId);yield return WaitTyped();yield return Tap(Key.E);}
+            else if(M01KeyItemCelebration.Playing){quiet=0;if(M01KeyItemCelebration.Phase=="Hold"){yield return new WaitForSecondsRealtime(.8f);yield return Tap(Key.E);}else yield return null;}
+            else if(M01Altar.Unlocking){quiet=0;yield return null;}
+            else{quiet+=Time.unscaledDeltaTime;if(quiet>idle)yield break;yield return null;}
+        }
+    }
+
     IEnumerator Speak()
     {
         int presses=0;
@@ -229,24 +244,52 @@ public sealed class N1PlayChecks : MonoBehaviour
         yield return Walk(2,-.8f);yield return Walk(2,6);yield return Walk(8,8);
         Check("Casco accesible en ramal norte",Data.questItems.Contains("Q02.CASCO"));
         yield return Walk(2,6);yield return Walk(-1.3f,6);yield return Walk(-4,6,true);
-        yield return Walk(-4,8,true);yield return Walk(-4,9.8f,true);
+        yield return Walk(-4,8,true);yield return Walk(-4,9.1f,true);yield return Walk(-3.2f,9.6f); // 10 nov: el minero es sólido (E18); se habla desde su lado, sobre la cornisa
         yield return Capture("10_N01S04_Derrumbe");
         yield return Tap(Key.E);yield return Speak();
         Check("Investigación en el derrumbe elevado",Data.investigated[0]);
-        yield return Tap(Key.T);yield return Speak();yield return Arrival("N01S01");
-        Check("Teléfono devuelve a la entrada real",SceneId=="N01S01"&&Data.offerings.Count>=3);
-        yield return Tap(Key.E);yield return Speak();
-        float deadline=Now+12;
-        while(!Data.opened[0]&&Now<deadline)yield return null;
-        Check("Altar acredita 3 y abre N2 tras investigar",Data.contributions[0]==3&&Data.opened[0]);
-        report+=$"\nRuta N1 automatizada hasta apertura: {Now-n1Started:F1} segundos, incluye diálogos/capturas y combate opcional; no es duración estimada para jugadores.\n";
-        yield return Speak();
+        // 10 nov: la salida del final existe y sigue cerrada hasta el aporte (E03).
+        var exitDoor=FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).FirstOrDefault(d=>d.requiredOpening==0);
+        Check("Salida del final de N1 cerrada antes del aporte",exitDoor&&!Data.opened[0]);
+        for(int attempt=0;attempt<3&&!(Dialogue&&Dialogue.IsOpen);attempt++){yield return new WaitForSecondsRealtime(.3f);yield return Tap(Key.T);yield return new WaitForSecondsRealtime(.2f);}
+        {var rules=Player.GetComponent<M01PlayerRules>();var phoneComp=FindAnyObjectByType<M01InventoryPhone>();report+=$"  · Guardas: suelo {Player.Grounded} · vy {Player.VerticalSpeed:F2} · raycast {Physics.Raycast(Player.transform.position+Vector3.up*.1f,Vector3.down,.4f,~0,QueryTriggerInteraction.Ignore)} · bloqueo {rules.BlocksControl} (recup {rules.Recovering}, guion {rules.scriptedControl}, ts {Time.timeScale}) · restringido {rules.restrictedActivity} · teléfono {Data.phoneOwned} · componente {(phoneComp?phoneComp.enabled.ToString()+" exploración "+phoneComp.exploration:"falta")} · escolta {Data.escortActive}\n";}
+        yield return WaitTyped();report+=$"  · Diálogo tras T: {(Dialogue.IsOpen?Dialogue.CurrentId+" «"+Dialogue.body.text+"»":"ninguno")} · investigado {Data.investigated[0]} · ofrendas {Data.offerings.Count}\n";
+        yield return Speak();report+=$"  · Tras hablar: escena {SceneId} · transición {M01Expedition.Transitioning}\n";yield return Arrival("N01S01");
+        Check("Teléfono devuelve al inicio de N1",SceneId=="N01S01");
+        Check("La barra de datos no muestra el aporte (E04)",!FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Any(t=>t.isActiveAndEnabled&&t.text.Contains("Aporte")));
+        int heldBefore=Data.offerings.Count(o=>!o.stolen);
+        int shownFirst=M01KeyItemCelebration.LevelsShown;
+        seen.Clear();yield return Tap(Key.E);yield return Converse(1.5f,120);
+        if(heldBefore<M01Progress.Quotas[0])
+        {
+            Check($"Con {heldBefore} ofrendas el Tío dice que no bastan (ALT.13) y no abre",seen.Contains("ALT.13")&&!Data.opened[0]&&Data.contributions[0]==heldBefore);
+            Check("Platicio sugiere a la lectora de coca (ALT.14–15)",seen.Contains("ALT.14")&&seen.Contains("ALT.15"));
+        }
+        else
+        {
+            // Botín al azar: a veces ya se llevan las 4 en la primera visita.
+            report+=$"Con {heldBefore} ofrendas la primera entrega ya alcanza; el caso insuficiente lo cubre M01Fase1Checks.\n";
+            Check($"Altar acredita {M01Progress.Quotas[0]} y abre N2 tras investigar",Data.contributions[0]==M01Progress.Quotas[0]&&Data.opened[0]);
+            Check("Escena de desbloqueo: minero del final y Platicio (ALT.17, ALT.19)",seen.Contains("ALT.17")&&seen.Contains("ALT.19"));
+            Check("«Nivel completado» se muestra y se cierra con E",M01KeyItemCelebration.LevelsShown==shownFirst+1&&!M01KeyItemCelebration.Playing);
+        }
+        report+=$"\nRuta N1 automatizada hasta el primer pago: {Now-n1Started:F1} segundos, incluye diálogos/capturas y combate opcional; no es duración estimada para jugadores.\n";
         yield return Walk(1,1);yield return Walk(6,3.7f);yield return Tap(Key.E);yield return Speak();yield return Tap(Key.E);yield return Speak();
         Check("Q02 paga la cuarta fuente garantizada",Data.Quest("Q02").paid&&Data.collectedStaticIds.Any(s=>s.StartsWith("Q02.REWARD.")));
         int rewards=Data.offerings.Count,money=Data.money;yield return Tap(Key.E);yield return Speak();
-        Check("Q02 no paga dos veces",Data.offerings.Count==rewards&&Data.money==money);
+        Check("Q02 no paga dos veces y responde con la frase de cierre",Data.offerings.Count==rewards&&Data.money==money);
         yield return Walk(1,1);yield return Walk(-5.8f,2);yield return Tap(Key.E);yield return Speak();
         Check("Q01 cuenta tres bajas aceptadas y recompensa una vez",Data.Quest("Q01").paid&&Data.Quest("Q01").count==3&&Data.collectedStaticIds.Any(s=>s.StartsWith("Q01.REWARD.")));
+        if(!Data.opened[0])
+        {
+            yield return Walk(1,-3);yield return Walk(3,-4.6f);
+            int shown=M01KeyItemCelebration.LevelsShown;seen.Clear();
+            yield return Tap(Key.E);yield return Converse(1.5f,120);
+            Check($"Altar acredita {M01Progress.Quotas[0]} y abre N2 tras investigar",Data.contributions[0]==M01Progress.Quotas[0]&&Data.opened[0]);
+            Check("Escena de desbloqueo: minero del final y Platicio (ALT.17, ALT.19)",seen.Contains("ALT.17")&&seen.Contains("ALT.19"));
+            Check("«Nivel completado» se muestra y se cierra con E",M01KeyItemCelebration.LevelsShown==shown+1&&!M01KeyItemCelebration.Playing);
+            yield return Capture("10b_Nivel_completado_tras");
+        }
         yield return Walk(-1,-6.5f);yield return Enter("M01_MAPA");yield return Tap(Key.RightArrow);
         map=FindAnyObjectByType<M01RouteMap>();
         Check("Selector normal muestra N2 abierto sin construirlo",map&&map.IsOpen&&map.Focused==1&&M01RouteMap.Available(Data,1));

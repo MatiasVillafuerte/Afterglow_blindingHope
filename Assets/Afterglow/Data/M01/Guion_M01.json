@@ -27,27 +27,27 @@
     },
     {
       "id": "P02.02",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "¡Por fin! Perdona que llegue así. Necesito hablar con tus padres."
     },
     {
       "id": "P02.04",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "¿Siguen fuera? Mal momento. Hubo un derrumbe en la mina. Varios de mis hombres quedaron al otro lado."
     },
     {
       "id": "P02.05",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Estamos abriendo paso, pero necesitamos revisar las galerías. Tú has aprendido de los mejores. Sabrás moverte ahí dentro."
     },
     {
       "id": "P02.07",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Bien. Mi hijo conoce el acceso. Te explicará el recorrido. Y tú procura que no pierda tiempo dándole vueltas a todo."
     },
     {
       "id": "N1A.01",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Acompáñalo hasta la entrada. Y esta vez habla claro."
     },
     {
@@ -57,7 +57,7 @@
     },
     {
       "id": "N1A.03",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Revisar está bien. Hace falta avanzar."
     },
     {
@@ -158,12 +158,12 @@
     {
       "id": "N1D.04",
       "speaker": "Teléfono antes de terminar el recorrido",
-      "text": "¿Volver al acceso de la mina? Conservarás lo recogido. La investigación de este tramo seguirá pendiente."
+      "text": "¿Volver al inicio de este nivel? Conservarás lo recogido. La investigación del final seguirá pendiente."
     },
     {
       "id": "N1D.05",
       "speaker": "Teléfono con recorrido terminado",
-      "text": "¿Llamar para volver al acceso con lo conseguido?"
+      "text": "¿Llamar para volver al inicio de este nivel con lo conseguido?"
     },
     {
       "id": "N1D.07",
@@ -172,8 +172,8 @@
     },
     {
       "id": "ALT.01",
-      "speaker": "Sin ofrendas y con cuota pendiente",
-      "text": "Aún no tienes ofrendas para entregar. Faltan {cantidad} para completar el aporte."
+      "speaker": "Altar del Tío",
+      "text": "Aún no tienes ofrendas para entregar."
     },
     {
       "id": "ALT.02",
@@ -202,8 +202,8 @@
     },
     {
       "id": "ALT.07",
-      "speaker": "Mezcla que aún no alcanza",
-      "text": "El Tío ha conservado las ofrendas legítimas, pero ha rechazado las demás. Todavía faltan {cantidad} para completar el aporte."
+      "speaker": "Altar del Tío",
+      "text": "El Tío ha conservado las ofrendas legítimas, pero ha rechazado las demás. No fueron suficientes."
     },
     {
       "id": "ALT.08",
@@ -257,7 +257,7 @@
     },
     {
       "id": "PUE.07",
-      "speaker": "Lector de coca",
+      "speaker": "Lectora de coca",
       "text": "Puedo orientarte sobre lo que queda en estas galerías, o prepararte para el camino. Una pista cuesta una hoja de coca. Una lectura de preparación, dos."
     },
     {
@@ -607,22 +607,22 @@
     },
     {
       "id": "FIN.06",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Todos fuera. Por fin… Han hecho un buen trabajo."
     },
     {
       "id": "FIN.08",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "¿Esa marca? No. No la había visto nunca."
     },
     {
       "id": "FIN.09",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Pero mira el material. Esa máquina está hecha de oro. Aquí no tenemos fábrica ni equipos para construir algo de ese tamaño."
     },
     {
       "id": "FIN.10",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "En las cataratas viven muchos minerales de oro. Quizá reconozcan el trabajo o sepan quién podría fabricarlo. Es una pista, al menos."
     },
     {
@@ -637,7 +637,7 @@
     },
     {
       "id": "FIN.14",
-      "speaker": "Capitán de minas",
+      "speaker": "Capitán Plata",
       "text": "Lleva un registro claro. Y avisa cuando lleguéis."
     },
     {
@@ -839,6 +839,81 @@
       "id": "N4D.01",
       "speaker": "Minero de la estación",
       "text": "La vagoneta espera en la estación, pero el corte de la vía todavía no es seguro. Vuelve al altar con el aporte y abriremos el paso."
+    },
+    {
+      "id": "ALT.13",
+      "speaker": "Altar del Tío",
+      "text": "El Tío ha mirado tus ofrendas… No fueron suficientes."
+    },
+    {
+      "id": "ALT.14",
+      "speaker": "Platicio",
+      "text": "¿Qué dices? ¿Que no son suficientes ofrendas?"
+    },
+    {
+      "id": "ALT.15",
+      "speaker": "Platicio",
+      "text": "Deberías ir a preguntarle a la señora que hace lecturas de coca. Ella seguramente te ayudará."
+    },
+    {
+      "id": "ALT.17",
+      "speaker": "Minero veterano",
+      "text": "¡Ya está! Despejamos el derrumbe del fondo. El camino quedó libre; puedes seguir cuando quieras."
+    },
+    {
+      "id": "ALT.19",
+      "speaker": "Platicio",
+      "text": "¡Qué bien, logramos desbloquear el camino! Podemos seguir al siguiente nivel."
+    },
+    {
+      "id": "N0X.FIN",
+      "speaker": "Minero veterano",
+      "text": "Ya logramos desbloquear. Puedes seguir adelante."
+    },
+    {
+      "id": "PUE.13",
+      "speaker": "Lectora de coca",
+      "text": "Puedo leer cuántas ofrendas pide el Tío. Me pagas con una hoja de coca o con diez de dinero."
+    },
+    {
+      "id": "PUE.14",
+      "speaker": "Lectora de coca",
+      "text": "Las hojas dicen que el Tío pide {cuota} ofrendas para este tramo. Ya le diste {aportado}. Te faltan {faltan}."
+    },
+    {
+      "id": "PUE.15",
+      "speaker": "Lectora de coca",
+      "text": "Para leer eso necesito una hoja de coca o diez de dinero. Vuelve cuando los tengas."
+    },
+    {
+      "id": "PUE.16",
+      "speaker": "Lectora de coca",
+      "text": "El Tío ya está conforme con este tramo. No hace falta preguntar."
+    },
+    {
+      "id": "SEC.CIERRE",
+      "speaker": "Minero",
+      "text": "Gracias nuevamente por la ayuda."
+    },
+    {
+      "id": "N0X.CUR1",
+      "speaker": "Platicio",
+      "text": "¡Estás muy herida! Toma, guardaba esto para una emergencia."
+    },
+    {
+      "id": "N0X.CUR2",
+      "speaker": "Platicio",
+      "text": "No es mucho, pero te servirá para seguir."
+    },
+    {
+      "id": "FIN.02B",
+      "speaker": "Platicio",
+      "text": "¿Qué es eso?"
+    },
+    {
+      "id": "FIN.02C",
+      "speaker": "Platicio",
+      "text": "Seguramente mi papá debe saber."
     }
   ]
 }

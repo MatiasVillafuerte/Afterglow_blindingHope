@@ -42,11 +42,25 @@ public abstract class M01RouteRunner : MonoBehaviour
         while (SceneId != scene && Now < end) { if (Dialogue && Dialogue.IsOpen) yield return Speak(); else yield return null; }
     }
 
-    protected IEnumerator Door(string destination) { yield return Tap(Key.E); yield return Arrival(destination); }
+    /// <summary>10 nov: si un personaje cercano responde antes que la puerta a la misma E, se cierra la conversación y se reintenta.</summary>
+    protected IEnumerator Door(string destination)
+    {
+        string from = SceneId;
+        for (int attempt = 0; attempt < 3 && (attempt == 0 || SceneId == from); attempt++)
+        {
+            yield return Tap(Key.E);
+            for (float until = Now + 1.2f; Now < until && !M01Expedition.Transitioning && SceneId == from;) { if (Dialogue && Dialogue.IsOpen) { yield return Converse(); break; } yield return null; }
+            if (M01Expedition.Transitioning || SceneId != from) break;
+        }
+        yield return Arrival(destination);
+    }
 
     protected IEnumerator Walk(float x, float z, bool jump = false, float timeout = 12)
     {
         float end = Now + timeout; bool reached = false, jumpSent = !jump;
+        // 10 nov: Platicio y los mineros son sólidos (E18). Si el paso recto choca de frente con uno, se rodea como haría
+        // un jugador: tras 0,5 s sin avanzar se da un paso lateral, alternando el lado.
+        Vector3 lastPos = Player.transform.position; float checkAt = Now + .5f; int side = 1;
         while (Now < end && !Player.Dead)
         {
             if (Dialogue && Dialogue.IsOpen) { Keys(); yield return Speak(); end = Now + timeout; }
@@ -57,6 +71,18 @@ public abstract class M01RouteRunner : MonoBehaviour
             if (near) { Keys(); yield return Fight(near, 8, false); end = Now + timeout; continue; }
             Key h = Mathf.Abs(d.x) < .15f ? Key.None : d.x > 0 ? Key.RightArrow : Key.LeftArrow;
             Key v = Mathf.Abs(d.y) < .15f ? Key.None : d.y > 0 ? Key.UpArrow : Key.DownArrow;
+            if (Now >= checkAt)
+            {
+                var moved = Player.transform.position - lastPos; moved.y = 0; lastPos = Player.transform.position; checkAt = Now + .5f;
+                bool npcAhead = Physics.OverlapSphere(Player.transform.position + new Vector3(d.normalized.x, .9f, d.normalized.y) * .7f, .45f).Any(c => c.attachedRigidbody && c.attachedRigidbody.isKinematic && !c.GetComponentInParent<AfterglowEnemy>() && !c.GetComponentInParent<AfterglowPlayer>());
+                if (moved.magnitude < .05f && npcAhead)
+                {
+                    Key sk = Mathf.Abs(d.x) >= Mathf.Abs(d.y) ? (side > 0 ? Key.DownArrow : Key.UpArrow) : (side > 0 ? Key.LeftArrow : Key.RightArrow); side = -side;
+                    for (float until = Now + .45f; Now < until;) { Keys(sk); yield return null; }
+                    for (float until = Now + .35f; Now < until;) { Keys(h, v); yield return null; }
+                    continue;
+                }
+            }
             if (!jumpSent && Player.Grounded) { Keys(h, v, Key.Space); jumpSent = true; } else Keys(h, v);
             yield return null;
         }
@@ -106,6 +132,39 @@ public abstract class M01RouteRunner : MonoBehaviour
     /// Espera a que el texto del diálogo termine de escribirse: la primera E sobre un texto a medias solo lo completa, y el
     /// texto avanza en tiempo real, así que con el editor lento una espera fija deja la E sin elegir la opción.
     /// </summary>
+    /// <summary>
+    /// Conversa hasta que no quede diálogo, escena de desbloqueo (E02) ni celebración (E06): espera el texto escrito,
+    /// pulsa E y, en «Nivel completado», pulsa E para continuar. Registra los identificadores de línea vistos.
+    /// </summary>
+    protected System.Collections.Generic.HashSet<string> SeenLines = new System.Collections.Generic.HashSet<string>();
+    protected IEnumerator Converse(float idle = .8f, float timeout = 45)
+    {
+        float quiet = 0;
+        for (float end = Now + timeout; Now < end;)
+        {
+            if (Dialogue && Dialogue.IsOpen) { quiet = 0; SeenLines.Add(Dialogue.CurrentId); yield return WaitTyped(); yield return Tap(Key.E); }
+            else if (M01KeyItemCelebration.Playing) { quiet = 0; if (M01KeyItemCelebration.Phase == "Hold") { yield return new WaitForSecondsRealtime(.8f); yield return Tap(Key.E); } else yield return null; }
+            else if (M01Altar.Unlocking) { quiet = 0; yield return null; }
+            else { quiet += Time.unscaledDeltaTime; if (quiet > idle) yield break; yield return null; }
+        }
+    }
+    // Flechas reales del camino del selector (comprobadas el 10 nov): subir N1→N2 Derecha, N2→N3 Arriba, N3→N4 Arriba,
+    // N4→N5 Derecha, N5→N6 Derecha; bajar N2→N1 Izquierda, N3→N2 Abajo, N4→N3 Abajo, N5→N4 Izquierda, N6→N5 Izquierda.
+    static readonly Key[] MapUp = { Key.RightArrow, Key.UpArrow, Key.UpArrow, Key.RightArrow, Key.RightArrow };
+    static readonly Key[] MapDown = { Key.LeftArrow, Key.DownArrow, Key.DownArrow, Key.LeftArrow, Key.LeftArrow };
+    protected IEnumerator FocusMap(int target)
+    {
+        var map = FindAnyObjectByType<M01RouteMap>(); yield return new WaitForSecondsRealtime(.4f);
+        if (map && !map.IsOpen) { map.Open(); yield return new WaitForSecondsRealtime(.3f); }
+        for (int guard = 0; map && map.Focused != target && guard < 10; guard++)
+        {
+            int f = map.Focused;
+            yield return Tap(target > f ? MapUp[f] : MapDown[f - 1]);
+            if (map.Focused == f) foreach (var k in new[] { Key.RightArrow, Key.UpArrow, Key.LeftArrow, Key.DownArrow })
+                { yield return Tap(k); if (System.Math.Abs(map.Focused - target) < System.Math.Abs(f - target)) break; }
+        }
+    }
+
     protected IEnumerator WaitTyped(float timeout = 5)
     {
         yield return null;
@@ -145,23 +204,37 @@ public abstract class M01RouteRunner : MonoBehaviour
     protected AfterglowEnemy Enemy(string id) => FindObjectsByType<AfterglowEnemy>(FindObjectsSortMode.None).FirstOrDefault(e => e.name == id);
 
     /// <summary>Teléfono → refugio → altar compartido → selector: comprueba la apertura del nivel siguiente.</summary>
+    /// <summary>
+    /// 10 nov (E01–E06): el teléfono vuelve al inicio del nivel; se sale al selector, se entra en N1 y se paga en el
+    /// altar. La escena de desbloqueo y «Nivel completado» se recorren con E. Después, selector con el nivel siguiente.
+    /// </summary>
     protected IEnumerator PayAndOpen(int index, int quota)
     {
         int legit = Data.offerings.Count(o => !o.stolen);
         Check($"Ofrendas legítimas para la cuota {quota}: {legit}", legit >= quota - Data.contributions[index]);
-        yield return Tap(Key.T); yield return Speak();
-        yield return Arrival("N01S01"); if (SceneId != "N01S01") yield break;
-        Check("El teléfono conserva el nivel de la expedición", Data.currentLevel == index + 1);
-        yield return Walk(4, -4.4f); yield return Tap(Key.E); yield return Speak();
-        float deadline = Now + 10; while (!Data.opened[index] && Now < deadline) { if (Dialogue && Dialogue.IsOpen) yield return Speak(); yield return null; }
+        string start = "N0" + (index + 1) + "S01";
+        for (int attempt = 0; attempt < 3 && !(Dialogue && Dialogue.IsOpen); attempt++) { yield return new WaitForSecondsRealtime(.3f); yield return Tap(Key.T); yield return new WaitForSecondsRealtime(.2f); }
         yield return Speak();
+        yield return Arrival(start); if (SceneId != start) yield break;
+        Check("El teléfono vuelve al inicio del nivel actual (E01)", Data.currentLevel == index + 1);
+        var exit = FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).FirstOrDefault(d => d.destination == "M01_MAPA" && d.requiredOpening < 0);
+        if (!Check("Salida al selector en la primera sala", exit)) yield break;
+        yield return Walk(exit.transform.position.x, exit.transform.position.z + .6f); yield return Tap(Key.E);
+        yield return Arrival("M01_MAPA"); if (SceneId != "M01_MAPA") yield break;
+        yield return FocusMap(0); yield return Tap(Key.E);
+        yield return Arrival("N01S01"); if (SceneId != "N01S01") yield break;
+        yield return Converse();
+        yield return Walk(4, -4.4f); yield return Tap(Key.E);
+        int shown = M01KeyItemCelebration.LevelsShown; SeenLines.Clear();
+        yield return Converse(1.5f, 120);
         Check($"Altar compartido: cuota {quota} cubierta y nivel siguiente abierto", Data.contributions[index] >= quota && Data.opened[index]);
+        Check("Escena de desbloqueo: minero del final (ALT.17) y Platicio (ALT.19)", SeenLines.Contains("ALT.17") && SeenLines.Contains("ALT.19"));
+        Check("Pantalla «Nivel completado» mostrada y cerrada con E", M01KeyItemCelebration.LevelsShown == shown + 1 && !M01KeyItemCelebration.Playing);
         if (Chained) yield return Shop();
         yield return Walk(-1, -6.6f); yield return Tap(Key.E);
         yield return Arrival("M01_MAPA");
-        var map = FindAnyObjectByType<M01RouteMap>(); yield return new WaitForSecondsRealtime(.5f);
-        for (int guard = 0; map && map.Focused != index + 1 && guard < 4; guard++)
-            foreach (var k in new[] { Key.RightArrow, Key.DownArrow, Key.UpArrow, Key.LeftArrow }) { int before = map.Focused; yield return Tap(k); if (map.Focused == index + 1) break; if (map.Focused < before || map.Focused > index + 1) yield return Tap(k == Key.RightArrow ? Key.LeftArrow : k == Key.LeftArrow ? Key.RightArrow : k == Key.UpArrow ? Key.DownArrow : Key.UpArrow); }
+        var map = FindAnyObjectByType<M01RouteMap>();
+        yield return FocusMap(index + 1);
         Check($"Selector: N{index + 2} disponible y enfocado", map && map.IsOpen && map.Focused == index + 1 && M01RouteMap.Available(Data, index + 1));
         yield return Capture("99_Selector_siguiente");
     }
@@ -218,7 +291,8 @@ public abstract class M01RouteRunner : MonoBehaviour
         yield return new WaitForSecondsRealtime(.3f);
         Check($"Selector abierto con N{level} enfocado y escena disponible", map && map.IsOpen && map.Focused == level - 1 && M01RouteMap.HasScene(level - 1));
         yield return Capture("00_Selector");
-        yield return Tap(Key.E);
+        // Reintenta si la E cae en el fotograma en que el selector acaba de abrirse.
+        for (int attempt = 0; attempt < 3 && !M01Expedition.Transitioning && SceneId == "M01_MAPA"; attempt++) { yield return Tap(Key.E); for (float until = Now + 1; Now < until && !M01Expedition.Transitioning && SceneId == "M01_MAPA";) yield return null; }
         yield return Arrival(M01RouteMap.EntryScene(level - 1));
         // Encadenado: la vida no se recupera entre niveles; al entrar, un jugador prudente usa Núcleos si le faltan 5 o más.
         if (Chained) for (int guard = 0; guard < 3 && Player.Health <= Player.maxHealth - 5 && Data.restorers > 0; guard++) yield return UseConsumable(true);

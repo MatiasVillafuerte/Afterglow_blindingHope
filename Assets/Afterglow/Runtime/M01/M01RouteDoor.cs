@@ -37,6 +37,7 @@ namespace Afterglow.M01
             if(verticalTolerance>0&&Mathf.Abs(player.transform.position.y-transform.position.y)>verticalTolerance)return;
             var flat=player.transform.position-transform.position;flat.y=0;
             if(flat.magnitude>(requiresInteract?interactionRadius:1.05f)){warned=false;return;}
+            if(requiresInteract&&M01Interaction.TalkerCloser(player.transform.position,transform.position))return;
             var data=M01Session.Instance.data;
             if(blockedWhenWorldClosed&&data.worldClosed)return;
             if((requiredOpening>=0&&!data.opened[requiredOpening])||(!string.IsNullOrEmpty(requiredEvent)&&!data.events.Contains(requiredEvent)))

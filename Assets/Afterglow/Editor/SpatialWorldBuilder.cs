@@ -263,9 +263,9 @@ namespace Afterglow.Editor
         static void MineEntry()
         {
             var son=Actor("Hijo del minero",new Vector3(-1,0,-3.9f),"Hijo",new Color(.18f,.48f,.53f));
-            var intro=Story(son,"N1A.INTRO",true,3.7f,"N1A.01","N1A.02","N1A.03","N1A.05","N1A.06","N1A.07");
+            var intro=Story(son,"N1A.INTRO",true,80f,"N1A.01","N1A.02","N1A.03","N1A.05","N1A.06","N1A.07");
             intro.prerequisiteEvent="M01.N01_ENTERED";
-            var phone=Story(son,"N1C.PHONE",true,3.7f,"N1C.01","N1C.02","N1C.03","N1C.04","N1C.05","N1C.06","N1C.07");
+            var phone=Story(son,"N1C.PHONE",true,80f,"N1C.01","N1C.02","N1C.03","N1C.04","N1C.05","N1C.06","N1C.07");
             phone.prerequisiteEvent="N1A.INTRO";phone.givePhone=true;
             var altar=Anchor("Altar del Tío",new Vector3(4,.65f,-3)).AddComponent<M01Altar>();altar.dialogue=dialogue;altar.interactionRadius=2.25f;
             var obstacle=altar.gameObject.AddComponent<BoxCollider>();obstacle.size=new Vector3(1.2f,1.25f,1.2f);
@@ -312,6 +312,8 @@ namespace Afterglow.Editor
             var miner=Actor("Minero del derrumbe",new Vector3(-4,2.2f,9.4f),"Minero",new Color(.46f,.37f,.24f));
             miner.AddComponent<M01Investigation>().dialogue=dialogue;
             Label("Derrumbe  [E]",new Vector3(-4,4.88f,10));
+            // E03 (10 nov): salida del final hacia el selector, abierta tras el aporte de N1.
+            Door("Camino al siguiente nivel",new Vector3(-1f,1.8f,10),"M01_MAPA",Vector3.zero).requiredOpening=0;
         }
 
         static M01RouteDoor Door(string label,Vector3 position,string destination,Vector3 arrival)

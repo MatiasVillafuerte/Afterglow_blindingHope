@@ -5171,7 +5171,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Altar
   dialogue: {fileID: 32799533}
   quotaIndex: 0
+  shared: 1
   interactionRadius: 2.25
+  minerSprite: {fileID: 0}
 --- !u!1 &828359788
 GameObject:
   m_ObjectHideFlags: 0
@@ -8249,12 +8251,13 @@ MonoBehaviour:
   automatic: 1
   givePickaxe: 0
   givePhone: 1
-  radius: 3.7
+  radius: 80
   destination: 
   arrival: {x: 4, y: 0.05, z: 0}
   wakeEnemies: []
   prerequisiteEvent: N1A.INTRO
   defeatedEnemy: {fileID: 0}
+  giftLevel: 
 --- !u!114 &1245780278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8279,12 +8282,13 @@ MonoBehaviour:
   automatic: 1
   givePickaxe: 0
   givePhone: 0
-  radius: 3.7
+  radius: 80
   destination: 
   arrival: {x: 4, y: 0.05, z: 0}
   wakeEnemies: []
   prerequisiteEvent: M01.N01_ENTERED
   defeatedEnemy: {fileID: 0}
+  giftLevel: 
 --- !u!212 &1245780279
 SpriteRenderer:
   serializedVersion: 3
@@ -9259,6 +9263,9 @@ MonoBehaviour:
   verticalTolerance: 0.85
   fade: 1
   blockedWhenWorldClosed: 1
+  wrongDoor: 0
+  firstErrorLine: N3.03
+  laterErrorLine: N3.04
 --- !u!1 &1469767310
 GameObject:
   m_ObjectHideFlags: 0
@@ -9878,6 +9885,7 @@ MonoBehaviour:
   fallHeight: -8
   fade: {fileID: 1844127321}
   scriptedControl: 0
+  sonSprite: {fileID: 0}
 --- !u!143 &1516929640
 CharacterController:
   m_ObjectHideFlags: 0
@@ -9953,6 +9961,8 @@ MonoBehaviour:
   startLine: SEC.03
   endLine: SEC.04
   requiredItem: Q02.CASCO
+  requiredEvents: []
+  npcName: Minero
   requiredCount: 3
   offeringReward: 1
   moneyReward: 8
@@ -10292,6 +10302,9 @@ MonoBehaviour:
   verticalTolerance: 0.85
   fade: 1
   blockedWhenWorldClosed: 0
+  wrongDoor: 0
+  firstErrorLine: N3.03
+  laterErrorLine: N3.04
 --- !u!1 &1626525529
 GameObject:
   m_ObjectHideFlags: 0
@@ -12659,6 +12672,8 @@ MonoBehaviour:
   startLine: SEC.01
   endLine: SEC.02
   requiredItem: 
+  requiredEvents: []
+  npcName: Minero
   requiredCount: 3
   offeringReward: 1
   moneyReward: 5
@@ -13754,6 +13769,9 @@ MonoBehaviour:
   verticalTolerance: 0.85
   fade: 1
   blockedWhenWorldClosed: 0
+  wrongDoor: 0
+  firstErrorLine: N3.03
+  laterErrorLine: N3.04
 --- !u!1 &2111759426
 GameObject:
   m_ObjectHideFlags: 0

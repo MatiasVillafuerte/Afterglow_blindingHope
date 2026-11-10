@@ -17,7 +17,7 @@ public sealed class N4PlayChecks : M01RouteRunner
         yield return EnterFromMap(4); if (SceneId != "N04S01") yield break;
         Check("Sala oscura con lámpara del casco", FindAnyObjectByType<M01DarkRoom>() && Player.GetComponentsInChildren<Light>().Any(l => l.name == "Lámpara del casco"));
         yield return Capture("01_Anden_oscuro");
-        yield return Walk(-4.5f, -3.2f); yield return Speak();
+        yield return Speak(); yield return Walk(-5.4f, -3.2f); yield return Speak(); // 10 nov: Platicio habla al entrar (E19) y es sólido (E18)
         Check("Platicio orienta (N4.01–02) y evalúa su regalo", Data.events.Contains("N4.INTRO"));
         yield return Walk(-8, 0.4f); yield return Walk(-8, 2f, true); yield return Walk(-8, 3.5f); yield return Walk(-8, 0.5f); yield return Walk(9, -6);
         Check("Ofrendas del andén oscuro", Data.collectedStaticIds.Contains("EXP.N04S01.0") && Data.collectedStaticIds.Contains("EXP.N04S01.1"));

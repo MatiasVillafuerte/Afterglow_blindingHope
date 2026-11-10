@@ -1,0 +1,43 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Afterglow.M01
+{
+    /// <summary>
+    /// E18 (10 nov): Platicio, los mineros y demás personajes con los que se habla tienen cuerpo sólido (caja y
+    /// Rigidbody cinemático), así el jugador ya no los atraviesa. Se instala al cargar cada escena sobre todo personaje
+    /// visible con un componente de conversación, sin tener que reconstruir las escenas.
+    /// </summary>
+    public static class M01NpcBody
+    {
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install() { SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded; Apply(); }
+        static void OnLoaded(Scene scene, LoadSceneMode mode) => Apply();
+
+        public static int Applied { get; private set; }
+
+        public static void Apply()
+        {
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>())
+                if (mb is M01StoryPoint || mb is M01QuestNPC || mb is M01DialoguePoint || mb is M01Investigation || mb is M01ServiceNPC || mb is M01EscortNPC || mb is M01CartMiner)
+                    Solidify(mb.gameObject);
+        }
+
+        public static void Solidify(GameObject go)
+        {
+            if (!go || go.GetComponent<AfterglowPlayer>() || go.GetComponent<Collider>()) return;
+            var sprite = go.GetComponent<SpriteRenderer>();
+            if (!sprite || !sprite.enabled || !sprite.sprite) return;
+            var b = sprite.bounds; if (b.size.y < .5f) return;
+            // Caja de paredes verticales: el CharacterController no puede subirse a ella como haría con la base redonda de una cápsula.
+            var box = go.AddComponent<BoxCollider>();
+            var scale = go.transform.lossyScale; float sy = Mathf.Max(.01f, Mathf.Abs(scale.y)), sx = Mathf.Max(.01f, Mathf.Abs(scale.x)), sz = Mathf.Max(.01f, Mathf.Abs(scale.z));
+            float height = Mathf.Min(b.size.y, 2.4f), width = Mathf.Clamp(b.size.x * .55f, .5f, .8f);
+            box.size = new Vector3(width / sx, height / sy, .6f / sz);
+            var bottom = go.transform.InverseTransformPoint(new Vector3(b.center.x, b.min.y, b.center.z));
+            box.center = new Vector3(0, bottom.y + box.size.y / 2, 0);
+            var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
+            Applied++;
+        }
+    }
+}

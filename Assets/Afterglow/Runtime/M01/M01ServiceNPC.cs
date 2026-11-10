@@ -16,7 +16,7 @@ namespace Afterglow.M01
         void Update()
         {
             if(!requested)return;requested=false;var player=FindAnyObjectByType<AfterglowPlayer>();
-            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f)return;
+            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.DoorCloser(player.transform.position,transform.position))return;
             if(service==M01Service.Shop)dialogue.Begin(new[]{"PUE.12"},Shop);
             else if(service==M01Service.Reader)dialogue.Begin(new[]{"PUE.07"},Reader);
             else dialogue.Begin(new[]{Data.fraudDiscovered?"PUE.04":"PUE.01"},Vendor);
@@ -42,9 +42,24 @@ namespace Afterglow.M01
         }
         void Reader()
         {
-            dialogue.BeginChoice("Hojas de coca: "+Data.offerings.Count(o=>o.kind=="Coca")+". Preparación actual: "+(Data.preparationRemaining>0?Data.preparation+" · "+Mathf.CeilToInt(Data.preparationRemaining)+" s":"ninguna")+".",new[]{"Pista · 1 hoja","Preparación · 2 hojas","Volver"},choice=>{
-                if(choice==0)Hint();else if(choice==1)Preparation();
-            },"Lector de coca");
+            dialogue.BeginChoice("Hojas de coca: "+Data.offerings.Count(o=>o.kind=="Coca")+". Preparación actual: "+(Data.preparationRemaining>0?Data.preparation+" · "+Mathf.CeilToInt(Data.preparationRemaining)+" s":"ninguna")+".",new[]{"Pista · 1 hoja","Preparación · 2 hojas","Saber cuántas ofrendas faltan","Volver"},choice=>{
+                if(choice==0)Hint();else if(choice==1)Preparation();else if(choice==2)QuotaReading();
+            },"Lectora de coca");
+        }
+        /// <summary>E04: única fuente de la cuota. Cuesta 1 hoja de coca o 10 de dinero y lee el tramo del altar (nivel actual).</summary>
+        void QuotaReading()
+        {
+            int i=Mathf.Clamp(Data.currentLevel-1,0,M01Progress.Quotas.Length-1);
+            if(Data.opened[i]||Data.worldClosed){dialogue.Begin(new[]{"PUE.16"});return;}
+            int coca=Data.offerings.Count(o=>o.kind=="Coca"&&!o.stolen);
+            if(coca<1&&Data.money<10){dialogue.Begin(new[]{"PUE.15"});return;}
+            dialogue.BeginChoice(dialogue.LookupText("PUE.13")+" Hojas de coca: "+coca+" · Dinero: "+Data.money+".",new[]{"Pagar con coca","Pagar con dinero","Volver"},choice=>{
+                if(choice==2)return;
+                if(choice==0&&!Data.SpendCoca(1)){dialogue.Begin(new[]{"PUE.15"});return;}
+                if(choice==1){if(Data.money<10){dialogue.Begin(new[]{"PUE.15"});return;}Data.money-=10;}
+                int quota=M01Progress.Quotas[i],given=Data.contributions[i];
+                dialogue.BeginText("Lectora de coca",dialogue.LookupText("PUE.14").Replace("{cuota}",quota.ToString()).Replace("{aportado}",given.ToString()).Replace("{faltan}",Mathf.Max(0,quota-given).ToString()));
+            },"Lectora de coca");
         }
         void Hint()
         {

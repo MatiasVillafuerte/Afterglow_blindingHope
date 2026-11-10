@@ -144,6 +144,9 @@ public sealed class N6PlayChecks : M01RouteRunner
                 var away = toPlayer.sqrMagnitude > .01f ? toPlayer.normalized : (p - arena.center).normalized;
                 var spot = drill.transform.position + away * 30; var fromCenter = spot - arena.center; fromCenter.y = 0;
                 spot = arena.center + Vector3.ClampMagnitude(fromCenter, arena.radius - 2.2f);
+                // El altar de la arena es un obstáculo: no elegir como refugio un punto pegado a él.
+                var altarFlat = new Vector3(arena.altar.position.x, spot.y, arena.altar.position.z);
+                if (Vector3.Distance(spot, altarFlat) < 2.8f) spot = arena.center + Quaternion.Euler(0, 70, 0) * (spot - arena.center);
                 if (Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(spot.x, 0, spot.z)) > .5f) { MoveTowards(spot); yield return null; continue; }
                 Keys(); yield return null; continue;
             }
@@ -213,7 +216,7 @@ public sealed class N6PlayChecks : M01RouteRunner
         yield return Tap(Key.E); yield return new WaitForSecondsRealtime(.5f);
         Check("Cambiar personaje desde el menú: Platicio activo", Data.activeMember == 1);
         yield return Walk(ending.cart.transform.position.x - 1.2f, ending.cart.transform.position.z);
-        yield return Tap(Key.E); yield return new WaitForSecondsRealtime(.3f); yield return Tap(Key.E);
+        yield return Tap(Key.E); yield return WaitTyped(); yield return Tap(Key.E);
         t = Now + 12; while (ending.Step != "Continúa" && Now < t) yield return null;
         Check("Viaje en vagoneta y pantalla Continuará", ending.Step == "Continúa" && Data.worldClosed);
         yield return Capture("05_Continuara");

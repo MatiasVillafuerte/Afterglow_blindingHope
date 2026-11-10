@@ -16,7 +16,8 @@ namespace Afterglow.M01
             if (experience > 0) Spawn(M01LootKind.Experience, experience, -.5f);
             Spawn(M01LootKind.Money, Mathf.RoundToInt(money * (1 + .1f * M01SkillTree.Rank("BOLSILLOS"))), .5f);
             if (firstTutorialOffering || Random.value < .25f) Spawn(M01LootKind.Offering, 1, 0);
-            if (Random.value < .1f) Spawn(M01LootKind.Healing, 2, 1);
+            // E20 (10 nov): 30 % de soltar un curativo de la tienda; tres de cada cuatro son Fragmento pulido.
+            if (Random.value < .3f) Spawn(Random.value < .75f ? M01LootKind.Fragment : M01LootKind.Core, 1, 1);
         }
         void Spawn(M01LootKind kind, int value, float x)
         {
@@ -26,6 +27,14 @@ namespace Afterglow.M01
             Destroy(root.GetComponent<Collider>());root.transform.position = position;root.transform.localScale = Vector3.one * .3f;
             root.GetComponent<Renderer>().sharedMaterial = material;
             var loot = root.AddComponent<M01Loot>(); loot.kind = kind; loot.amount = value;
+            Tint(root, kind);
+        }
+        /// <summary>Color de los curativos: Fragmento celeste, Núcleo dorado.</summary>
+        public static void Tint(GameObject root, M01LootKind kind)
+        {
+            if (kind != M01LootKind.Fragment && kind != M01LootKind.Core) return;
+            var block = new MaterialPropertyBlock(); var color = kind == M01LootKind.Fragment ? new Color(.55f, .85f, 1f) : new Color(1f, .78f, .25f);
+            block.SetColor("_BaseColor", color); block.SetColor("_Color", color); root.GetComponent<Renderer>().SetPropertyBlock(block);
         }
     }
 }

@@ -45,12 +45,16 @@ namespace Afterglow.M01
             if (data.worldClosed || !exploration) { dialogue.Begin(new[] { "SYS2.06" }); return; }
             if (!player.Grounded || player.VerticalSpeed>.1f || !Physics.Raycast(player.transform.position+Vector3.up*.1f,Vector3.down,.4f,~0,QueryTriggerInteraction.Ignore)) return;
             var room=FindAnyObjectByType<M01Expedition>();
-            if ((!room || room.roomId=="N01S01" || room.roomId=="M01_ACCESO") && Vector3.Distance(player.transform.position, room&&room.roomId=="N01S01"?M01Expedition.PhoneReturn:accessPosition) < 1) return;
+            // E01 (10 nov): «Volver» lleva al inicio del nivel actual; para pagar hay que salir al selector y entrar en N1.
+            int level = Mathf.Clamp(data.currentLevel, 1, 6);
+            string startRoom = "N0" + level + "S01";
+            Vector3 startPos = level == 1 ? M01Expedition.PhoneReturn : M01LevelEntrances.Entries.TryGetValue(startRoom, out var entry) ? entry : Vector3.zero;
+            if ((!room || room.roomId == startRoom || room.roomId == "M01_ACCESO") && Vector3.Distance(player.transform.position, room && room.roomId == startRoom ? startPos : accessPosition) < 1) return;
             int index = Mathf.Clamp(data.currentLevel - 1, 0, 4);
             dialogue.BeginChoice(dialogue.LookupText(data.investigated[index] ? "N1D.05" : "N1D.04"), new[] { "Volver", "Seguir explorando" }, selected =>
             {
                 if (selected != 0 || data.escortActive || data.worldClosed || !exploration || player.Dead) return;
-                if (FindAnyObjectByType<M01Expedition>()) { M01Expedition.Travel("N01S01",M01Expedition.PhoneReturn,true,fade:true); return; }
+                if (FindAnyObjectByType<M01Expedition>()) { M01Expedition.Travel(startRoom, startPos, false, fade: true); return; }
                 var controller = player.GetComponent<CharacterController>(); controller.enabled = false;
                 player.transform.position = accessPosition; controller.enabled = true;
                 player.ResetWorldOneBody(false); FindAnyObjectByType<AfterglowCamera>().Snap();

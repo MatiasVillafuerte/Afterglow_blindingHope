@@ -36,7 +36,7 @@ namespace Afterglow.M01
             int p=index-1;
             if(data.opened[p])return "Disponible";
             string a=data.investigated[p]?"Investigación completa":"Falta investigar N"+index;
-            string b="Aporte N"+index+": "+data.contributions[p]+" / "+M01Progress.Quotas[p];
+            string b="Aporte de N"+index+": "+(data.contributions[p]>=M01Progress.Quotas[p]?"completo":"pendiente");
             return a+" · "+b+(data.investigated[p]&&data.contributions[p]>=M01Progress.Quotas[p]?" · Espera el anuncio del minero.":"");
         }
         InputAction Action(string name,string key,System.Action callback){var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+key);a.performed+=_=>callback();a.Enable();return a;}
@@ -82,7 +82,7 @@ namespace Afterglow.M01
             }
             marker.anchoredPosition=nodes[Focused].anchoredPosition+new Vector2(0,42);
             title.text=Id(Focused)+" · "+Names[Focused];
-            details.text=Reason(Data,Focused)+"\n"+(Focused<5?"Investigación propia: "+(Data.investigated[Focused]?"completa":"pendiente")+"\nCrédito propio: "+Data.contributions[Focused]+" / "+M01Progress.Quotas[Focused]:"Este nivel no tiene una cuota posterior.");
+            details.text=Reason(Data,Focused)+"\n"+(Focused<5?"Investigación propia: "+(Data.investigated[Focused]?"completa":"pendiente")+"\nAporte propio: "+(Data.opened[Focused]?"completo":"pendiente"):"Este nivel no tiene una cuota posterior.");
             if(Focused>0)details.text+="\nEscena de este nivel pendiente de producción.";
             instructions.text="Flechas · Elegir ruta     [ E ] Entrar";
             if(!standalone||Data.events.Contains("M01.N01_ENTERED"))instructions.text+="     [ Esc ] Volver";

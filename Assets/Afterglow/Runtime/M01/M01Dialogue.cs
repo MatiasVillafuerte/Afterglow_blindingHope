@@ -72,6 +72,7 @@ namespace Afterglow.M01
         public void BeginResolved(string id, int missing)
         {
             BeginText("Altar del Tío", LookupText(id).Replace("{cantidad}", missing.ToString()));
+            if (IsOpen) CurrentId = id; // conserva el identificador del guion (ALT.xx) para pruebas y registros
         }
         public void BeginText(string speaker, string text, Action onFinished = null)
         {

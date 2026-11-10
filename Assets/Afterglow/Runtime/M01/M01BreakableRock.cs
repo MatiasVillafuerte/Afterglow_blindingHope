@@ -29,7 +29,8 @@ namespace Afterglow.M01
             if (!gameObject.activeInHierarchy) return;
             var events = M01Session.Instance.data.events;
             if (!events.Contains(EventKey)) events.Add(EventKey);
-            if (!string.IsNullOrEmpty(questId)) { var q = M01Session.Instance.data.Quest(questId); if (q.active && !q.paid) q.count++; }
+            // E27 (10 nov): las rocas del encargo cuentan aunque se rompan antes de aceptarlo.
+            if (!string.IsNullOrEmpty(questId)) { var q = M01Session.Instance.data.Quest(questId); if (!q.paid) q.count++; }
             Debris();
             gameObject.SetActive(false);
         }

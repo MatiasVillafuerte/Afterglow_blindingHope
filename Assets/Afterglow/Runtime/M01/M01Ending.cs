@@ -58,7 +58,19 @@ namespace Afterglow.M01
 
         bool Near(GameObject target, float r) => target && target.activeSelf && Vector3.Distance(player.transform.position, target.transform.position) < r;
 
-        IEnumerator Talk(params string[] lines) { bool done = false; dialogue.Begin(lines, () => done = true); while (!done) yield return null; }
+        /// <summary>Espera a que no haya otro diálogo abierto (Begin se ignora si lo hay) y reintenta; así una escena no queda colgada.</summary>
+        IEnumerator Talk(params string[] lines)
+        {
+            bool done = false;
+            for (int tries = 0; tries < 600 && !done; tries++)
+            {
+                while (dialogue.IsOpen) yield return null;
+                dialogue.Begin(lines, () => done = true);
+                if (dialogue.IsOpen || done) break;
+                yield return null;
+            }
+            while (!done) yield return null;
+        }
 
         IEnumerator Conversation()
         {
