@@ -1,0 +1,1 @@
+{"gaps": [{"name": "Hueco de la pasarela", "reason": "salto de 1,5 m a +1,95; caer resta 2 y devuelve al pie de la escalera oeste", "min": [-0.75, 4.6], "max": [0.75, 6.2]}, {"name": "Arranque del puente", "reason": "Con el puente levantado, el borde de la vía es una caída intencional (−2 y vuelta al inicio).", "min": [-4.0, -4.3], "max": [3.0, -1.7]}]}

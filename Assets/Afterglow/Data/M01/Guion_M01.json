@@ -303,7 +303,7 @@
     {
       "id": "SEC.05",
       "speaker": "{npc}",
-      "text": "Si pones esos dos carros en las marcas, podremos pasar la carga. Están vacíos; solo hay que empujarlos hasta el tope."
+      "text": "Necesito dos cargas marcadas en su sitio, pero ya tengo trabajo acumulado. ¿Me ayudas con eso por favor? No me acuerdo cuales erán las cargas a mover entonces mejor mover todo lo que te encuentres."
     },
     {
       "id": "SEC.06",
@@ -1119,6 +1119,26 @@
       "id": "CH6.02",
       "speaker": "Minero veterano",
       "text": "Me asome y vi algo gigante...me dio miedo de entrar. La buena noticia es que todos siguen vivos y espero que completos."
+    },
+    {
+      "id": "N2G.01",
+      "speaker": "Minero veterano",
+      "text": "Nunca vi este agujero en esta galería, y no puedo mover la vagoneta por mi cuenta."
+    },
+    {
+      "id": "N2G.02",
+      "speaker": "Minero veterano",
+      "text": "Ahi hay un camino por el cual puedas saltar, hazlo tú, mi espalda me está matando."
+    },
+    {
+      "id": "N2A.01",
+      "speaker": "Minero principiante",
+      "text": "La aguja marca por donde la vagoneta va"
+    },
+    {
+      "id": "N2A.02",
+      "speaker": "Minero principiante",
+      "text": "¿Me pregunto a donde llevará ese portón?."
     }
   ]
 }

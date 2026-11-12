@@ -11,6 +11,8 @@ namespace Afterglow.M01
         public string requiredEvent;
         /// <summary>Fase 3 (12 nov): texto propio del paso cerrado por evento (p. ej. el atajo de rocas de N1).</summary>
         public string lockedTitle, lockedMessage;
+        /// <summary>12 nov (N2 v3): todos estos eventos deben existir (rocas del montacargas); «setsEvent» se registra al cruzar (primer viaje del montacargas).</summary>
+        public string[] requiredEvents; public string setsEvent;
         bool warned;
         public bool requiresInteract;
         public float interactionRadius=1.8f;
@@ -42,11 +44,12 @@ namespace Afterglow.M01
             if(requiresInteract&&M01Interaction.TalkerCloser(player.transform.position,transform.position))return;
             var data=M01Session.Instance.data;
             if(blockedWhenWorldClosed&&data.worldClosed)return;
-            if((requiredOpening>=0&&!data.opened[requiredOpening])||(!string.IsNullOrEmpty(requiredEvent)&&!data.events.Contains(requiredEvent)))
+            if((requiredOpening>=0&&!data.opened[requiredOpening])||(!string.IsNullOrEmpty(requiredEvent)&&!data.events.Contains(requiredEvent))||(requiredEvents!=null&&System.Array.Exists(requiredEvents,e=>!string.IsNullOrEmpty(e)&&!data.events.Contains(e))))
             {
                 if(!warned){warned=true;FindAnyObjectByType<M01Dialogue>().BeginText(string.IsNullOrEmpty(lockedTitle)?"Paso cerrado":lockedTitle,requiredOpening>=0?"Primero termina la investigación y completa el aporte en el altar.":!string.IsNullOrEmpty(lockedMessage)?lockedMessage:"Habla con quien te espera junto a la entrada.");}return;
             }
             if(wrongDoor){bool first=!data.events.Contains("N3.ERROR");if(first)data.events.Add("N3.ERROR");M01Expedition.PendingLines=new[]{first?firstErrorLine:laterErrorLine};}
+            if(!string.IsNullOrEmpty(setsEvent)&&!data.events.Contains(setsEvent))data.events.Add(setsEvent);
             M01Expedition.Travel(destination,arrival,leaveExpedition,enterExpedition,fade);
         }
     }

@@ -116,6 +116,9 @@ namespace Afterglow.M01.EditorTools
                 door.requiresInteract = true; door.interactionRadius = 1.8f; door.verticalTolerance = .85f; door.fade = true; door.blockedWhenWorldClosed = door.destination == "M01_MAPA";
                 door.wrongDoor = (bool?)d["wrong"] ?? false;
                 door.requiredOpening = (int?)d["requiredOpening"] ?? -1; // E03: salida del final, abierta tras el aporte
+                // 12 nov (N2 v3): montacargas y pasos con condición propia.
+                door.requiredEvent = (string)d["requiredEvent"]; door.requiredEvents = d["requiredEvents"]?.Select(x => (string)x).ToArray();
+                door.setsEvent = (string)d["setsEvent"]; door.lockedTitle = (string)d["lockedTitle"]; door.lockedMessage = (string)d["lockedMessage"];
                 if (door.destination == id && !door.wrongDoor) throw new Exception("Puerta circular sin marcar en " + id);
                 Label((string)d["name"] + "  [E]", V(d["trigger"]) + Vector3.up * ((int?)d["lights"] > 0 ? 4.0f : 3.1f));
             }
@@ -169,8 +172,9 @@ namespace Afterglow.M01.EditorTools
                 if (b.Count() > 3) { breakable.questId = (string)b[3]; breakable.perAttempt = true; Label("Roca marcada", bounds.center + Vector3.up * 1.4f); }
             }
 
-            var carts = new Dictionary<string, M01RailCart>();
-            foreach (JObject m in room["mechanisms"] ?? new JArray())
+            var carts = new Dictionary<string, M01RailCart>(); var plates = new Dictionary<string, M01Plate>(); var hangzzers = new List<GameObject>();
+            int Order(JObject m) { var t = (string)m["type"]; return t == "cart" || t == "pathCart" ? 0 : t == "plate" ? 1 : 2; }
+            foreach (JObject m in (room["mechanisms"] ?? new JArray()).Cast<JObject>().OrderBy(Order).ToList())
             {
                 string type = (string)m["type"];
                 if (type == "cart")
@@ -189,9 +193,77 @@ namespace Afterglow.M01.EditorTools
                     if ((bool?)m["light"] ?? false) { var lamp = new GameObject("Luz del carro").AddComponent<Light>(); lamp.transform.SetParent(root.transform, false); lamp.transform.localPosition = new Vector3(0, 1.6f, 0); lamp.type = LightType.Point; lamp.range = 7.5f; lamp.intensity = 3.2f; lamp.color = new Color(1f, .82f, .5f); lamp.shadows = LightShadows.None; }
                     Piece("Plate_" + (string)m["id"]);
                 }
+                else if (type == "pathCart")
+                {
+                    // 12 nov (N2 v3): carro de vía con forma y aguja (Cabina de la aguja).
+                    Vector3[] Pts(JToken t) => t == null ? null : t.Select(V).ToArray();
+                    var trunk = Pts(m["trunk"]); var holder = Piece("Cart_" + (string)m["id"]);
+                    var root = new GameObject("Carro " + (string)m["id"]); root.transform.SetParent(stage.transform, false); root.transform.position = trunk[0];
+                    if (holder) { holder.SetParent(root.transform, true); M01Models.HideProvisional(holder); }
+                    var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0, .62f, 0); box.size = new Vector3(1.36f, 1.0f, 1.0f);
+                    var cart = root.AddComponent<M01RailCart>(); cart.cartId = (string)m["id"]; cart.eventId = (string)m["event"]; cart.marked = (bool?)m["marked"] ?? false;
+                    cart.trunk = trunk; cart.branchA = Pts(m["branchA"]); cart.branchB = Pts(m["branchB"]); cart.start = (float)m["start"]; cart.min = (float)m["min"];
+                    if (m["platePoint"] != null) { cart.platePoint = V(m["platePoint"]); cart.hasPlatePoint = true; }
+                    float sStart = cart.start; var p0 = trunk[0]; var dir = (trunk[1] - trunk[0]).normalized; root.transform.position = p0 + dir * sStart;
+                    if (holder) holder.position += Vector3.zero;
+                    M01Models.Place("VagonetaVacia", root.transform, root.transform.position, 1.45f);
+                    carts[cart.cartId] = cart;
+                }
+                else if (type == "plate")
+                {
+                    var surface = Piece("Plate_" + (string)m["id"]);
+                    var go = new GameObject("Placa " + (string)m["id"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pos"]);
+                    if (surface) surface.SetParent(go.transform, true);
+                    if ((bool?)m["decor"] ?? false) continue;
+                    var plate = go.AddComponent<M01Plate>(); plate.plateId = (string)m["id"]; plate.surface = surface ? surface.GetComponentInChildren<MeshRenderer>() : null;
+                    plates[plate.plateId] = plate;
+                    Label((string)m["id"], V(m["pos"]) + Vector3.up * .9f);
+                }
+                else if (type == "plateGate")
+                {
+                    // 12 nov (N2 v3): portón abierto mientras se pisa su placa, o reja que se traba con varias placas a la vez.
+                    var root = new GameObject((string)m["id"]); root.transform.SetParent(stage.transform, false); root.transform.position = V(m["pos"]);
+                    var pg = root.AddComponent<M01PlateGate>(); pg.plates = m["plates"].Select(x => plates[(string)x]).ToArray(); pg.latchEvent = (string)m["latch"];
+                    if (m["size"] != null)
+                    {
+                        var bars = Piece("Gate_" + (string)m["piece"]); if (bars) bars.SetParent(root.transform, true); pg.bars = bars;
+                        var size = V(m["size"]); var blocker = new GameObject("Bloqueo").AddComponent<BoxCollider>(); blocker.transform.SetParent(root.transform, false); blocker.transform.position = V(m["pos"]) + Vector3.up * size.y / 2; blocker.size = size + new Vector3(.2f, 0, 0); pg.blocker = blocker;
+                    }
+                    if ((bool?)m["barrier"] ?? false) { var br = new GameObject("Tope del portón").AddComponent<M01CartBarrier>(); br.transform.SetParent(root.transform, false); br.transform.position = V(m["pos"]); br.gate = pg; }
+                    var lamps = new List<Renderer>();
+                    foreach (var ip in m["indicators"] ?? new JArray())
+                    {
+                        var lamp = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(lamp.GetComponent<Collider>()); lamp.name = "Lámpara de placa"; lamp.transform.SetParent(root.transform, false);
+                        lamp.transform.position = V(ip); lamp.transform.localScale = Vector3.one * .42f; var r = lamp.GetComponent<MeshRenderer>(); r.sharedMaterial = Material("Lamp"); lamps.Add(r);
+                    }
+                    pg.indicators = lamps.ToArray();
+                }
+                else if (type == "barrier")
+                {
+                    var br = new GameObject("Tope de vía").AddComponent<M01CartBarrier>(); br.transform.SetParent(stage.transform, false); br.transform.position = V(m["pos"]); br.openEvent = (string)m["openEvent"];
+                    var post = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(post.GetComponent<Collider>()); post.name = "Tope rojo"; post.transform.SetParent(br.transform, false);
+                    post.transform.localPosition = new Vector3(0, .3f, 0); post.transform.localScale = new Vector3(.25f, .6f, 1.1f); post.GetComponent<MeshRenderer>().sharedMaterial = Material("Rose");
+                    var vis = post.AddComponent<M01EventVisible>(); vis.eventId = (string)m["openEvent"]; vis.hideWhenEvent = true;
+                }
+                else if (type == "railSwitch")
+                {
+                    var go = new GameObject("Aguja " + (string)m["id"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pos"]);
+                    var sw = go.AddComponent<M01RailSwitch>(); sw.carts = m["carts"].Select(x => carts[(string)x]).ToArray();
+                    foreach (var rc in sw.carts) rc.railSwitch = sw;
+                    var arm = Piece("Switch_" + (string)m["id"]); if (arm) { var pivot = new GameObject("Pivote de la aguja").transform; pivot.SetParent(go.transform, false); pivot.position = V(m["pos"]) + Vector3.up * .55f; arm.SetParent(pivot, true); sw.arm = pivot; }
+                    sw.label = Label("Aguja: A · depósito  [E]", V(m["pos"]) + Vector3.up * 2.2f);
+                }
+                else if (type == "eventLever")
+                {
+                    var go = new GameObject((string)m["label"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pos"]);
+                    var lever = go.AddComponent<M01EventLever>(); lever.eventId = (string)m["event"]; lever.message = (string)m["message"] ?? lever.message;
+                    var arm = Piece("EventArm_" + (string)m["id"]); if (arm) { var pivot = new GameObject("Pivote de la palanca").transform; pivot.SetParent(go.transform, false); pivot.position = V(m["pos"]) + Vector3.up * .55f; arm.SetParent(pivot, true); lever.arm = pivot; }
+                    lever.prompt = Label((string)m["label"] + "  [E]", V(m["pos"]) + Vector3.up * 2.0f).gameObject;
+                }
+                else if (type == "squad") { }
                 else if (type == "gate")
                 {
-                    var bars = Piece("Gate"); var root = new GameObject((string)m["id"]); root.transform.SetParent(stage.transform, false);
+                    var bars = Piece(m["piece"] != null ? "Gate_" + (string)m["piece"] : "Gate"); var root = new GameObject((string)m["id"]); root.transform.SetParent(stage.transform, false);
                     var p = V(m["pos"]); var size = V(m["size"]);
                     if (bars) bars.SetParent(root.transform, true);
                     var blocker = new GameObject("Bloqueo de la reja").AddComponent<BoxCollider>(); blocker.transform.SetParent(root.transform, false); blocker.transform.position = p + Vector3.up * size.y / 2; blocker.size = size + new Vector3(.2f, 0, 0);
@@ -217,6 +289,7 @@ namespace Afterglow.M01.EditorTools
                 else if (type == "bridge")
                 {
                     var pivot = new GameObject("Puente · pivote").transform; pivot.SetParent(stage.transform, false); pivot.position = V(m["pivot"]);
+                    if (m["yaw"] != null) { var turn = new GameObject("Puente · giro").transform; turn.SetParent(stage.transform, false); turn.position = V(m["pivot"]); turn.rotation = Quaternion.Euler(0, (float)m["yaw"], 0); pivot.SetParent(turn, false); pivot.localPosition = Vector3.zero; pivot.localRotation = Quaternion.identity; }
                     var deck = Piece("BridgeDeck"); if (deck) deck.SetParent(pivot, true);
                     var crossing = pivot.gameObject.AddComponent<BoxCollider>(); crossing.center = V(m["deckCenter"]); crossing.size = V(m["deckSize"]);
                     var railList = new List<Collider>(); var dc = V(m["deckCenter"]); var ds = V(m["deckSize"]);
@@ -232,11 +305,11 @@ namespace Afterglow.M01.EditorTools
                     var weight = Piece("Counterweight");
                     var bridge = leverGo.AddComponent<M01CounterweightBridge>(); bridge.deck = pivot; bridge.crossing = crossing; bridge.leverArm = armPivot; bridge.counterweight = weight; bridge.dialogue = dialogue;
                     bridge.openEvent = (string)m["event"]; bridge.hintEvent = ""; bridge.rails = railList.ToArray();
-                    bridge.prompt = Label("Bajar puente  [E]", V(m["lever"]) + new Vector3(-1.4f, 1.9f, -.6f)).gameObject;
+                    bridge.prompt = Label(((string)m["label"] ?? "Bajar puente") + "  [E]", V(m["lever"]) + new Vector3(-1.4f, 1.9f, -.6f)).gameObject;
                 }
                 else if (type == "hangzzer")
                 {
-                    var go = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab); go.name = (string)m["id"]; go.transform.position = V(m["anchor"]);
+                    var go = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab); go.name = (string)m["id"]; go.transform.position = V(m["anchor"]); hangzzers.Add(go);
                     var enemy = go.GetComponent<AfterglowEnemy>(); enemy.maxHealth = 4;
                     var loot = go.AddComponent<M01EnemyLoot>(); loot.material = lootMat; loot.referenceLevel = 2; loot.baseExperience = 6; loot.money = 4;
                     var figure = go.GetComponentInChildren<M01EnemySprite>(); var body = figure ? figure.body : null; if (figure) Object.DestroyImmediate(figure);
@@ -273,6 +346,14 @@ namespace Afterglow.M01.EditorTools
                 }
             }
 
+            foreach (JObject m in (room["mechanisms"] ?? new JArray()).Cast<JObject>().Where(m => (string)m["type"] == "squad"))
+            {
+                var go = new GameObject("Cuadrilla · " + (string)m["event"]); go.transform.SetParent(stage.transform, false);
+                var sq = go.AddComponent<M01SquadGate>(); sq.eventId = (string)m["event"];
+                var ids = m["enemies"].Select(x => (string)x).ToList();
+                sq.squad = Object.FindObjectsByType<AfterglowEnemy>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(e => ids.Contains(e.name)).ToArray();
+                if (sq.squad.Length != ids.Count) throw new Exception("Cuadrilla incompleta en " + id + ": " + sq.squad.Length + "/" + ids.Count);
+            }
             foreach (JObject n in room["npcs"] ?? new JArray())
             {
                 string kind = (string)n["kind"];

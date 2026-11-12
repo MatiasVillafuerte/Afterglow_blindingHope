@@ -8,11 +8,13 @@ namespace Afterglow.M01
     {
         public static readonly Dictionary<string, Vector3> Entries = new Dictionary<string, Vector3>
         {
-            { "N02S01", new Vector3(-10f, 0.05f, -4f) },
-            { "N02S02", new Vector3(-9f, 0.05f, -3f) },
-            { "N02S03", new Vector3(-10f, 0.05f, -5f) },
-            { "N02S04", new Vector3(-8f, 0.05f, -4f) },
-            { "N02S05", new Vector3(-6f, 0.05f, -5f) },
+            { "N02S01", new Vector3(-12f, 0.05f, -5.6f) },
+            { "N02S02", new Vector3(-13.3f, 0.05f, -5f) },
+            { "N02S03", new Vector3(-12.3f, 0.05f, -4f) },
+            { "N02S04", new Vector3(-8f, 0.05f, -4.2f) },
+            { "N02S05", new Vector3(-8.3f, 0.05f, -5f) },
+            { "N02S06", new Vector3(-14.3f, 0.05f, -5.5f) },
+            { "N02S07", new Vector3(-11.3f, 0.05f, -4.5f) },
             { "N03S01", new Vector3(-8f, 0.05f, -4f) },
             { "N03S02", new Vector3(0f, 0.05f, -5.5f) },
             { "N03S03", new Vector3(-7f, 0.05f, -4f) },

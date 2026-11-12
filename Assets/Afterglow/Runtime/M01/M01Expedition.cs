@@ -61,12 +61,7 @@ namespace Afterglow.M01
                 case "N01S05": return new Vector3(-10.5f,.05f,-4);
                 case "N01S06": return new Vector3(-12.5f,.05f,-2);
                 case "N01S07": return new Vector3(-5,.05f,-2.6f);
-                // N2 · Rieles cruzados (Docs/Diseno/Niveles/N2_Plano.json, campo entry)
-                case "N02S01": return new Vector3(-10,.05f,-4);
-                case "N02S02": return new Vector3(-9,.05f,-3);
-                case "N02S03": return new Vector3(-10,.05f,-5);
-                case "N02S04": return new Vector3(-8,.05f,-4);
-                case "N02S05": return new Vector3(-6,.05f,-5);
+                // N2 · Rieles cruzados v3: entradas en M01LevelEntrances (Docs/Diseno/Niveles/N2_Plano.json, campo entry).
                 default: return M01LevelEntrances.Entries.TryGetValue(id, out var entry) ? entry : new Vector3(4,.05f,0);
             }
         }
