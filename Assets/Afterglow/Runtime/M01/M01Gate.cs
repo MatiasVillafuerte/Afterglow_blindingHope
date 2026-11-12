@@ -9,7 +9,9 @@ namespace Afterglow.M01
         public Transform bars;
         public Collider blocker;
         public float lift = 2.9f, duration = .8f;
-        float t; Vector3 closed;
+        /// <summary>13 nov: aviso al tocar la reja cerrada (p. ej. «Derrótalos a todos para avanzar»), para no dejar al jugador sin pista.</summary>
+        public string lockedMessage;
+        float t; Vector3 closed; float warnedAt = -10; AfterglowPlayer player;
 
         void Start()
         {
@@ -19,6 +21,15 @@ namespace Afterglow.M01
 
         void Update()
         {
+            if (t < 1 && !string.IsNullOrEmpty(lockedMessage) && blocker && blocker.enabled && Time.timeScale > 0)
+            {
+                if (!player) player = FindAnyObjectByType<AfterglowPlayer>();
+                if (player && !player.Dead)
+                {
+                    var p = player.transform.position; var c = blocker.ClosestPoint(p); c.y = p.y;
+                    if (Vector3.Distance(c, p) < .75f && Time.time - warnedAt > 4) { warnedAt = Time.time; M01Toast.Message(lockedMessage, 2.6f); }
+                }
+            }
             if (t >= 1 || !M01Session.Instance.data.events.Contains(eventId)) return;
             t = Mathf.Min(1, t + Time.deltaTime / duration);
             Apply();

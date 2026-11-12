@@ -102,7 +102,7 @@ public sealed class M01Fase1Checks : M01RouteRunner
         var miner = FindAnyObjectByType<M01Investigation>();
         Data.investigated[1] = true; Data.contributions[1] = M01Progress.Quotas[1]; Data.opened[1] = true;
         Note("Fixture: aporte de N2 marcado como pagado para probar la salida.");
-        yield return Walk(-.4f, 7.6f, false, 5); // fuera del radio de X2 (1,8 m)
+        yield return Walk(-3.6f, 7.6f, false, 5); // 13 nov: minero sobre las gradas, lejos de X2
         SeenLines.Clear(); yield return Tap(Key.E); yield return Converse();
         Check("El minero del final dice que ya se desbloqueó (N0X.FIN)", SeenLines.Contains("N0X.FIN"));
         yield return Capture("03_Salida_del_final");

@@ -121,7 +121,7 @@ namespace Afterglow.M01.EditorTools
         {
             string r = "";
             // Altar del Tío en N01S01.
-            var scene = EditorSceneManager.OpenScene("Assets/Afterglow/Scenes/M01/N01S01.unity");
+            var scene = EditorSceneManager.OpenScene(M01Expedition.ScenePath("N01S01"));
             var altar = Object.FindAnyObjectByType<M01Altar>();
             if (altar)
             {
@@ -137,7 +137,7 @@ namespace Afterglow.M01.EditorTools
                 EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             }
             // Casco perdido (Q02) en N01S04.
-            scene = EditorSceneManager.OpenScene("Assets/Afterglow/Scenes/M01/N01S04.unity");
+            scene = EditorSceneManager.OpenScene(M01Expedition.ScenePath("N01S04"));
             var helmet = Object.FindObjectsByType<M01QuestObject>(FindObjectsSortMode.None).FirstOrDefault(q => q.name.Contains("Casco"));
             if (helmet)
             {

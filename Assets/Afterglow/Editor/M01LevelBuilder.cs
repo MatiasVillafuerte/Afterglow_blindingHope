@@ -19,7 +19,7 @@ namespace Afterglow.M01.EditorTools
     /// </summary>
     public static class M01LevelBuilder
     {
-        const string Template = "Assets/Afterglow/Scenes/M01/N01S03.unity";
+        static string Template => M01Expedition.ScenePath("N01S03");
         const string Modelado = "Assets/Afterglow/Environment/Modelado/";
         static JObject plan; static string level;
 
@@ -55,7 +55,8 @@ namespace Afterglow.M01.EditorTools
             var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Afterglow/Prefabs/Enemy.prefab");
             var lootMat = Object.FindAnyObjectByType<M01EnemyLoot>()?.material;
             var offerMesh = offeringProto.GetComponent<MeshFilter>().sharedMesh; var offerMat = offeringProto.GetComponent<MeshRenderer>().sharedMaterial;
-            foreach (var g in roots) if (g.GetComponent<AfterglowEnemy>() || g.name == "Perímetro protegido") Object.DestroyImmediate(g);
+            // 13 nov: la plantilla N01S03 lleva las puertas de la ampliación de N1 («Ampliación N1»); no pertenecen a otros niveles.
+            foreach (var g in roots) if (g.GetComponent<AfterglowEnemy>() || g.name == "Perímetro protegido" || g.name == "Ampliación N1") Object.DestroyImmediate(g);
             foreach (Transform child in stage.transform.Cast<Transform>().ToArray()) Object.DestroyImmediate(child.gameObject);
             stage.name = "Escenario · " + id;
             var state = Object.FindAnyObjectByType<M01Expedition>(); state.name = "Room state " + id; state.roomId = id; state.level = (int)plan["level"]; state.safeArea = false;
@@ -267,7 +268,7 @@ namespace Afterglow.M01.EditorTools
                     var p = V(m["pos"]); var size = V(m["size"]);
                     if (bars) bars.SetParent(root.transform, true);
                     var blocker = new GameObject("Bloqueo de la reja").AddComponent<BoxCollider>(); blocker.transform.SetParent(root.transform, false); blocker.transform.position = p + Vector3.up * size.y / 2; blocker.size = size + new Vector3(.2f, 0, 0);
-                    var gate = root.AddComponent<M01Gate>(); gate.eventId = (string)m["event"]; gate.bars = bars; gate.blocker = blocker;
+                    var gate = root.AddComponent<M01Gate>(); gate.eventId = (string)m["event"]; gate.bars = bars; gate.blocker = blocker; gate.lockedMessage = (string)m["locked"];
                 }
                 else if (type == "signPlate")
                 {

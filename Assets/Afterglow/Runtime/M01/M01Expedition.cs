@@ -43,7 +43,12 @@ namespace Afterglow.M01
         public static bool Transitioning { get; private set; }
         /// <summary>Líneas que se muestran al llegar a la sala (p. ej. aviso de puerta equivocada en N3).</summary>
         public static string[] PendingLines;
-        public static string ScenePath(string id) => "Assets/Afterglow/Scenes/M01/" + id + ".unity";
+        /// <summary>
+        /// 13 nov: escenas ordenadas por nivel. N0xSyy → Scenes/M01/Nivelx/, PRO_* → Scenes/M01/Prologo/, el resto
+        /// (menú, mapa, pueblo, base) en Scenes/M01/. Los guardados antiguos se corrigen al continuar (M01Save).
+        /// </summary>
+        public static string ScenePath(string id) => "Assets/Afterglow/Scenes/M01/" + SceneFolder(id) + id + ".unity";
+        public static string SceneFolder(string id) => id.Length >= 3 && id[0] == 'N' && id[1] == '0' && char.IsDigit(id[2]) ? "Nivel" + id[2] + "/" : id.StartsWith("PRO_") ? "Prologo/" : "";
         public static readonly Vector3 MineEntrance = new Vector3(-1,.05f,-5.55f);
         public static readonly Vector3 PhoneReturn = new Vector3(3,.05f,-4.6f);
         /// <summary>11 nov: todo fundido a negro dura 1 s (0,5 s hacia negro y 0,5 s de vuelta), como el paso de la casa a la mina.</summary>

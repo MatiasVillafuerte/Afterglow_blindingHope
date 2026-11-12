@@ -123,8 +123,8 @@ public sealed class N2PlayChecks : M01RouteRunner
         yield return Capture("01_Anden");
 
         // Andén: montacargas cerrado, Q03 junto a A1 y Q04.
-        yield return Walk(9, -6.0f); yield return Tap(Key.E); yield return WaitTyped();
-        Check("Montacargas G1 cerrado antes de llamarlo desde la galería: «" + (Dialogue && Dialogue.IsOpen ? Dialogue.body.text : "") + "»", Dialogue && Dialogue.IsOpen && SceneId == "N02S01");
+        yield return Walk(8, 3.0f); yield return Tap(Key.E); yield return WaitTyped();
+        Check("Atajo G1 atrancado antes de cruzarlo desde la galería: «" + (Dialogue && Dialogue.IsOpen ? Dialogue.body.text : "") + "»", Dialogue && Dialogue.IsOpen && SceneId == "N02S01");
         yield return Speak();
         yield return TalkQuest("Q03", 1.3f);
         Check("Q03 aceptado junto a A1 (dos cargas)", d.Quest("Q03").active);
@@ -152,8 +152,8 @@ public sealed class N2PlayChecks : M01RouteRunner
         Check("Tres rocas agrietadas rotas", d.events.Contains("N02.S04.ROCA.0") && d.events.Contains("N02.S04.ROCA.1") && d.events.Contains("N02.S04.ROCA.2"));
         yield return Walk(6.4f, 3.3f); yield return Walk(8.3f, 3.3f);
         Check("Caja de Q04 y ofrenda del nicho", d.questItems.Contains("Q04.CAJA") && d.collectedStaticIds.Contains("EXP.N02S04.0"));
-        yield return Walk(5.2f, -1.6f); yield return Walk(2.2f, -1.6f, true); yield return Walk(-2.8f, -3.5f); yield return Walk(-7.5f, -4.5f);
-        yield return Walk(-8.5f, -5.0f); yield return Door("N02S01"); if (SceneId != "N02S01") yield break;
+        yield return Walk(5.2f, -1.6f); yield return Walk(2.2f, -1.6f, true); yield return Walk(-2.8f, -3.5f); yield return Walk(-7.5f, -3.6f);
+        yield return Walk(-8.5f, -3.3f); yield return Door("N02S01"); if (SceneId != "N02S01") yield break;
         Check("Vuelta del desvío a la repisa del andén", Player.transform.position.y > 1.2f);
         yield return Walk(-6, 3.3f); yield return Walk(-6, 1.0f); yield return Walk(-3, -2);
         yield return TalkQuest("Q04", 1.3f);
@@ -266,17 +266,18 @@ public sealed class N2PlayChecks : M01RouteRunner
         yield return FightRoom();
         yield return Walk(7, -6.5f);
         Check("Ofrenda de la galería", d.collectedStaticIds.Contains("EXP.N02S05.0"));
-        yield return Walk(-5, 2.2f); yield return Walk(-5, 4, true); yield return Walk(-5, 6, true); yield return Walk(-5, 7.8f, true);
-        yield return Walk(-2.8f, 7.8f); yield return Tap(Key.E); yield return Converse();
+        yield return Walk(-4.5f, 2.2f); yield return Walk(-4.5f, 4, true); yield return Walk(-4.5f, 6, true); yield return Walk(-3.6f, 7.6f, true);
+        yield return Tap(Key.E); yield return Converse(); // 13 nov: el minero está sobre las gradas (−5; 8)
         Check("Investigación de N2 registrada", d.investigated[1]);
         Note($"\nRuta N2 automatizada hasta investigar: {Now - started:F1} s (incluye diálogos, capturas y combates).");
-        yield return Walk(-5, 7.8f); yield return Walk(-5, 5.8f); yield return Walk(-5, 3.8f); yield return Walk(-5, 1.5f); yield return Walk(5.8f, -1);
+        yield return Walk(-4, 7.3f); yield return Walk(-4.5f, 5.8f); yield return Walk(-4.5f, 3.8f); yield return Walk(-4.5f, 1.5f); yield return Walk(5.4f, -1);
         yield return Walk(9, -0.8f, false, 6, false);
-        Check($"Las rocas tapan la jaula: no se llega a G2 sin romperlas (x={Player.transform.position.x:F2})", Player.transform.position.x < 6.9f && !d.events.Contains("N02.MONTACARGAS"));
+        Check($"Las rocas tapan la puerta G2: no se llega sin romperlas (x={Player.transform.position.x:F2})", Player.transform.position.x < 6.9f && !d.events.Contains("N02.ATAJO"));
         yield return Walk(5.9f, -1.5f); yield return Strike(Key.RightArrow); yield return Walk(5.9f, -0.1f); yield return Strike(Key.RightArrow);
-        Check("Dos rocas del montacargas rotas con el pico", d.events.Contains("N02.S05.ROCA.0") && d.events.Contains("N02.S05.ROCA.1"));
+        yield return Walk(7.2f, -1.5f); yield return Strike(Key.RightArrow); yield return Walk(7.2f, -0.1f); yield return Strike(Key.RightArrow);
+        Check("Cuatro rocas del atajo rotas con el pico", Enumerable.Range(0, 4).All(k => d.events.Contains("N02.S05.ROCA." + k)));
         yield return Walk(9, -0.8f); yield return Door("N02S01"); if (SceneId != "N02S01") yield break;
-        Check($"Montacargas lleva al andén y queda en servicio ({Player.transform.position})", d.events.Contains("N02.MONTACARGAS") && Vector3.Distance(Player.transform.position, new Vector3(9, .05f, -5.4f)) < 1.5f);
+        Check($"El atajo G lleva al andén y G1 queda abierta ({Player.transform.position})", d.events.Contains("N02.ATAJO") && Vector3.Distance(Player.transform.position, new Vector3(8, .05f, 2.7f)) < 1.5f);
 
         // Entrega de Q03 y apertura de N3.
         yield return TalkQuest("Q03", 1.3f);

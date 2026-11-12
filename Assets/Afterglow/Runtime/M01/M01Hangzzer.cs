@@ -85,6 +85,9 @@ namespace Afterglow.M01
             State = "Derrotado";
         }
 
+        /// <summary>13 nov: la figura por piezas cuelga del enemigo, no de «visual»; al vencerlo también se oculta (antes quedaba el dibujo).</summary>
+        void LateUpdate() { if (enemy && enemy.Defeated && rig && rig.gameObject.activeSelf) rig.gameObject.SetActive(false); }
+
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
         /// <summary>Largo del brazo (a escala 1) para que el cuerpo apoye en el suelo.</summary>

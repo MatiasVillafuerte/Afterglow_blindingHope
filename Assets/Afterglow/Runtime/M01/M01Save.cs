@@ -62,6 +62,8 @@ namespace Afterglow.M01
                 if(save.progress.activeMember<0||save.progress.activeMember>=save.progress.members.Length||save.progress.members[save.progress.activeMember]==null||save.progress.members[save.progress.activeMember].maxHealth<=0){error="Datos de personaje incompatibles.";save=null;return false;}
                 Migrate(save);
                 MigrateN1Layout(save);
+                // 13 nov: escenas ordenadas por nivel (Scenes/M01/NivelX, Prologo); se corrige la ruta de los guardados anteriores.
+                save.scene=M01Expedition.ScenePath(System.IO.Path.GetFileNameWithoutExtension(save.scene));
                 if(!Application.CanStreamedLevelBeLoaded(save.scene)){error="La sección guardada no está disponible.";save=null;return false;}
                 return true;
             }

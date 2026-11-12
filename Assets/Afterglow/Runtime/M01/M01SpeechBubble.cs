@@ -14,6 +14,9 @@ namespace Afterglow.M01
     {
         M01Dialogue dialogue; RectTransform panel, tail; Image tailImage; Camera cam; AfterglowPlayer player;
         bool placed; string speaker; Transform speakerTarget;
+        Vector2 fullSize, fullTextMax; RectTransform text; TMPro.TMP_Text body;
+        /// <summary>13 nov: altura del bocadillo para 3 líneas y el botón «Siguiente» (antes 320, tapaba la parte de arriba).</summary>
+        public const float CompactHeight = 220, CompactTextTop = 40;
         /// <summary>Hablante encontrado en escena para la línea actual (para pruebas).</summary>
         public static string FocusedSpeaker { get; private set; }
 
@@ -27,6 +30,10 @@ namespace Afterglow.M01
             dialogue = GetComponent<M01Dialogue>();
             panel = dialogue && dialogue.panel ? (RectTransform)dialogue.panel.transform : null;
             if (!panel) return;
+            // 13 nov: el menú de inicio conserva su panel centrado abajo; el bocadillo es solo para escenas con jugador.
+            if (SceneManager.GetActiveScene().name == "M01_MENU" || !FindAnyObjectByType<AfterglowPlayer>()) return;
+            fullSize = panel.sizeDelta; body = dialogue.body; text = body ? body.rectTransform : null; if (text) fullTextMax = text.offsetMax;
+            if (body) { body.enableAutoSizing = true; body.fontSizeMax = body.fontSize; body.fontSizeMin = Mathf.Min(20, body.fontSize); }
             // Arriba y centrado, con margen; conserva tamaño y estilo del panel.
             panel.anchorMin = panel.anchorMax = new Vector2(.5f, 1); panel.pivot = new Vector2(.5f, 1); panel.anchoredPosition = new Vector2(0, -34);
             var t = new GameObject("Cola del bocadillo", typeof(RectTransform), typeof(Image)); t.transform.SetParent(panel, false);
@@ -78,6 +85,10 @@ namespace Afterglow.M01
         {
             if (!placed) return;
             bool open = dialogue.IsOpen && dialogue.panel.alpha > .5f;
+            // Compacto para 3 líneas; con opciones a elegir vuelve a la altura completa para que quepan.
+            bool choices = panel.Cast<Transform>().Any(c => c.name.StartsWith("Choice") && c.gameObject.activeSelf);
+            panel.sizeDelta = new Vector2(fullSize.x, choices ? fullSize.y : CompactHeight);
+            if (text) text.offsetMax = new Vector2(fullTextMax.x, choices ? fullTextMax.y : -CompactTextTop);
             string now = open ? dialogue.CurrentSpeaker : null;
             if (now != speaker) { speaker = now; speakerTarget = FindSpeaker(now); FocusedSpeaker = speakerTarget ? now : null; }
             if (!open || !speakerTarget) { tail.gameObject.SetActive(false); AfterglowCamera.FocusOverride = null; return; }
