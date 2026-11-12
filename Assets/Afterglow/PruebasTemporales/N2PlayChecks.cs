@@ -30,7 +30,7 @@ public sealed class N2PlayChecks : M01RouteRunner
             : FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Where(m => m.name == label && (m is M01DialoguePoint || m is M01QuestNPC)).OrderBy(m => Vector3.Distance(m.transform.position, Player.transform.position)).FirstOrDefault();
         label ??= "encargo " + quest;
         if (!Check("Personaje presente: " + label, npc)) yield break;
-        yield return WaitNpcSettled(); var p = npc.transform.position; yield return Walk(p.x, p.z + dz, false, 10); yield return WaitNpcSettled();
+        yield return WaitNpcSettled(); var p = npc.transform.position; yield return Walk(p.x, p.z + dz, false, 10, false); yield return WaitNpcSettled();
         SeenLines.Clear();
         for (int attempt = 0; attempt < 3 && !(Dialogue && Dialogue.IsOpen); attempt++) { yield return Tap(Key.E); yield return new WaitForSecondsRealtime(.25f); }
         yield return Converse();
@@ -114,6 +114,8 @@ public sealed class N2PlayChecks : M01RouteRunner
     {
         CompleteBefore(2);
         var d = Data;
+        // Fixture: compras previstas en la tienda del pueblo antes de N2 (4 Núcleos y 2 Fragmentos), como el recorrido encadenado.
+        if (!Chained) { d.restorers = Mathf.Max(d.restorers, 4); d.fragments = Mathf.Max(d.fragments, 2); }
         yield return EnterFromMap(2); if (SceneId != "N02S01") yield break;
         Check("Nivel actual 2 y expedición activa", d.currentLevel == 2 && d.expeditionActive);
         yield return Converse();
@@ -143,6 +145,8 @@ public sealed class N2PlayChecks : M01RouteRunner
         Check("Premio de EXP en la terraza 2", d.collectedStaticIds.Contains("TES.N02S04.EXPERIENCE"));
         yield return Walk(2.3f, -1.6f); yield return Walk(5.6f, -1.6f, true);
         Check("Salto del hueco de 1,5 m hasta la cornisa lejana", Player.transform.position.y > 1.2f && Player.transform.position.x > 4.5f);
+        // Si el salto aterriza sobre el Resisworm que patrulla la cornisa, se baja de él antes de pelear.
+        if (Player.transform.position.y > 2f) { yield return Walk(6.6f, -3.3f, false, 6, false); yield return Walk(6.6f, -0.6f, false, 6, false); }
         yield return FightId("N02.S04.RESISWORM.0");
         foreach (var x in new[] { 6.3f, 7.5f, 8.7f }) { yield return Walk(x, 1.1f); yield return Strike(Key.UpArrow); }
         Check("Tres rocas agrietadas rotas", d.events.Contains("N02.S04.ROCA.0") && d.events.Contains("N02.S04.ROCA.1") && d.events.Contains("N02.S04.ROCA.2"));
@@ -267,8 +271,8 @@ public sealed class N2PlayChecks : M01RouteRunner
         Check("Investigación de N2 registrada", d.investigated[1]);
         Note($"\nRuta N2 automatizada hasta investigar: {Now - started:F1} s (incluye diálogos, capturas y combates).");
         yield return Walk(-5, 7.8f); yield return Walk(-5, 5.8f); yield return Walk(-5, 3.8f); yield return Walk(-5, 1.5f); yield return Walk(5.8f, -1);
-        yield return Walk(9, -0.8f); yield return Tap(Key.E); yield return WaitTyped();
-        Check("Montacargas tapado: aviso de las rocas", Dialogue && Dialogue.IsOpen && SceneId == "N02S05"); yield return Speak();
+        yield return Walk(9, -0.8f, false, 6, false);
+        Check($"Las rocas tapan la jaula: no se llega a G2 sin romperlas (x={Player.transform.position.x:F2})", Player.transform.position.x < 6.9f && !d.events.Contains("N02.MONTACARGAS"));
         yield return Walk(5.9f, -1.5f); yield return Strike(Key.RightArrow); yield return Walk(5.9f, -0.1f); yield return Strike(Key.RightArrow);
         Check("Dos rocas del montacargas rotas con el pico", d.events.Contains("N02.S05.ROCA.0") && d.events.Contains("N02.S05.ROCA.1"));
         yield return Walk(9, -0.8f); yield return Door("N02S01"); if (SceneId != "N02S01") yield break;

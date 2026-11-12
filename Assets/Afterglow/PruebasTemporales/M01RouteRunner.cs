@@ -55,7 +55,7 @@ public abstract class M01RouteRunner : MonoBehaviour
         yield return Arrival(destination);
     }
 
-    protected IEnumerator Walk(float x, float z, bool jump = false, float timeout = 12)
+    protected IEnumerator Walk(float x, float z, bool jump = false, float timeout = 12, bool record = true)
     {
         float end = Now + timeout; bool reached = false, jumpSent = !jump;
         // 10 nov: Platicio y los mineros son sólidos (E18). Si el paso recto choca de frente con uno, se rodea como haría
@@ -88,6 +88,7 @@ public abstract class M01RouteRunner : MonoBehaviour
         }
         Keys(); float settle = Now + 2.5f; while (!Player.Grounded && Now < settle) yield return null;
         yield return new WaitForSecondsRealtime(.08f);
+        if (!record) { if (!reached) Note($"  · aproximación a ({x}, {z}) sin llegar: {Player.transform.position}"); yield break; }
         Check($"Paso {SceneId} ({x}, {z}) a altura {Player.transform.position.y:F2}" + (reached ? "" : $" · quedó en {Player.transform.position} · escala {Time.timeScale} · bloqueo {(Player.GetComponent<M01PlayerRules>() ? Player.GetComponent<M01PlayerRules>().BlocksControl : false)} · diálogo {(Dialogue && Dialogue.IsOpen)}"), reached);
     }
 

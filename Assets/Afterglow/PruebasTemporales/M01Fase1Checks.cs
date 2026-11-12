@@ -92,7 +92,7 @@ public sealed class M01Fase1Checks : M01RouteRunner
         Check($"Teléfono: inicio de N2 en {Player.transform.position:F1}", SceneId == "N02S01" && Vector3.Distance(Player.transform.position, entry) < 1.2f);
 
         // E03: salida del final cerrada sin aporte; el minero dice N0X.FIN tras el pago y la puerta lleva al selector.
-                M01Expedition.Travel("N02S05", new Vector3(-.5f, 2f, 11.3f), fade: true); yield return Arrival("N02S05"); if (SceneId != "N02S05") yield break;
+                M01Expedition.Travel("N02S05", new Vector3(0f, 2f, 7.8f), fade: true); /* 12 nov: cornisa final de N2 v3 */ yield return Arrival("N02S05"); if (SceneId != "N02S05") yield break;
         var door = FindObjectsByType<M01RouteDoor>().FirstOrDefault(d => d.requiredOpening == 1);
         Check("Salida del final de N2 presente", door);
         var nearDoor = door.transform.position; yield return Walk(nearDoor.x - .2f, nearDoor.z - .5f, false, 5);
@@ -102,7 +102,7 @@ public sealed class M01Fase1Checks : M01RouteRunner
         var miner = FindAnyObjectByType<M01Investigation>();
         Data.investigated[1] = true; Data.contributions[1] = M01Progress.Quotas[1]; Data.opened[1] = true;
         Note("Fixture: aporte de N2 marcado como pagado para probar la salida.");
-        yield return Walk(-.5f, 11.3f, false, 5);
+        yield return Walk(-.4f, 7.6f, false, 5); // fuera del radio de X2 (1,8 m)
         SeenLines.Clear(); yield return Tap(Key.E); yield return Converse();
         Check("El minero del final dice que ya se desbloqueó (N0X.FIN)", SeenLines.Contains("N0X.FIN"));
         yield return Capture("03_Salida_del_final");
