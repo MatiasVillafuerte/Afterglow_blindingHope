@@ -9,6 +9,8 @@ namespace Afterglow.M01
         public bool leaveExpedition, enterExpedition;
         public int requiredOpening=-1;
         public string requiredEvent;
+        /// <summary>Fase 3 (12 nov): texto propio del paso cerrado por evento (p. ej. el atajo de rocas de N1).</summary>
+        public string lockedTitle, lockedMessage;
         bool warned;
         public bool requiresInteract;
         public float interactionRadius=1.8f;
@@ -42,7 +44,7 @@ namespace Afterglow.M01
             if(blockedWhenWorldClosed&&data.worldClosed)return;
             if((requiredOpening>=0&&!data.opened[requiredOpening])||(!string.IsNullOrEmpty(requiredEvent)&&!data.events.Contains(requiredEvent)))
             {
-                if(!warned){warned=true;FindAnyObjectByType<M01Dialogue>().BeginText("Paso cerrado",requiredOpening>=0?"Primero termina la investigación y completa el aporte en el altar.":"Habla con quien te espera junto a la entrada.");}return;
+                if(!warned){warned=true;FindAnyObjectByType<M01Dialogue>().BeginText(string.IsNullOrEmpty(lockedTitle)?"Paso cerrado":lockedTitle,requiredOpening>=0?"Primero termina la investigación y completa el aporte en el altar.":!string.IsNullOrEmpty(lockedMessage)?lockedMessage:"Habla con quien te espera junto a la entrada.");}return;
             }
             if(wrongDoor){bool first=!data.events.Contains("N3.ERROR");if(first)data.events.Add("N3.ERROR");M01Expedition.PendingLines=new[]{first?firstErrorLine:laterErrorLine};}
             M01Expedition.Travel(destination,arrival,leaveExpedition,enterExpedition,fade);

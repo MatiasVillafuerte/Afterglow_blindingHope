@@ -231,6 +231,18 @@ public sealed class N1PlayChecks : MonoBehaviour
         yield return new WaitForSecondsRealtime(.4f);
         Check("Pico abre roca del cuello",Data.events.Contains("N01.S03.ROCA_ROTA"));
         yield return Walk(-6,10.65f);
+        // Fase 3 (12 nov): la salida norte del taller lleva al túnel de ventilación (N01S06), con dos fosos de 2 m.
+        yield return Enter("N01S06");
+        if(SceneId!="N01S06")yield break;
+        yield return Capture("09b_N01S06_Tunel");
+        AfterglowEnemy Tunnel(string id)=>FindObjectsByType<AfterglowEnemy>().FirstOrDefault(e=>e.name==id);
+        yield return Fight(Tunnel("N01.S06.RESISTANCE.0"));
+        yield return Walk(-7.4f,0);yield return Walk(-4,0,true);
+        yield return Fight(Tunnel("N01.S06.RESISTANCE.1"));
+        yield return Walk(.6f,0);yield return Walk(4,0,true);
+        yield return Fight(Tunnel("N01.S06.RESISTANCE.2"));
+        Check("Túnel cruzado por los dos fosos",SceneId=="N01S06"&&Player.transform.position.x>2.5f&&Player.transform.position.y>-.2f);
+        yield return Walk(10.5f,0);yield return Walk(13,3.5f);
         yield return Enter("N01S04");
         if(SceneId!="N01S04")yield break;
         yield return Walk(4,-3.7f);yield return Speak();
@@ -279,7 +291,7 @@ public sealed class N1PlayChecks : MonoBehaviour
         int rewards=Data.offerings.Count,money=Data.money;yield return Tap(Key.E);yield return Speak();
         Check("Q02 no paga dos veces y responde con la frase de cierre",Data.offerings.Count==rewards&&Data.money==money);
         yield return Walk(1,1);yield return Walk(-5.8f,2);yield return Tap(Key.E);yield return Speak();
-        Check("Q01 cuenta tres bajas aceptadas y recompensa una vez",Data.Quest("Q01").paid&&Data.Quest("Q01").count==3&&Data.collectedStaticIds.Any(s=>s.StartsWith("Q01.REWARD.")));
+        Check($"Q01 cuenta al menos tres bajas aceptadas ({Data.Quest("Q01").count}) y recompensa una vez",Data.Quest("Q01").paid&&Data.Quest("Q01").count>=3&&Data.collectedStaticIds.Any(s=>s.StartsWith("Q01.REWARD.")));
         if(!Data.opened[0])
         {
             yield return Walk(1,-3);yield return Walk(3,-4.6f);
@@ -290,9 +302,11 @@ public sealed class N1PlayChecks : MonoBehaviour
             Check("«Nivel completado» se muestra y se cierra con E",M01KeyItemCelebration.LevelsShown==shown+1&&!M01KeyItemCelebration.Playing);
             yield return Capture("10b_Nivel_completado_tras");
         }
-        yield return Walk(-1,-6.5f);yield return Enter("M01_MAPA");yield return Tap(Key.RightArrow);
+        yield return Walk(1,1);yield return Walk(1,-3);yield return Walk(-1,-6.5f);yield return Enter("M01_MAPA"); // 12 nov: mismo rodeo que tras pagar en la segunda visita (personajes sólidos junto al altar)
         map=FindAnyObjectByType<M01RouteMap>();
-        Check("Selector normal muestra N2 abierto sin construirlo",map&&map.IsOpen&&map.Focused==1&&M01RouteMap.Available(Data,1));
+        // 12 nov: la flecha se reintenta si cae mientras el selector termina de abrirse (como FocusMap en M01RouteRunner).
+        for(int attempt=0;attempt<3&&map&&map.Focused!=1;attempt++){yield return new WaitForSecondsRealtime(.5f);yield return Tap(Key.RightArrow);}
+        Check($"Selector normal muestra N2 abierto sin construirlo (abierto {(map&&map.IsOpen)}, foco {(map?map.Focused:-1)})",map&&map.IsOpen&&map.Focused==1&&M01RouteMap.Available(Data,1));
         yield return Capture("11_Mapa_N2_Abierto");
         Check("Guardado personal intacto",previousSave==(File.Exists(M01Save.Path)?File.ReadAllText(M01Save.Path):null));
         report+=$"\nFinalizado. Fallos: {failures}\n";

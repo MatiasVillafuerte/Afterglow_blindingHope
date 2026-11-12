@@ -127,6 +127,30 @@ namespace Afterglow.M01.EditorTools
                 go.GetComponent<MeshFilter>().sharedMesh = offerMesh; go.GetComponent<MeshRenderer>().sharedMaterial = offerMat; go.transform.localScale = Vector3.one * .32f;
                 go.transform.position = new Vector3((float)o[1], (float)o[2], (float)o[3]); go.AddComponent<M01StaticOffering>().sourceId = (string)o[0];
             }
+            // Fase 3 (12 nov): premios únicos (TES.*), vagonetas viejas como obstáculo, derrumbes con aviso e inicios de tramo.
+            foreach (var t in room["treasures"] ?? new JArray())
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(go.GetComponent<Collider>()); go.name = "Premio · " + (string)t[1];
+                go.transform.SetParent(stage.transform, false); go.transform.position = new Vector3((float)t[3], (float)t[4], (float)t[5]);
+                go.transform.localScale = Vector3.one * ((string)t[1] == "Money" || (string)t[1] == "Experience" ? .34f : .3f);
+                if (lootMat) go.GetComponent<MeshRenderer>().sharedMaterial = (string)t[1] == "Money" ? Material("Lamp") : (string)t[1] == "Experience" ? Material("Crystal") : lootMat;
+                var tr = go.AddComponent<M01Treasure>(); tr.sourceId = (string)t[0]; tr.kind = (M01LootKind)Enum.Parse(typeof(M01LootKind), (string)t[1]); tr.amount = (int)t[2];
+            }
+            foreach (var oc in room["oldCarts"] ?? new JArray())
+            {
+                var root = new GameObject("Vagoneta vieja"); root.transform.SetParent(stage.transform, false); root.transform.position = new Vector3((float)oc[0], (float)oc[1], (float)oc[2]);
+                root.transform.rotation = Quaternion.Euler(0, (float)oc[3], 0);
+                var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0, .6f, 0); box.size = new Vector3(1.4f, 1.2f, 1.05f);
+                M01Models.Place((bool)oc[4] ? "VagonetaLlena" : "VagonetaVacia", root.transform, root.transform.position, 1.45f, 0, (float)oc[3]);
+            }
+            foreach (JObject tp in room["traps"] ?? new JArray())
+            {
+                var go = new GameObject("Derrumbe con aviso · " + (string)tp["id"]); go.transform.SetParent(stage.transform, false);
+                var trap = go.AddComponent<M01RockfallTrap>(); var a = V(tp["min"]); var b = V(tp["max"]);
+                trap.zone = new Bounds((a + b) / 2, b - a); trap.interval = (float?)tp["interval"] ?? 1.2f; trap.warnMaterial = Material("Rose"); trap.rockMaterial = Material("Slate");
+            }
+            foreach (var cp in room["checkpoints"] ?? new JArray()) { var go = new GameObject("Inicio de tramo"); go.transform.SetParent(stage.transform, false); go.transform.position = V(cp); go.AddComponent<M01Checkpoint>(); }
+
             foreach (var q in room["questItems"] ?? new JArray())
             {
                 var go = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(go.GetComponent<Collider>()); go.name = (string)q[1];

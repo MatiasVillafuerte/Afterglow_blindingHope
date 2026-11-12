@@ -57,6 +57,10 @@ namespace Afterglow.M01
                 case "N01S02": return new Vector3(-8,.05f,-5.2f);
                 case "N01S03": return new Vector3(6,.05f,-6.7f);
                 case "N01S04": return new Vector3(5,.05f,-5.8f);
+                // Fase 3 (12 nov): salas de la ampliación de N1 (Docs/Diseno/Niveles/N1_Plano.json, campo entry)
+                case "N01S05": return new Vector3(-10.5f,.05f,-4);
+                case "N01S06": return new Vector3(-12.5f,.05f,-2);
+                case "N01S07": return new Vector3(-5,.05f,-2.6f);
                 // N2 · Rieles cruzados (Docs/Diseno/Niveles/N2_Plano.json, campo entry)
                 case "N02S01": return new Vector3(-10,.05f,-4);
                 case "N02S02": return new Vector3(-9,.05f,-3);

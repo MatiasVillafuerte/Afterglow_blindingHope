@@ -1,0 +1,1 @@
+{"gaps": [{"name": "Foso 1", "reason": "Salto obligatorio de 2 m; caída intencional: daño de caída y vuelta al inicio del tramo.", "min": [-7.0, -4.0], "max": [-5.0, 4.0]}, {"name": "Foso 2", "reason": "Salto obligatorio de 2 m; caída intencional: daño de caída y vuelta al inicio del tramo.", "min": [1.0, -3.0], "max": [3.0, 3.0]}]}

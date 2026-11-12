@@ -103,6 +103,9 @@ namespace Afterglow.M01
         /// <summary>Tipo de minero estable por nombre del objeto (E17: solo cansado, veterano o principiante).</summary>
         public static string MinerFor(string name)
         {
+            // Fase 3 (12 nov): un minero de conversación nombrado por su tipo usa ese tipo (líneas CH del guion).
+            string low = name.ToLowerInvariant();
+            if (low.StartsWith("minero cansado")) return "MineroCansado"; if (low.StartsWith("minero veterano")) return "MineroVeterano"; if (low.StartsWith("minero principiante")) return "MineroPrincipiante";
             unchecked { int h = 23; foreach (char c in name) h = h * 31 + c; return new[] { "MineroCansado", "MineroVeterano", "MineroPrincipiante" }[(h & 0x7fffffff) % 3]; }
         }
 
