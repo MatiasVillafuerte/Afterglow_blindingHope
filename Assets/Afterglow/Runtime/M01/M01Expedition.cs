@@ -19,6 +19,8 @@ namespace Afterglow.M01
         public M01LootKind kind;
         public int amount;
         public float remaining;
+        /// <summary>Tipo de ofrenda del botín (11 nov); vacío en partidas anteriores = Coca.</summary>
+        public string offering;
     }
     [Serializable] public sealed class M01RoomState
     {
@@ -44,6 +46,8 @@ namespace Afterglow.M01
         public static string ScenePath(string id) => "Assets/Afterglow/Scenes/M01/" + id + ".unity";
         public static readonly Vector3 MineEntrance = new Vector3(-1,.05f,-5.55f);
         public static readonly Vector3 PhoneReturn = new Vector3(3,.05f,-4.6f);
+        /// <summary>11 nov: todo fundido a negro dura 1 s (0,5 s hacia negro y 0,5 s de vuelta), como el paso de la casa a la mina.</summary>
+        public const float FadeHalf = .5f;
         public static Vector3 SectionEntrance(string id)
         {
             switch(id)
@@ -86,7 +90,7 @@ namespace Afterglow.M01
                     root.transform.localScale = Vector3.one * .3f;
                     root.GetComponent<Renderer>().sharedMaterial = lootMaterial;
                     var loot = root.AddComponent<M01Loot>(); loot.kind = item.kind; M01EnemyLoot.Tint(root, item.kind);
-                    loot.amount = item.amount; loot.remaining = item.remaining;
+                    loot.amount = item.amount; loot.remaining = item.remaining; loot.offeringKind = string.IsNullOrEmpty(item.offering) ? "Coca" : item.offering; if (item.kind == M01LootKind.Offering) M01Offerings.Dress(root, loot.offeringKind);
                 }
             }
             var player = FindAnyObjectByType<AfterglowPlayer>();
@@ -101,7 +105,7 @@ namespace Afterglow.M01
             if(fading)
             {
                 var fade=player.GetComponent<M01PlayerRules>().fade;
-                if(fade){fade.alpha=1;for(float t=0;t<.3f;t+=Time.unscaledDeltaTime){fade.alpha=1-t/.3f;yield return null;}fade.alpha=0;}
+                if(fade){fade.alpha=1;for(float t=0;t<FadeHalf;t+=Time.unscaledDeltaTime){fade.alpha=1-t/FadeHalf;yield return null;}fade.alpha=0;}
                 fading=false;Time.timeScale=1;
             }
             Transitioning = false;
@@ -115,7 +119,7 @@ namespace Afterglow.M01
             foreach (var enemy in FindObjectsByType<AfterglowEnemy>())
                 room.enemies.Add(new M01EnemyState { id = enemy.name, health = enemy.Health, position = enemy.transform.position });
             foreach (var loot in FindObjectsByType<M01Loot>())
-                if (loot.remaining > 0) room.loot.Add(new M01LootState { position = loot.transform.position, kind = loot.kind, amount = loot.amount, remaining = loot.remaining });
+                if (loot.remaining > 0) room.loot.Add(new M01LootState { position = loot.transform.position, kind = loot.kind, amount = loot.amount, remaining = loot.remaining, offering = loot.offeringKind });
             data.rooms.Add(room);
         }
         public static void Travel(string destination, Vector3 position, bool leave = false, bool enter = false, bool fade = false)
@@ -144,7 +148,7 @@ namespace Afterglow.M01
         IEnumerator FadeOut(string destination)
         {
             Time.timeScale=0;var player=FindAnyObjectByType<AfterglowPlayer>();var fade=player.GetComponent<M01PlayerRules>().fade;
-            if(fade){fade.transform.SetAsLastSibling();for(float t=0;t<.3f;t+=Time.unscaledDeltaTime){fade.alpha=t/.3f;yield return null;}fade.alpha=1;}
+            if(fade){fade.transform.SetAsLastSibling();for(float t=0;t<FadeHalf;t+=Time.unscaledDeltaTime){fade.alpha=t/FadeHalf;yield return null;}fade.alpha=1;}
             SceneManager.LoadScene(ScenePath(destination));
         }
         public static void RespawnLevel()

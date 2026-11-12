@@ -6,7 +6,7 @@ namespace Afterglow.M01
     public sealed class M01ArenaOffering : MonoBehaviour
     {
         public Vector3 from, to; public M01BossArena arena; float born; Renderer body;
-        void Start() { born = Time.time; body = GetComponentInChildren<Renderer>(); }
+        void Start() { born = Time.time; body = System.Array.Find(GetComponentsInChildren<Renderer>(), r => r.enabled); }
         void Update()
         {
             float t = Time.time - born;

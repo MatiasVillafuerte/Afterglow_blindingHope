@@ -10,7 +10,8 @@ namespace Afterglow.M01
         {
             born = Time.time;
             var light = gameObject.AddComponent<Light>(); light.type = LightType.Point; light.color = new Color(.8f, 1f, .3f); light.range = 4.5f; light.intensity = 2.5f; light.shadows = LightShadows.None;
-            if (sprite) { var sr = gameObject.AddComponent<SpriteRenderer>(); sr.sprite = sprite; transform.localScale = Vector3.one * .45f; }
+            // E11: el arte nuevo es una bola con estela hacia atrás (avanza a la derecha): se orienta según la velocidad.
+            if (sprite) { var sr = gameObject.AddComponent<SpriteRenderer>(); sr.sprite = sprite; transform.localScale = Vector3.one * .45f; var v = new Vector2(velocity.x, velocity.y); if (v.sqrMagnitude > .001f) { sr.flipX = v.x < 0; transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(v.y, Mathf.Abs(v.x)) * Mathf.Rad2Deg * (v.x < 0 ? -1 : 1)); } }
         }
         void Update()
         {

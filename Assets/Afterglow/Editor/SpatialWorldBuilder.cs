@@ -294,11 +294,11 @@ namespace Afterglow.Editor
             Door("Galería de terrazas",new Vector3(6,0,-8.65f),"N01S02",new Vector3(8,2.25f,8));
             Door("Ramal del derrumbe",new Vector3(-6,0,11.4f),"N01S04",M01Expedition.SectionEntrance("N01S04"));
             var son=Actor("Hijo del minero",new Vector3(4.7f,0,-4.8f),"Hijo",new Color(.18f,.48f,.53f));
-            var tutorial=Story(son,"N1B.PICKAXE",true,3.1f,"N1B.02","N1B.04","N1B.05","N1B.06");
+            var tutorial=Story(son,"N1B.PICKAXE",true,3.1f,"N1B.02","N1B.03","N1B.05","N1B.06","N1B.07","N1B.08","N1B.09");
             tutorial.givePickaxe=true;
             tutorial.wakeEnemies=new[]{Enemy("N01.TUTORIAL.RESISTANCE",new Vector3(1,.05f,0),true),
                 Enemy("N01.RESISTANCE.0",new Vector3(-5,.05f,3),false),Enemy("N01.RESISTANCE.1",new Vector3(-5,.05f,8),false)};
-            var loot=Story(Anchor("Primer botín",Vector3.zero),"N1B.LOOT",true,100,"N1B.08","N1B.09");
+            var loot=Story(Anchor("Primer botín",Vector3.zero),"N1B.LOOT",true,100,"N1B.11","N1B.12");
             loot.prerequisiteEvent="N1B.PICKAXE";loot.defeatedEnemy=tutorial.wakeEnemies[0];
             Offering("EXP.N01S03.0",new Vector3(8,.35f,1.6f));
         }

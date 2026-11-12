@@ -34,8 +34,10 @@ public sealed class N4PlayChecks : M01RouteRunner
         yield return Walk(10, 3.0f); yield return Door("N04S03"); if (SceneId != "N04S03") yield break;
         yield return Capture("04_Cruce_oscuro");
         // Encargos del refugio primero: las bajas de Q10 solo cuentan tras aceptar.
-        yield return Walk(9.6f, 1.2f); yield return Walk(9.6f, 3.4f, true); yield return Walk(10, 3.6f); yield return Tap(Key.E); yield return Speak();
-        yield return Walk(12, 3.2f); yield return Tap(Key.E); yield return Speak();
+        yield return Walk(9.6f, 1.2f); yield return Walk(9.6f, 3.4f, true); yield return Walk(10, 3.6f); yield return WaitNpcSettled(); yield return Tap(Key.E); yield return Converse();
+        Note($"  · Tras el minero del refugio: Q09 activo {Data.Quest("Q09").active} · diálogo {(Dialogue.IsOpen ? Dialogue.CurrentId : "no")} · rigs {string.Join(",", FindObjectsByType<M01CharacterRig>().Select(r => r.displayName + ":" + r.State + "@" + Vector3.Distance(r.transform.position, Player.transform.position).ToString("F1")))}");
+        yield return Walk(12, 3.2f); yield return WaitNpcSettled(); yield return Tap(Key.E); yield return Converse();
+        Note($"  · Tras el capataz: Q10 activo {Data.Quest("Q10").active} · diálogo {(Dialogue.IsOpen ? Dialogue.CurrentId : "no")} · jugador {Player.transform.position:F2}");
         Check("Q09 y Q10 aceptados en el refugio", Data.Quest("Q09").active && Data.Quest("Q10").active);
         foreach (var id in new[] { "N04.RESISTANCE.2", "N04.RESISTANCE.1", "N04.LIGHMET.1", "N04.RESISTANCE.0" }) { var e = Enemy(id); if (e) yield return Fight(e, 25); }
         Check("Q10: cuatro componentes del cruce", Data.Quest("Q10").count >= 4);
@@ -48,8 +50,8 @@ public sealed class N4PlayChecks : M01RouteRunner
         Check("Q09: el carro de luz llega al refugio y lo ilumina", Data.events.Contains("Q09.CARRO_LUZ"));
         yield return Capture("05_Carro_de_luz");
         // El carro de luz queda en la placa (x 8, z 0,6): se rodea por el sur.
-        yield return Walk(9.6f, -0.8f); yield return Walk(9.6f, 1.2f); yield return Walk(9.6f, 3.4f, true); yield return Walk(10, 3.6f); yield return Tap(Key.E); yield return Speak();
-        yield return Walk(12, 3.2f); yield return Tap(Key.E); yield return Speak();
+        yield return Walk(9.6f, -0.8f); yield return Walk(9.6f, 1.2f); yield return Walk(9.6f, 3.4f, true); yield return Walk(10, 3.6f); yield return WaitNpcSettled(); yield return Tap(Key.E); yield return Speak();
+        yield return Walk(12, 3.2f); yield return WaitNpcSettled(); yield return Tap(Key.E); yield return Speak();
         Check("Q09 y Q10 entregados", Data.Quest("Q09").paid && Data.Quest("Q10").paid);
         yield return Walk(12, 5.0f); yield return Door("N04S04"); if (SceneId != "N04S04") yield break;
         yield return Walk(-4, -2.2f); yield return Walk(-4, 0, true);

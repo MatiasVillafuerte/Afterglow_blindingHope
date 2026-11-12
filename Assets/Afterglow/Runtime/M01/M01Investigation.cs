@@ -16,7 +16,7 @@ namespace Afterglow.M01
         void Update()
         {
             if(!requested)return;requested=false;var player=FindAnyObjectByType<AfterglowPlayer>();
-            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2||M01Interaction.DoorCloser(player.transform.position,transform.position))return;
+            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2||M01Interaction.SomeoneCloser(player.transform.position,this))return;
             if(M01Session.Instance.data.opened[index]){dialogue.Begin(new[]{"N0X.FIN"});return;}
             if(!string.IsNullOrEmpty(requiredEvent)&&!M01Session.Instance.data.events.Contains(requiredEvent)){dialogue.BeginText(name,pendingText);return;}
             dialogue.Begin(lineIds,()=>M01Session.Instance.data.investigated[index]=true);

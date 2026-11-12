@@ -2758,6 +2758,9 @@ MonoBehaviour:
   verticalTolerance: 0.85
   fade: 1
   blockedWhenWorldClosed: 0
+  wrongDoor: 0
+  firstErrorLine: N3.03
+  laterErrorLine: N3.04
 --- !u!1 &455033276
 GameObject:
   m_ObjectHideFlags: 0
@@ -5041,9 +5044,12 @@ MonoBehaviour:
   eventId: N1B.PICKAXE
   lineIds:
   - N1B.02
-  - N1B.04
+  - N1B.03
   - N1B.05
   - N1B.06
+  - N1B.07
+  - N1B.08
+  - N1B.09
   automatic: 1
   givePickaxe: 1
   givePhone: 0
@@ -5056,6 +5062,7 @@ MonoBehaviour:
   - {fileID: 1107611761}
   prerequisiteEvent: 
   defeatedEnemy: {fileID: 0}
+  giftLevel: 
 --- !u!212 &704922740
 SpriteRenderer:
   serializedVersion: 3
@@ -8114,6 +8121,7 @@ MonoBehaviour:
   fallHeight: -8
   fade: {fileID: 469017852}
   scriptedControl: 0
+  sonSprite: {fileID: 0}
 --- !u!143 &1198738218
 CharacterController:
   m_ObjectHideFlags: 0
@@ -9559,6 +9567,7 @@ MonoBehaviour:
   yaw: {x: -14, y: 13}
   distance: {x: 11.3, y: 12.4}
   focusHeight: 1.25
+  dialogueZoom: 0.78
 --- !u!81 &1527805552
 AudioListener:
   m_ObjectHideFlags: 0
@@ -9780,6 +9789,9 @@ MonoBehaviour:
   verticalTolerance: 0.85
   fade: 1
   blockedWhenWorldClosed: 0
+  wrongDoor: 0
+  firstErrorLine: N3.03
+  laterErrorLine: N3.04
 --- !u!1 &1582592342
 GameObject:
   m_ObjectHideFlags: 0
@@ -9916,8 +9928,8 @@ MonoBehaviour:
   dialogue: {fileID: 1035580930}
   eventId: N1B.LOOT
   lineIds:
-  - N1B.08
-  - N1B.09
+  - N1B.11
+  - N1B.12
   automatic: 1
   givePickaxe: 0
   givePhone: 0
@@ -9927,6 +9939,7 @@ MonoBehaviour:
   wakeEnemies: []
   prerequisiteEvent: N1B.PICKAXE
   defeatedEnemy: {fileID: 325944171}
+  giftLevel: 
 --- !u!1 &1598321824
 GameObject:
   m_ObjectHideFlags: 0
@@ -13706,6 +13719,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f880091752cdb241af962e85c222df1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01BreakableRock
+  eventId: N01.S03.ROCA_ROTA
+  questId: 
+  perAttempt: 0
 --- !u!65 &6306157754063120160
 BoxCollider:
   m_ObjectHideFlags: 0

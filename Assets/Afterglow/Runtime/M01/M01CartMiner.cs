@@ -51,7 +51,7 @@ namespace Afterglow.M01
             int missing = Mathf.Max(0, M01Progress.Quotas[4] - Data.contributions[4]);
             // E05: el premio iguala lo que pide el Tío para N5, sin descontar lo que ya se lleva encima.
             int give = missing;
-            for (int i = 0; i < give; i++) Data.CollectOffering("N5.PREMIO." + i, "Coca", false);
+            for (int i = 0; i < give; i++) Data.CollectOffering("N5.PREMIO." + i, M01Offerings.RandomKind(), false);
             dialogue.Begin(new[] { "N5.04" });
         }
     }

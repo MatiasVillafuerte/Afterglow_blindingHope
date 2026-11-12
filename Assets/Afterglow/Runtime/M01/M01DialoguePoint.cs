@@ -20,7 +20,7 @@ namespace Afterglow.M01
             if (!requested) return; requested = false;
             if (dialogue.IsOpen) return;
             var player = FindAnyObjectByType<AfterglowPlayer>();
-            if (player && !player.Dead && Vector3.Distance(player.transform.position, transform.position) <= radius && !M01Interaction.DoorCloser(player.transform.position, transform.position))
+            if (player && !player.Dead && Vector3.Distance(player.transform.position, transform.position) <= radius && !M01Interaction.SomeoneCloser(player.transform.position, this))
                 dialogue.Begin(lineIds);
         }
         void OnDisable() { interact?.Dispose(); }

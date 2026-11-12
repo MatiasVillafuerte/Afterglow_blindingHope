@@ -17,7 +17,7 @@ namespace Afterglow.M01
             float r = Random.value;
             string result = r < .25f ? "OFRENDA" : r < .5f ? "DINERO" : "NADA";
             data.events.Add(prefix + result);
-            if (result == "OFRENDA") data.CollectOffering("PLATICIO." + level, "Coca", false);
+            if (result == "OFRENDA") data.CollectOffering("PLATICIO." + level, M01Offerings.RandomKind(), false);
             else if (result == "DINERO") { data.money += 5; M01Progress.Announce("Dinero", 5); }
             return result;
         }

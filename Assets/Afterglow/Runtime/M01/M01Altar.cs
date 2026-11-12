@@ -59,7 +59,7 @@ namespace Afterglow.M01
             }
             while (!done) yield return null;
         }
-        static IEnumerator Fade(CanvasGroup fade, float to, float seconds = .35f)
+        static IEnumerator Fade(CanvasGroup fade, float to, float seconds = M01Expedition.FadeHalf)
         {
             if (!fade) yield break; fade.transform.SetAsLastSibling(); float from = fade.alpha;
             for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) { fade.alpha = Mathf.Lerp(from, to, t / seconds); yield return null; }
@@ -109,17 +109,22 @@ namespace Afterglow.M01
             yield return null; while (M01KeyItemCelebration.Playing) yield return null;
             Unlocking = false; opening = false;
         }
+        /// <summary>11 nov: el minero del aviso es la figura por piezas del Minero veterano, de pie sobre el suelo junto al jugador.</summary>
         GameObject SpawnMiner(AfterglowPlayer player)
         {
             if (!player) return null;
-            Sprite sprite = minerSprite; Vector3 scale = Vector3.one; Quaternion rotation = Quaternion.identity;
-            if (!sprite)
-                foreach (var r in FindObjectsByType<SpriteRenderer>())
-                    if (r.sprite && r.sprite.name.Contains("Minero") && !r.GetComponentInParent<AfterglowPlayer>()) { sprite = r.sprite; scale = r.transform.lossyScale; rotation = r.transform.rotation; break; }
-            if (!sprite) return null;
-            var go = new GameObject("Minero del final (escena de desbloqueo)"); var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite;
-            go.transform.SetPositionAndRotation(player.transform.position + Vector3.right * 1.5f, rotation); go.transform.localScale = scale; sr.flipX = true;
-            return go;
+            var at = player.transform.position + Vector3.right * 1.6f;
+            if (Physics.Raycast(at + Vector3.up * 2, Vector3.down, out var hit, 6, ~0, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
+            var prefab = Resources.Load<GameObject>("Personajes/MineroVeterano");
+            if (prefab)
+            {
+                var go = Instantiate(prefab, at, Quaternion.identity); go.name = "Minero del final (escena de desbloqueo)";
+                var rig = go.GetComponent<M01CharacterRig>(); if (rig) { rig.displayName = "Minero veterano"; rig.faceTarget = player.transform; }
+                return go;
+            }
+            if (!minerSprite) return null;
+            var flat = new GameObject("Minero del final (escena de desbloqueo)"); var sr = flat.AddComponent<SpriteRenderer>(); sr.sprite = minerSprite;
+            flat.transform.position = at; return flat;
         }
     }
 }

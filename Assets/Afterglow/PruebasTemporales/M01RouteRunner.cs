@@ -152,6 +152,17 @@ public abstract class M01RouteRunner : MonoBehaviour
     // N4→N5 Derecha, N5→N6 Derecha; bajar N2→N1 Izquierda, N3→N2 Abajo, N4→N3 Abajo, N5→N4 Izquierda, N6→N5 Izquierda.
     static readonly Key[] MapUp = { Key.RightArrow, Key.UpArrow, Key.UpArrow, Key.RightArrow, Key.RightArrow };
     static readonly Key[] MapDown = { Key.LeftArrow, Key.DownArrow, Key.DownArrow, Key.LeftArrow, Key.LeftArrow };
+    /// <summary>11 nov: espera a que los mineros cercanos que vuelven a su sitio terminen de caminar antes de hablarles.</summary>
+    protected IEnumerator WaitNpcSettled(float timeout = 3)
+    {
+        for (float end = Now + timeout; Now < end;)
+        {
+            bool moving = FindObjectsByType<M01CharacterRig>().Any(r => r.State == "Walk" && Vector3.Distance(r.transform.position, Player.transform.position) < 4.5f);
+            if (!moving) break; yield return null;
+        }
+        yield return new WaitForSecondsRealtime(.1f);
+    }
+
     protected IEnumerator FocusMap(int target)
     {
         var map = FindAnyObjectByType<M01RouteMap>(); yield return new WaitForSecondsRealtime(.4f);

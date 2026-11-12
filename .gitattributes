@@ -84,6 +84,8 @@ Packages/packages-lock.json linguist-generated
 *.dae                   lfs
 *.dxf                   lfs
 *.FBX                   lfs
+*.glb                   lfs
+*.gltf                  lfs
 *.fbx                   lfs
 *.jas                   lfs
 *.lws                   lfs

@@ -3,7 +3,7 @@
     {
       "id": "P01.02",
       "speaker": "Carta de los padres",
-      "text": "Nuestra querida bolivianita: la visita a nuestro amigo se ha alargado más de lo que esperábamos. Nos ha pedido ayuda con su trabajo y todavía quedan algunas cosas por resolver. No te preocupes: estamos bien."
+      "text": "Nuestra querida bolivianita: la visita a nuestro amigo se ha alargado más de lo que esperábamos. Nos ha pedido ayuda con su trabajo y todavía quedan algunas cosas por resolver. No te preocupes que estamos bien."
     },
     {
       "id": "P01.03",
@@ -17,33 +17,33 @@
     },
     {
       "id": "P01.05",
-      "speaker": "Ayuda contextual",
+      "speaker": "Sistema",
       "text": "Muévete con las flechas. Salta con [Espacio]."
     },
     {
       "id": "P01.06",
-      "speaker": "Interacción opcional con la carta",
-      "text": "Su estancia se ha alargado. Dicen que están bien."
+      "speaker": "Sistema",
+      "text": "Su estancia se ha alargado. Me pregunto que estarán haciendo para tardar tanto."
     },
     {
       "id": "P02.02",
       "speaker": "Capitán Plata",
-      "text": "¡Por fin! Perdona que llegue así. Necesito hablar con tus padres."
+      "text": "¡Por fin! Perdona que llegue así repentinamente. Necesito hablar con tus padres."
     },
     {
       "id": "P02.04",
       "speaker": "Capitán Plata",
-      "text": "¿Siguen fuera? Mal momento. Hubo un derrumbe en la mina. Varios de mis hombres quedaron al otro lado."
+      "text": "¿Siguen fuera? Mal momento. Hubo un derrumbe en la mina. Varios de mis hombres quedaron atrapados."
     },
     {
       "id": "P02.05",
       "speaker": "Capitán Plata",
-      "text": "Estamos abriendo paso, pero necesitamos revisar las galerías. Tú has aprendido de los mejores. Sabrás moverte ahí dentro."
+      "text": "Estamos abriendo paso, pero necesitamos revisar las galerías. Tú has aprendido de los mejores. Sabrás moverte con faclidad y asi lograrás salvar a mis hombres."
     },
     {
       "id": "P02.07",
       "speaker": "Capitán Plata",
-      "text": "Bien. Mi hijo conoce el acceso. Te explicará el recorrido. Y tú procura que no pierda tiempo dándole vueltas a todo."
+      "text": "Bien. Mi hijo conoce el acceso. Te explicará el recorrido. Si le da muchas vueltas a todo, ignoralo. No tenemos tiempo que perder."
     },
     {
       "id": "N1A.01",
@@ -52,33 +52,33 @@
     },
     {
       "id": "N1A.02",
-      "speaker": "Hijo del minero",
-      "text": "Sí, papá. Yo… ya revisé el primer tramo."
+      "speaker": "Platicio",
+      "text": "Sí, papá. Ya revisé el primer tramo."
     },
     {
       "id": "N1A.03",
       "speaker": "Capitán Plata",
-      "text": "Revisar está bien. Hace falta avanzar."
+      "text": "No sirve que solo revises, tenemos que avanzar lo más rápido posible."
     },
     {
       "id": "N1A.05",
-      "speaker": "Hijo del minero",
-      "text": "No le hagas mucho caso cuando está preocupado. Aunque… también habla así cuando no lo está."
+      "speaker": "Platicio",
+      "text": "No le hagas mucho caso, cuando esta desesperado, empieza a actuar de esa manera. Aunque…también habla así cuando no lo está."
     },
     {
       "id": "N1A.06",
-      "speaker": "Hijo del minero",
-      "text": "Los atrapados estaban extrayendo mineral de una galería nueva. La roca cedió y cerró el paso. Desde aquí no se oyen sus voces, pero seguimos intentando llegar."
+      "speaker": "Platicio",
+      "text": "Los atrapados estaban extrayendo mineral de una galería nueva. No escucharon las rocas cayendo y se cerró el paso. Desde aquí no se oyen sus voces, pero seguimos intentando llegar. Esperemos que cuando lleguemos sigan vivos..."
     },
     {
       "id": "N1A.07",
-      "speaker": "Hijo del minero",
-      "text": "Te esperaré en las entradas para contarte lo que sepamos. Dentro tendrás que fijarte bien en los rieles y las paredes."
+      "speaker": "Platicio",
+      "text": "Te esperaré en las entradas...apoyando desde lejos. Ten cuidado por donde vayas, las galerías usualmente son muy impredecibles. ¿Qué me pasa? Eres hijo de los mineros más famosos de acá, seguramente ya sabes todo esto"
     },
     {
       "id": "N1B.02",
-      "speaker": "Hijo del minero",
-      "text": "Esa cosa no estaba antes. Se inclina hacia atrás justo antes de golpear. Si esperas a que termine, tendrás un momento para acercarte."
+      "speaker": "Platicio",
+      "text": "¿Qué es esa cosa?. Puede que no sea un experto en minas, pero eso no parece algo nativo de acá."
     },
     {
       "id": "N1B.04",
@@ -87,68 +87,68 @@
     },
     {
       "id": "N1B.05",
-      "speaker": "Sistema",
-      "text": "Has recibido el pico. Pulsa [X] para golpear hacia delante. Por ahora te detienes al atacar."
+      "speaker": "Platicio",
+      "text": "¿Comó que no trajiste un pico a las minas? No tiene sent..."
     },
     {
       "id": "N1B.06",
-      "speaker": "Hijo del minero",
-      "text": "No hace falta demostrar nada de un solo golpe. Mira cuándo ataca y busca tu momento."
+      "speaker": "Platicio",
+      "text": "Da igual. Toma este; está en buen estado, mi papá compra a montones en vano."
     },
     {
       "id": "N1B.08",
-      "speaker": "Sistema",
-      "text": "Recoge el botín antes de que desaparezca. La EXP llena el medidor de progreso."
+      "speaker": "Platicio",
+      "text": "No tengas piedad. Esquiva sus ataques y busca tu momento, como es nuevo seguramente te resultará pesado."
     },
     {
       "id": "N1B.09",
-      "speaker": "Hijo del minero",
-      "text": "También puedes romper esas rocas agrietadas. Las otras sostienen la galería; no todas se van a mover con un pico."
+      "speaker": "Platicio",
+      "text": "Es por eso que cuando ataques, te tendrás que quedar quieto para descansar."
     },
     {
       "id": "N1C.01",
-      "speaker": "Hijo del minero",
-      "text": "Y esto es un teléfono de minas. Cuando quieras regresar, llámame con [T]. Te ayudaremos a salir con lo que hayas encontrado."
+      "speaker": "Platicio",
+      "text": "Aqui te entrego un teléfono de minas. Cuando quieras regresar, llamanos con [T]. Te ayudaremos a salir con lo que hayas encontrado y no tendrás que caminar."
     },
     {
       "id": "N1C.02",
-      "speaker": "Sistema",
-      "text": "Teléfono de minas obtenido. Puedes leer su descripción en Objetos clave. Para llamar durante la exploración de este mundo, pulsa [T]"
+      "speaker": "Platicio",
+      "text": "Tú descansas, mientras nosotros hacemos el trabajo, sales ganando."
     },
     {
       "id": "N1C.03",
-      "speaker": "Hijo del minero",
-      "text": "Al final del tramo están los que despejan el derrumbe. Habla con ellos antes de dar la investigación por terminada."
+      "speaker": "Platicio",
+      "text": "Al final del tramo están intentando abrir camino. Habla con el encargado antes de dar la investigación por terminada. Asi sabrás que es todo lo que podemos hacer por el momento."
     },
     {
       "id": "N1C.04",
-      "speaker": "Hijo del minero",
-      "text": "Este es el altar del Tío. Aquí dejamos ofrendas y cuidamos la mina. Cuando reunamos lo necesario, volveremos para pedir que el trabajo avance."
+      "speaker": "Platicio",
+      "text": "Este es el altar del Tío. Aquí dejamos ofrendas para que nos cuida al explorar la mina. Seguramente se habrán olvidado dar ofrendas, eso debio ocasionar el accidente."
     },
     {
       "id": "N1C.05",
-      "speaker": "Hijo del minero",
-      "text": "Alcohol, cigarros o coca: para esta entrega cada unidad cuenta igual. No importa traerlo todo de una sola vez. Lo aceptado se queda como aporte."
+      "speaker": "Platicio",
+      "text": "Alcohol, cigarros o coca. Cualquiera de esas son las favoritas del Tío."
     },
     {
       "id": "N1C.06",
-      "speaker": "Hijo del minero",
-      "text": "Pero no todo lo que alguien vende debería acabar aquí. Yo tendría cuidado con los tratos demasiado buenos."
+      "speaker": "Platicio",
+      "text": "Pero no todo lo que encuentres será aceptado, cuida bien lo que ofrescas."
     },
     {
       "id": "N1C.07",
       "speaker": "Sistema",
-      "text": "Acércate al altar y pulsa [E]. Aporte para el siguiente paso: 0/3."
+      "text": "Acércate al altar y pulsa [E] para entregar tus ofrendas."
     },
     {
       "id": "N1D.01",
-      "speaker": "Minero",
-      "text": "Hasta aquí llegamos por ahora. Más allá sigue todo cerrado."
+      "speaker": "{npc}",
+      "text": "Esto fue lo máximo que pudimos desbloquear. Te recomiendo dar media vuelta y encontrar una manera de seguir adelante"
     },
     {
       "id": "N1D.02",
-      "speaker": "Minero",
-      "text": "Ya revisaste este tramo. Vuelve al altar con las ofrendas; nosotros seguiremos trabajando."
+      "speaker": "{npc}",
+      "text": "Si encontraste alguna ofrenda, dasela al Tío. Desde que paso el derrumbe, lo dejamos muy abandonado"
     },
     {
       "id": "N1D.03",
@@ -157,17 +157,17 @@
     },
     {
       "id": "N1D.04",
-      "speaker": "Teléfono antes de terminar el recorrido",
-      "text": "¿Volver al inicio de este nivel? Conservarás lo recogido. La investigación del final seguirá pendiente."
+      "speaker": "Teléfono de minas",
+      "text": "¿Deseas volver al inicio? Conservarás lo recogido. La investigación del final aún estará  pendiente."
     },
     {
       "id": "N1D.05",
-      "speaker": "Teléfono con recorrido terminado",
-      "text": "¿Llamar para volver al inicio de este nivel con lo conseguido?"
+      "speaker": "Teléfono de minas",
+      "text": "¿Llamar para volver al inicio?"
     },
     {
       "id": "N1D.07",
-      "speaker": "Teléfono bloqueado durante escolta",
+      "speaker": "Teléfono de minas",
       "text": "El rescate por teléfono solo admite a una persona. Esta vez tendrán que volver por su cuenta"
     },
     {
@@ -177,82 +177,82 @@
     },
     {
       "id": "ALT.02",
-      "speaker": "Legítimas insuficientes",
-      "text": "El Tío ha recibido tus ofrendas. El aporte queda aquí, pero todavía faltan {cantidad}. Habrá que seguir buscando."
+      "speaker": "Sistema",
+      "text": "El Tío ha recibido tus ofrendas. Aunque parecierá que el Tío no quedo satisfecho, deberia seguir buscando."
     },
     {
       "id": "ALT.03",
-      "speaker": "Cuota completada sin sobrantes",
+      "speaker": "Altar del Tío",
       "text": "El Tío parece satisfecho. El aporte está completo."
     },
     {
       "id": "ALT.04",
-      "speaker": "Cuota completada con sobrantes",
-      "text": "El Tío ha tomado lo necesario y parece satisfecho. Puedes conservar lo que sobró."
+      "speaker": "Altar del Tío",
+      "text": "El Tío ha tomado lo necesario y parece satisfecho. Te dejo lo que sobró."
     },
     {
       "id": "ALT.05",
-      "speaker": "Rechazo de robadas",
+      "speaker": "Altar del Tío",
       "text": "Estas ofrendas no han sido aceptadas."
     },
     {
       "id": "ALT.06",
-      "speaker": "Mensaje tras la piedra",
+      "speaker": "Altar del Tío",
       "text": "Al Tío no le agradan las ofrendas que llegan a costa de otros. Será mejor buscar unas de buena procedencia."
     },
     {
       "id": "ALT.07",
       "speaker": "Altar del Tío",
-      "text": "El Tío ha conservado las ofrendas legítimas, pero ha rechazado las demás. No fueron suficientes."
+      "text": "El Tío ha conservado las ofrendas legítimas, pero ha rechazado las demás. Tendré que seguir buscando."
     },
     {
       "id": "ALT.08",
-      "speaker": "Entrega suficiente con robadas en inventario",
+      "speaker": "Altar del Tío",
       "text": "El Tío ha tomado lo necesario y parece satisfecho. Puedes conservar lo que no has entregado"
     },
     {
       "id": "ALT.09",
-      "speaker": "Cuota completa pero falta investigar el final",
-      "text": "El aporte está preparado. Antes de abrir el siguiente paso, falta revisar el final del tramo actual."
+      "speaker": "Altar del Tío",
+      "text": "El aporte está preparado. No paso nada, seguramente debemos seguir investigando la galeria."
     },
     {
       "id": "ALT.11",
-      "speaker": "Minero",
-      "text": "¡Se ha despejado el paso! Ya podemos entrar en la siguiente galería."
+      "speaker": "{npc}",
+      "text": "¡Logramos despejar el paso! Ya podemos explorar la siguiente galería."
     },
     {
       "id": "ALT.12",
-      "speaker": "Tras acabar el mundo",
-      "text": "El Tío parece tranquilo. Los mineros de la zona se encargarán de cuidar este lugar."
+      "speaker": "Altar del Tío",
+      "text": "El Tío parece tranquilo. Los mineros de la zona se encargarán de seguir rindiendole tributo."
     },
     {
       "id": "PUE.01",
-      "speaker": "Habitante del pueblo vendedor",
+      "speaker": "Habitante del pueblo",
       "text": "¿Buscas ofrendas? Te ahorraré unas cuantas vueltas. Tres por ocho. No encontrarás una oferta igual."
     },
     {
       "id": "PUE.02",
-      "speaker": "Compra",
+      "speaker": "Sistema",
       "text": "Comprar paquete de 3 ofrendas por 8 de dinero"
     },
     {
       "id": "PUE.03",
-      "speaker": "Si rechaza",
-      "text": "Como quieras. La oferta sigue aquí si te cansas de caminar."
+      "speaker": "Sistema",
+      "text": "De lo que te pierdes. La oferta sigue aquí si te cansas de caminar."
     },
     {
       "id": "PUE.04",
-      "speaker": "Si vuelve tras el rechazo del altar",
+      "speaker": "Sistema",
       "text": "¿No las aceptó? Qué… exigente anda hoy."
     },
     {
       "id": "PUE.05",
-      "speaker": "Hijo del minero, si está presente en el acceso",
-      "text": "Quizá el problema no eran las ofrendas, sino cómo llegaron a sus manos."
+      "speaker": "Platicio",
+      "text": "Quizá el problema no eran las ofrendas, sino cómo las consiguió."
     },
     {
       "id": "PUE.06",
-      "speaker": "Habitante del pueblo vendedor",
+      "speaker": "Habitante del pueblo",
       "text": "También conozco un escondite junto a la vía. Eso sí que no es un cuento… Bueno, la parte del escondite."
     },
     {
@@ -262,18 +262,18 @@
     },
     {
       "id": "PUE.09",
-      "speaker": "Pista ejemplo N2",
+      "speaker": "Sistema",
       "text": "Un trabajador dejó una caja detrás de una roca agrietada, por el desvío alto. Dice que agradecería recuperarla."
     },
     {
       "id": "PUE.10",
-      "speaker": "Sin pista disponible",
+      "speaker": "Sistema",
       "text": "Ya has revisado lo que conozco de este tramo. No voy a cobrarte por repetírtelo."
     },
     {
       "id": "PUE.11",
-      "speaker": "Preparación",
-      "text": "Lleva esta calma contigo. Cuando toque moverse, procura hacerlo sin perder el paso."
+      "speaker": "Sistema",
+      "text": "Lleva esta preparación contigo. Cuando toque moverse, procura hacerlo sin perder el paso."
     },
     {
       "id": "PUE.12",
@@ -282,168 +282,168 @@
     },
     {
       "id": "SEC.01",
-      "speaker": "Q01 inicio",
-      "text": "Esas resistencias no nos dejan revisar la galería. Si derrotas a tres después de hablar conmigo, podré acercarme. Te guardaré una ofrenda."
+      "speaker": "{npc}",
+      "text": "Esas cosas raras saltando no nos dejan revisar la galería. Si derrotas a tres, podré acercarme. Te guardaré una ofrenda."
     },
     {
       "id": "SEC.02",
-      "speaker": "Q01 entrega",
+      "speaker": "{npc}",
       "text": "Ahora sí se puede trabajar. Esto es por la ayuda."
     },
     {
       "id": "SEC.03",
-      "speaker": "Q02 inicio",
+      "speaker": "{npc}",
       "text": "Dejé el casco por el ramal de la derecha. Sin él, el capitán no me deja ni mirar la entrada. ¿Me lo traes?"
     },
     {
       "id": "SEC.04",
-      "speaker": "Q02 entrega",
+      "speaker": "{npc}",
       "text": "¡Aquí está! Prometo no volver a dejarlo. Al menos hoy."
     },
     {
       "id": "SEC.05",
-      "speaker": "Q03 inicio",
-      "text": "Si pones esos dos carros en los apartaderos marcados, podremos pasar la carga. Están vacíos; solo hay que empujarlos hasta el tope."
+      "speaker": "{npc}",
+      "text": "Si pones esos dos carros en las marcas, podremos pasar la carga. Están vacíos; solo hay que empujarlos hasta el tope."
     },
     {
       "id": "SEC.06",
-      "speaker": "Q03 entrega",
+      "speaker": "{npc}",
       "text": "Eso nos ahorra bastante trabajo. Toma estas ofrendas; las guardábamos para el siguiente turno."
     },
     {
       "id": "SEC.07",
-      "speaker": "Q04 inicio",
-      "text": "Mi caja de herramientas quedó tras las rocas del desvío alto. Son las agrietadas, no las columnas. Mejor aclararlo antes."
+      "speaker": "{npc}",
+      "text": "Mi caja de herramientas quedó tras las rocas del desvío alto. Sin ellas no podré ayudar a los demás."
     },
     {
       "id": "SEC.08",
-      "speaker": "Q04 entrega",
-      "text": "Todo en su sitio. Hasta la herramienta que nunca encuentro."
+      "speaker": "{npc}",
+      "text": "Está intacta. Gracias, seguiré haciendo nada, pero al menos ahora mis compañeros podrán usar mis herramientas."
     },
     {
       "id": "SEC.09",
-      "speaker": "Q05 encuentro",
-      "text": "He pasado tres veces por esa misma piedra. Ya le estaba poniendo nombre. ¿Puedo seguirte hasta la entrada?"
+      "speaker": "{npc}",
+      "text": "He pasado tres veces por esa misma piedra. Estoy empezando a alucinar, escucho voces. ¿Puedo seguirte hasta la entrada? No quiero ser conocido como el loquito de la mina"
     },
     {
       "id": "SEC.10",
-      "speaker": "Q05 regreso",
-      "text": "¡La entrada! Casi me alegro de reconocerla más que de salir. Gracias; esto es para ti."
+      "speaker": "{npc}",
+      "text": "¡La entrada! Muchas gracias, no le digas a nadie."
     },
     {
       "id": "SEC.11",
-      "speaker": "Q06 inicio",
-      "text": "Hay tres placas giradas en la galería lateral. No cambian el camino principal, pero ya han mandado a más de uno a un callejón. ¿Las revisas?"
+      "speaker": "{npc}",
+      "text": "Hay tres señales giradas en la galería lateral. No cambian el camino principal, pero ya es como la cuarta persona que se pierde. ¿Las revisas?"
     },
     {
       "id": "SEC.12",
-      "speaker": "Q06 entrega",
+      "speaker": "{npc}",
       "text": "Ahora señalan algo más útil que una pared. Gracias."
     },
     {
       "id": "SEC.13",
-      "speaker": "Q07 inicio",
-      "text": "La vía auxiliar vuelve a llenarse de piedras. Rompe las cuatro marcadas y te daré algo por el trabajo."
+      "speaker": "{npc}",
+      "text": "La vía auxiliar vuelve a llenarse de piedras y no encuentro mi pico para hacerlo yo. Rompe las cuatro marcadas y te daré algo por el trabajo."
     },
     {
       "id": "SEC.14",
-      "speaker": "Q07 entrega",
-      "text": "Listo para otro viaje. Ojalá las piedras aprendieran a caer en otro sitio."
+      "speaker": "{npc}",
+      "text": "Ahora está mucho mejor. Ojalá las piedras aprendieran a caer en otro sitio donde yo no sea el encargado."
     },
     {
       "id": "SEC.15",
-      "speaker": "Q08 inicio",
-      "text": "Una vagoneta dejó un paquete junto al recorrido. Si lo recoges y llegas al andén, aquí estará su dueño."
+      "speaker": "{npc}",
+      "text": "Una vagoneta dejó un paquete junto al recorrido. Si lo recoges y llegas al final, podrás entregarsela a su dueño."
     },
     {
       "id": "SEC.16",
-      "speaker": "Q08 entrega",
-      "text": "¡Mi pedido! Y sin una sola rueda de más. Aquí tienes lo prometido."
+      "speaker": "{npc}",
+      "text": "¡Mi pedido! Gracias, pensé que tendría que comprar. Espero esto te sirva."
     },
     {
       "id": "SEC.17",
-      "speaker": "Q09 inicio",
-      "text": "La lámpara de mi refugio se apagó. Ese carro tiene una encendida. Si lo acercas por el riel, podré volver sin perder el camino."
+      "speaker": "{npc}",
+      "text": "La lámpara de mi refugio se apagó. Ese carro tiene una encendida, pero mis bracitos no lo lográn mover. Si lo acercas, podré volver sin perder el camino."
     },
     {
       "id": "SEC.18",
-      "speaker": "Q09 entrega",
-      "text": "Ahora sí. A veces no hace falta una luz enorme, solo una que esté donde toca."
+      "speaker": "{npc}",
+      "text": "Ahora sí. Creo que tendré que hacer más ejercicio, moviste ese carro como si nada."
     },
     {
       "id": "SEC.19",
-      "speaker": "Q10 inicio",
-      "text": "Hay cuatro componentes rondando el cruce. Necesitamos pasar por ahí para llevar herramientas al fondo. ¿Nos despejas el camino?"
+      "speaker": "{npc}",
+      "text": "Hay cuatro de esas arañas saltantes de colores rondando el cruce. Necesitamos pasar por ahí para llevar herramientas al fondo. ¿Nos despejas el camino?"
     },
     {
       "id": "SEC.20",
-      "speaker": "Q10 entrega",
-      "text": "Ya podemos llevarlas. Cada viaje que hacemos nos acerca a los que faltan."
+      "speaker": "{npc}",
+      "text": "Ya podemos llevarlas. Toma esto, seguramente te servirá."
     },
     {
       "id": "N2.01",
       "speaker": "Platicio",
-      "text": "Los carros siguen sobre los rieles, pero no donde deberían. Si los colocas en los apartaderos, quizá despejes el paso sin tocar las vigas."
+      "text": "Los carros siguen sobre los rieles, pero no donde deberían. Si los colocas en las marcas del suelo, seguramente abran el camino, a lo que recuerdo están conectadas."
     },
     {
       "id": "N2.02",
-      "speaker": "Minero del cruce",
-      "text": "Ese carro mantiene bajada la placa. Déjalo sobre la marca y la reja seguirá abierta."
+      "speaker": "{npc}",
+      "text": "Ese carro ya esta en su posición correcta. Déjalo sobre la marca y la reja seguirá abierta."
     },
     {
       "id": "N2.03",
-      "speaker": "Minero del cruce",
+      "speaker": "{npc}",
       "text": "La palanca devuelve los carros a sus topes. No hace falta empezar toda la galería otra vez."
     },
     {
       "id": "N2.04",
-      "speaker": "Minero del derrumbe",
-      "text": "La siguiente zona está llena de cruces. Nosotros seguiremos despejando esta puerta. Ve preparando el aporte del altar."
+      "speaker": "{npc}",
+      "text": "La siguiente zona está llena de cruces. Nosotros seguiremos despejando. Ve preparando el aporte del altar."
     },
     {
       "id": "N3.01",
-      "speaker": "Hijo del minero",
-      "text": "Hay cámaras que se parecen demasiado. Anoté una ruta: busca la lámpara encendida, sigue los rieles continuos a la derecha y baja donde veas dos postes."
+      "speaker": "Platicio",
+      "text": "En las cámaras de cruce hay cuatro puertas. Una es para volver. Para seguir, tendrás que fijarte en la pista de esa habitación."
     },
     {
       "id": "N3.02",
-      "speaker": "Hijo del minero",
-      "text": "Si quieres explorar los otros ramales, hazlo. Solo recuerda qué señal dejaste atrás."
+      "speaker": "Platicio",
+      "text": "Entre algunos cruces hay zonas que ya visitamos. Si ves una marca de nuestros equipos, sabrás que estás avanzando. Escuche que algunos caminos pueden guardar algo más."
     },
     {
       "id": "N3.03",
-      "speaker": "Primer error de camino",
-      "text": "Esta salida te ha devuelto a la misma habitación. Conservas lo encontrado. Tendrás que buscar otra ruta."
+      "speaker": "Sistema",
+      "text": "Esta salida te ha devuelto a la misma habitación. Revisa la pista antes de elegir otra."
     },
     {
       "id": "N3.04",
-      "speaker": "Errores posteriores",
-      "text": "Otra vez la misma habitación. Revisa las señales."
+      "speaker": "Sistema",
+      "text": "Otra vez la misma habitación. La pista sigue aquí."
     },
     {
       "id": "N3.05",
-      "speaker": "Minero al final",
-      "text": "Llegaste. Eso ya es más de lo que consiguió el que puso los carteles. Oímos una vía al otro lado; abriremos por aquí."
+      "speaker": "{npc}",
+      "text": "Llegaste. Eso ya es más de lo que consiguió el que puso los carteles."
     },
     {
       "id": "N4.01",
-      "speaker": "Hijo del minero",
+      "speaker": "Platicio",
       "text": "Las lámparas fijas siguen indicando parte del camino. Si una zona queda oscura, mira si puedes acercar un carro con luz."
     },
     {
       "id": "N4.02",
-      "speaker": "Hijo del minero",
-      "text": "Primero busca dónde vas a apoyar los pies. Después podrás pensar en subir."
+      "speaker": "Platicio",
+      "text": "Primero revisa por donde caminas, no queremos accidentes."
     },
     {
       "id": "N4.03",
-      "speaker": "Minero",
-      "text": "Con la luz de ese carro podremos ver el cruce. Aquí los rieles se confunden con las grietas."
+      "speaker": "{npc}",
+      "text": "Con la luz de ese carro podremos ver el camino."
     },
     {
       "id": "N4.04",
-      "speaker": "Minero",
-      "text": "Hemos abierto hasta la estación de carga. La vía cruza un corte de la mina; completa el aporte y podrás llegar hasta allí."
+      "speaker": "{npc}",
+      "text": "No sé como llegamos hasta el final con tanta oscuridad, pero ya estamos acá. Anda con el Tío y entregale tus ofrendas, espero que eso nos ayude."
     },
     {
       "id": "N4.05",
@@ -452,73 +452,73 @@
     },
     {
       "id": "N5.01",
-      "speaker": "Hijo del minero",
-      "text": "La vía cruza un corte de la mina. La vagoneta puede pasar, pero hay piedras y tramos sin riel. Revisa bien dónde saltar."
+      "speaker": "Platicio",
+      "text": "Esta es mi parte favorita, aqui solo es subir a la vagoneta y disfrutar el viaje. Solo no mueras en el intento, sin presiones."
     },
     {
       "id": "N5.02",
-      "speaker": "Sistema",
-      "text": "Recorrido en vagoneta. [Espacio] para saltar; [Abajo] para frenar brevemente. ¿Subir?"
+      "speaker": "{npc}",
+      "text": "Recoge los minerales suspendidos. Necesitamos varios. ¿Cuantos? Buena pregunta. [Espacio] para saltar; [Abajo] para frenar brevemente. ¿Subir?"
     },
     {
       "id": "N5.03",
-      "speaker": "Minero",
-      "text": "Los minerales suspendidos marcan la curva del salto. No hace falta recogerlos todos para llegar."
+      "speaker": "{npc}",
+      "text": "Si llegas vivo, contaré los minerales que conseguiste. Si faltan, tendrás que empezar de nuevo."
     },
     {
       "id": "N5.04",
-      "speaker": "Minero",
-      "text": "¡Buen viaje! Bueno… llegaste entero. Para esta vía cuenta como buen viaje."
+      "speaker": "{npc}",
+      "text": "¡Alcanzaste la cantidad! Toma estas ofrendas y habla con mi compañero junto a la puerta."
     },
     {
       "id": "N6A.02",
-      "speaker": "Minero tras la puerta",
+      "speaker": "{npc}",
       "text": "¿Han oído eso?"
     },
     {
       "id": "N6A.03",
-      "speaker": "Otro minero",
+      "speaker": "{npc}",
       "text": "¡Aquí! ¡Estamos aquí!"
     },
     {
       "id": "N6A.04",
-      "speaker": "Minero tras la puerta",
-      "text": "Despacio con la puerta. El techo no parece de fiar."
+      "speaker": "{npc}",
+      "text": "Despacio con la puerta. Ya somos suficientes aqui."
     },
     {
       "id": "N6A.06",
-      "speaker": "Minero",
+      "speaker": "{npc}",
       "text": "¡Vinieron por nosotros! Pensábamos que…"
     },
     {
       "id": "N6A.07",
-      "speaker": "Otro minero",
+      "speaker": "{npc}",
       "text": "¡Estamos a salvo!"
     },
     {
       "id": "N6A.08",
-      "speaker": "Hijo del minero",
+      "speaker": "Platicio",
       "text": "La galería ya está abierta. Salgan de uno en uno y…"
     },
     {
       "id": "N6A.10",
-      "speaker": "Minero",
-      "text": "¡Eso no estaba aquí cuando entramos!"
+      "speaker": "{npc}",
+      "text": "¡¿Qué es esa cosa?!"
     },
     {
       "id": "N6A.11",
-      "speaker": "Hijo del minero",
+      "speaker": "Platicio",
       "text": "¡Atrás! ¡Salgan de la cámara!"
     },
     {
       "id": "N6A.13",
-      "speaker": "Hijo del minero",
-      "text": "Las resistencias de arriba controlan la máquina. Si se atasca, tendrán que bajar para soltarla. ¡Ese será tu momento!"
+      "speaker": "Platicio",
+      "text": "Parce que los bichos de arriba controlan la máquina. Si se atascan, tendrán que bajar para soltarla. ¡Ese será tu momento!"
     },
     {
       "id": "N6A.14",
-      "speaker": "Hijo del minero",
-      "text": "Voy a lanzarte ofrendas desde aquí. Reúne cinco y llévalas al altar. Estas son para esta pelea; las que guardaste fuera no servirán."
+      "speaker": "Platicio",
+      "text": "Voy a lanzarte ofrendas desde aquí. Tengo fe que el Tío nos ayudará en un momento como este"
     },
     {
       "id": "N6A.15",
@@ -527,128 +527,128 @@
     },
     {
       "id": "N6B.01",
-      "speaker": "Primer atasco",
+      "speaker": "Sistema",
       "text": "¡Ahora! ¡Han bajado a desengancharlo!"
     },
     {
       "id": "N6B.02",
-      "speaker": "Si golpea al jugador",
+      "speaker": "Sistema",
       "text": "¡No dejes que te alcance de frente!"
     },
     {
       "id": "N6B.03",
-      "speaker": "Si se libera con supervivientes",
-      "text": "No se han recuperado. El daño que les hiciste sigue ahí."
+      "speaker": "Sistema",
+      "text": "Quedaron débiles, intenta atascarlo nuevamente."
     },
     {
       "id": "N6B.04",
-      "speaker": "Al acabar el primer grupo, escena breve",
+      "speaker": "Sistema",
       "text": "fase dos"
     },
     {
       "id": "N6B.05",
-      "speaker": "Hijo del minero",
-      "text": "Siguen viniendo… Y el Tío no está contento con todo este daño. A partir de ahora no conviene tardar demasiado en llevarle ofrendas."
+      "speaker": "Platicio",
+      "text": "Siguen viniendo… Y el Tío no está contento con todo este daño. Entrega lo más rápido posible, no queremos que se desquite."
     },
     {
       "id": "N6B.06",
-      "speaker": "Hijo del minero",
-      "text": "Si se desquita contigo, entregar cinco lo calmará. Eso no te dará una ayuda al mismo tiempo: primero hay que dejar las cosas en paz."
+      "speaker": "Platicio",
+      "text": "Si se desquita contigo, entrega nuevas ofrendas, eso lo calmará."
     },
     {
       "id": "N6B.08",
-      "speaker": "Al acabar el segundo grupo, escena breve",
-      "text": "Más arriba… Esta vez se reparten por los dos lados. Mira dónde bajan."
+      "speaker": "Sistema",
+      "text": "¿Comó se reproducen tan rápido? Acaba con ellos."
     },
     {
       "id": "N6B.09",
-      "speaker": "Al recibir mejora",
-      "text": "Le diste ofrendas al Tío. Parece que ha decidido echarte una mano."
+      "speaker": "Sistema",
+      "text": "El Tío parece contento que ha decidido echarte una mano."
     },
     {
       "id": "N6B.10",
-      "speaker": "Al recibir perjuicio",
+      "speaker": "Sistema",
       "text": "Cuidado. El Tío está enfadado por el daño a la mina… Creo que esta vez se ha desquitado contigo."
     },
     {
       "id": "N6B.11",
-      "speaker": "Al eliminar perjuicio",
-      "text": "Ya parece más tranquilo. Sigue atento a la máquina."
+      "speaker": "Sistema",
+      "text": "Ya parece más tranquilo. Ataca con todas tus fuerzas."
     },
     {
       "id": "N6B.12",
-      "speaker": "Intento de entrega con mejora activa",
+      "speaker": "Sistema",
       "text": "El Tío ya te está ayudando. Conserva estas ofrendas para después."
     },
     {
       "id": "N6B.13",
-      "speaker": "Con menos de cinco",
-      "text": "Todavía necesitas {cantidad} ofrendas de arena para esta entrega."
+      "speaker": "Sistema",
+      "text": "Todavía necesitas {cantidad} ofrendas para esta entrega."
     },
     {
       "id": "N6C.01",
-      "speaker": "Sistema al llegar a cero",
+      "speaker": "Sistema",
       "text": "La mina todavía necesita tu ayuda."
     },
     {
       "id": "N6C.03",
-      "speaker": "Frente a la puerta",
+      "speaker": "Sistema",
       "text": "Mantén [F] para omitir el rescate y la presentación del jefe."
     },
     {
       "id": "FIN.02",
-      "speaker": "Hijo del minero",
-      "text": "Lo detuviste… Lo detuvimos."
+      "speaker": "Platicio",
+      "text": "Lo lograste...increíble."
     },
     {
       "id": "FIN.04",
-      "speaker": "Al examinar",
+      "speaker": "Sistema",
       "text": "Una pieza del taladro. Tiene un emblema y unas siglas grabadas: [SIGLAS]."
     },
     {
       "id": "FIN.06",
       "speaker": "Capitán Plata",
-      "text": "Todos fuera. Por fin… Han hecho un buen trabajo."
+      "text": "Lo logramos. Los salvamos y destruimos a la bestia, bueno en realidad lo hiciste."
     },
     {
       "id": "FIN.08",
       "speaker": "Capitán Plata",
-      "text": "¿Esa marca? No. No la había visto nunca."
+      "text": "¿Esa marca? Nunca lo habia visto."
     },
     {
       "id": "FIN.09",
       "speaker": "Capitán Plata",
-      "text": "Pero mira el material. Esa máquina está hecha de oro. Aquí no tenemos fábrica ni equipos para construir algo de ese tamaño."
+      "text": "Pero mira el material, es oro puro. Aquí no tenemos equipos para construir algo de ese tamaño."
     },
     {
       "id": "FIN.10",
       "speaker": "Capitán Plata",
-      "text": "En las cataratas viven muchos minerales de oro. Quizá reconozcan el trabajo o sepan quién podría fabricarlo. Es una pista, al menos."
+      "text": "Cerca de aqui están las carataras, un lugar conocido por el oro de sus habitantes."
     },
     {
       "id": "FIN.11",
-      "speaker": "Hijo del minero",
-      "text": "Nunca había visto una máquina así por estas galerías. Si ha llegado hasta aquí, deberíamos averiguar de dónde salió."
+      "speaker": "Platicio",
+      "text": "Nunca había visto una máquina así por estos lugares. Si ha llegado hasta aquí, deberias averiguar de dónde salió."
     },
     {
       "id": "FIN.13",
-      "speaker": "Hijo del minero",
-      "text": "¿Contigo? Yo… Sí. Puedo revisar los caminos. Y anotar lo que encontremos."
+      "speaker": "Platicio",
+      "text": "¿¡Quieres que vaya contigo!? Nunca pense llegar a ese punto de tener mi propia aventura...y de paso al lado del hijo de los minero más famosos."
     },
     {
       "id": "FIN.14",
-      "speaker": "Capitán Plata",
-      "text": "Lleva un registro claro. Y avisa cuando lleguéis."
+      "speaker": "Platicio",
+      "text": "No te defraudaré, te ayudaré en lo que pueda."
     },
     {
       "id": "FIN.15",
-      "speaker": "Sistema",
-      "text": "El hijo del minero se ha unido al equipo. Puedes seleccionarlo en el menú."
+      "speaker": "Capitán Plata",
+      "text": "Velaré por ti hijo, fuiste de mucha ayuda después de todo."
     },
     {
       "id": "FIN.16",
-      "speaker": "Minero cerca de una pared rota",
-      "text": "Detrás de esa lona está la vía de carga antigua. Sale hacia el valle de las cataratas. La máquina la dejó al descubierto."
+      "speaker": "Sistema",
+      "text": "Platicio, el hijo del capitán, se ha unido al equipo. Puedes seleccionarlo en el menú."
     },
     {
       "id": "FIN.18",
@@ -662,52 +662,52 @@
     },
     {
       "id": "SYS.01",
-      "speaker": "Guardado correcto",
+      "speaker": "Sistema",
       "text": "Partida guardada."
     },
     {
       "id": "SYS.02",
-      "speaker": "Error de guardado",
+      "speaker": "Sistema",
       "text": "No se pudo guardar la partida. Tu sesión sigue abierta. Inténtalo de nuevo."
     },
     {
       "id": "SYS.03",
-      "speaker": "Salir",
+      "speaker": "Sistema",
       "text": "¿Quieres guardar antes de salir?"
     },
     {
       "id": "SYS.04",
-      "speaker": "Salir sin guardar",
+      "speaker": "Sistema",
       "text": "Perderás los cambios desde el último guardado. ¿Salir de todas formas?"
     },
     {
       "id": "SYS.05",
-      "speaker": "Teléfono bloqueado en jefe",
-      "text": "Ahora no puedes llamar. Primero tendrás que detener la máquina."
+      "speaker": "Teléfono de minas",
+      "text": "No es momento de escapar. Además aqui no hay señal."
     },
     {
       "id": "SYS.06",
-      "speaker": "Reembolso",
+      "speaker": "Sistema",
       "text": "Se quitarán {nodos} y recuperarás {gemas} gemas. ¿Continuar?"
     },
     {
       "id": "SYS.07",
-      "speaker": "Subida de nivel",
+      "speaker": "Sistema",
       "text": "¡El equipo ha subido de nivel! Vida del personaje activo recuperada. Cada compañero desbloqueado obtiene 3 gemas para habilidades"
     },
     {
       "id": "PUE2.01",
-      "speaker": "Habitante del pueblo vendedor tras descubrir el fraude",
+      "speaker": "Habitante del pueblo tras descubrir el fraude",
       "text": "Bien, quizá no pregunté todo lo que debía antes de venderlas. Pero sé dónde dejaron una caja de herramientas. Eso sí que puedo arreglarlo"
     },
     {
       "id": "PUE2.02",
-      "speaker": "Habitante del pueblo vendedor",
+      "speaker": "Habitante del pueblo",
       "text": "Está detrás de las tablas, en el desvío del acceso. Llévasela al trabajador que la busca. Si necesitas que te señale el sitio, esta vez no te cobro"
     },
     {
       "id": "PUE2.03",
-      "speaker": "Minero dueño de la caja al recibirla",
+      "speaker": "{npc}",
       "text": "Es la nuestra. Llevábamos rato buscándola. Gracias por traerla; esto compensa la ayuda"
     },
     {
@@ -717,53 +717,53 @@
     },
     {
       "id": "SYS2.01",
-      "speaker": "Ficha de teléfono activo",
-      "text": "Teléfono de minas. Permite pedir ayuda para regresar al acceso durante la exploración de las minas bolivianas. Las llamadas se realizan con [T]. No admite acompañantes"
+      "speaker": "Teléfono de minas",
+      "text": "Teléfono de minas. Permite pedir ayuda para regresar al acceso durante la exploración de las minas. Las llamadas se realizan con [T]. No se admite acompañantes"
     },
     {
       "id": "SYS2.02",
-      "speaker": "Ficha de teléfono tras cerrar el mundo",
+      "speaker": "Teléfono de minas",
       "text": "Teléfono de minas. Sirvió para pedir ayuda en las minas bolivianas. Fuera de ese recorrido ya no puede utilizarse. Conservas el recuerdo del rescate"
     },
     {
       "id": "SYS2.03",
-      "speaker": "Ficha de pieza con emblema",
+      "speaker": "Teléfono de minas",
       "text": "Pieza del taladro. Conserva un símbolo y unas siglas sin identificar. El material de la máquina apunta hacia las cataratas"
     },
     {
       "id": "SYS2.04",
-      "speaker": "Guardado no disponible",
+      "speaker": "Sistema",
       "text": "No puedes guardar durante una batalla de jefe, un recorrido en vagoneta o una escena. Para salir ahora, tendrás que usar tu último guardado"
     },
     {
       "id": "SYS2.05",
-      "speaker": "Teléfono bloqueado en minijuego",
-      "text": "Ahora estás en la vagoneta. Llega a un andén para pedir ayuda"
+      "speaker": "Teléfono de minas",
+      "text": "Ahora estás en la vagoneta. Vas demasiado rápido para que te ayuden"
     },
     {
       "id": "SYS2.06",
-      "speaker": "Teléfono fuera de su ámbito",
-      "text": "Este teléfono pertenece al servicio de las minas bolivianas. Aquí solo puedes consultar su descripción"
+      "speaker": "Teléfono de minas",
+      "text": "Este teléfono pertenece al servicio del mundo 1. Aquí solo puedes consultar su descripción"
     },
     {
       "id": "SYS2.07",
-      "speaker": "Aviso de aporte suficiente sin investigación",
+      "speaker": "Sistema",
       "text": "Las ofrendas ya están preparadas. Falta revisar el final del tramo para que el equipo pueda abrir el siguiente paso"
     },
     {
       "id": "N1E.02",
-      "speaker": "Hijo del minero",
-      "text": "Pulsa E junto a la palanca para bajar el puente. El contrapeso lo dejará firme y podremos cruzar. Después sube hasta el equipo del derrumbe."
+      "speaker": "Platicio",
+      "text": "Pulsa E junto a la palanca para bajar el puente. El contrapeso lo dejará firme y podremos cruzar."
     },
     {
       "id": "N5.05",
-      "speaker": "Minero",
-      "text": "Desde aquí ya se oyen sus golpes. La cámara está tras ese tramo derrumbado. Completa el aporte y haremos el último esfuerzo."
+      "speaker": "{npc}",
+      "text": "Desde aquí ya se oyen sus golpes. Están tan cerca, solo necesitamos derrumbar esto y serán salvados. Completa el aporte y haremos el último esfuerzo."
     },
     {
       "id": "N2P.01",
       "speaker": "Platicio",
-      "text": "Más adelante cuelga un Hangzzer del farol. Cuando baja y silba, salen resistencias del túnel. Golpéalo mientras está abajo."
+      "text": "Más adelante cuelga algo parecido a una bocina. Hace un sonido extraño y de repente aparecen más de ellos."
     },
     {
       "id": "N2P.02",
@@ -772,78 +772,78 @@
     },
     {
       "id": "N2M.01",
-      "speaker": "Minero Ticona",
-      "text": "Este carro y yo llevamos veinte años juntos. Él no se queja, yo sí. Funciona."
+      "speaker": "Minero veterano",
+      "text": "Este carro y yo llevamos veinte años juntos. Él no se queja, yo sí. Deberia buscarme a uno mejor."
     },
     {
       "id": "N2M.02",
-      "speaker": "Minero Ticona",
-      "text": "Si escuchas un silbido en el patio, no es el capataz. El capataz no sabe silbar."
+      "speaker": "Minero veterano",
+      "text": "Si escuchas un silbido, no es el capitán. El capataz no sabe silbar."
     },
     {
       "id": "N2D.01",
-      "speaker": "Minero del derrumbe",
-      "text": "El techo cedió justo después del cruce. Detrás se oyen golpes: hay gente esperando."
+      "speaker": "{npc}",
+      "text": "El techo se derrumbó antes que pudieran salir. Detrás se oyen golpes: hay gente esperando."
     },
     {
       "id": "N2D.02",
-      "speaker": "Minero del derrumbe",
+      "speaker": "{npc}",
       "text": "Anota lo que viste y vuelve al altar del acceso. Con el aporte completo, el capitán abrirá las galerías de las señales."
     },
     {
       "id": "N3.06",
-      "speaker": "Acotación",
-      "text": "Una marca del equipo minero cambia la composición del espacio."
+      "speaker": "{npc}",
+      "text": "Deberian despedirlo, es él que más se pierde. Cambiando de tema: Más adelante hay una galería con muy poca luz. Prepararemos el paso para que puedas seguir."
     },
     {
       "id": "N3.07",
-      "speaker": "Marca del equipo",
+      "speaker": "Sistema",
       "text": "Una marca del equipo. Vamos por buen camino."
     },
     {
       "id": "N3M.01",
-      "speaker": "Minero Choque",
-      "text": "Ese farol lleva tres turnos trabajando. Ya pidió vacaciones."
+      "speaker": "Minero principiante",
+      "text": "Ese farol lleva tres turnos trabajando. Me pregunto como sigue iluminando."
     },
     {
       "id": "N3M.02",
-      "speaker": "Minero Choque",
-      "text": "Yo cuento los faroles dos veces. La segunda, por si el primero se equivocó."
+      "speaker": "Minero cansado",
+      "text": "Yo cuento los faroles dos veces. Con todo este polvo apenas puedo ver."
     },
     {
       "id": "N3M.03",
-      "speaker": "Minero rescatado",
+      "speaker": "{npc}",
       "text": "Ya reconozco esta piedra. Es la de la entrada. Creo."
     },
     {
       "id": "N3M.04",
-      "speaker": "Minero perdido",
-      "text": "Voy detrás de ti. Si cruzas una puerta, cruzo la misma."
+      "speaker": "{npc}",
+      "text": "Voy detrás de ti. Te aviso desde ahora, cuidado con los enemigos. Antes de perderme, aparecieron a montones."
     },
     {
       "id": "N3D.01",
-      "speaker": "Minero de la galería oscura",
+      "speaker": "{npc}",
       "text": "Desde aquí ya no se ve el fondo. Necesitaremos luz para seguir; vuelve al altar con el aporte y prepararemos el paso."
     },
     {
       "id": "N4M.01",
-      "speaker": "Minero Apaza",
-      "text": "Aquí abajo uno aprende a escuchar la piedra. La que cruje avisa; la que calla, sorprende."
+      "speaker": "Minero cansado",
+      "text": "Estas minas las conozco como la palma de mi piedra. Parece fácil, pero es bastante deforme, sigo encontrando nuevas cosas"
     },
     {
       "id": "N4M.02",
-      "speaker": "Minero Apaza",
-      "text": "Si ves una luz verde flotando, no es una lámpara. Por si te lo preguntabas."
+      "speaker": "Minero principiante",
+      "text": "Hay una luz verde flotando, la primera vez que la vi, me desmaye."
     },
     {
       "id": "N4D.01",
-      "speaker": "Minero de la estación",
-      "text": "La vagoneta espera en la estación, pero el corte de la vía todavía no es seguro. Vuelve al altar con el aporte y abriremos el paso."
+      "speaker": "{npc}",
+      "text": "Seguimos intentando abrir camino, ya veo la luz pero todavía no es seguro. Vuelve al altar con tu aporte y abriremos el paso."
     },
     {
       "id": "ALT.13",
       "speaker": "Altar del Tío",
-      "text": "El Tío ha mirado tus ofrendas… No fueron suficientes."
+      "text": "El Tío ha recibido tus ofrendas, pero no parece satisfecho."
     },
     {
       "id": "ALT.14",
@@ -857,7 +857,7 @@
     },
     {
       "id": "ALT.17",
-      "speaker": "Minero veterano",
+      "speaker": "{npc}",
       "text": "¡Ya está! Despejamos el derrumbe del fondo. El camino quedó libre; puedes seguir cuando quieras."
     },
     {
@@ -867,18 +867,18 @@
     },
     {
       "id": "N0X.FIN",
-      "speaker": "Minero veterano",
+      "speaker": "{npc}",
       "text": "Ya logramos desbloquear. Puedes seguir adelante."
     },
     {
       "id": "PUE.13",
       "speaker": "Lectora de coca",
-      "text": "Puedo leer cuántas ofrendas pide el Tío. Me pagas con una hoja de coca o con diez de dinero."
+      "text": "Saber cuántas ofrendas faltan"
     },
     {
       "id": "PUE.14",
       "speaker": "Lectora de coca",
-      "text": "Las hojas dicen que el Tío pide {cuota} ofrendas para este tramo. Ya le diste {aportado}. Te faltan {faltan}."
+      "text": "Las hojas dicen que el Tío pide {cuota} ofrendas para quedar satisfecho. Ya le diste {aportado}. Te faltan {faltan}."
     },
     {
       "id": "PUE.15",
@@ -888,22 +888,22 @@
     {
       "id": "PUE.16",
       "speaker": "Lectora de coca",
-      "text": "El Tío ya está conforme con este tramo. No hace falta preguntar."
+      "text": "El Tío ya está conforme con este tramo. Mis servicios no son necesarios."
     },
     {
       "id": "SEC.CIERRE",
-      "speaker": "Minero",
+      "speaker": "{npc}",
       "text": "Gracias nuevamente por la ayuda."
     },
     {
       "id": "N0X.CUR1",
       "speaker": "Platicio",
-      "text": "¡Estás muy herida! Toma, guardaba esto para una emergencia."
+      "text": "¡Estás muy herido! Toma, guardaba esto para una emergencia."
     },
     {
       "id": "N0X.CUR2",
       "speaker": "Platicio",
-      "text": "No es mucho, pero te servirá para seguir."
+      "text": "No es mucho, pero es lo único que tengo por ahora."
     },
     {
       "id": "FIN.02B",
@@ -914,6 +914,211 @@
       "id": "FIN.02C",
       "speaker": "Platicio",
       "text": "Seguramente mi papá debe saber."
+    },
+    {
+      "id": "PLAT.DEFAULT",
+      "speaker": "Platicio",
+      "text": "Sigue explorando la galería, estaré esperándote aquí."
+    },
+    {
+      "id": "N1B.03",
+      "speaker": "Platicio",
+      "text": "Como no sabemos que es, ni modo, toco matarlo...solo por si acaso."
+    },
+    {
+      "id": "N1B.07",
+      "speaker": "Sistema",
+      "text": "Has recibido el pico. Pulsa [X] para golpear hacia delante. Por ahora te detienes al atacar."
+    },
+    {
+      "id": "N1B.11",
+      "speaker": "Sistema",
+      "text": "Recoge el botín antes de que desaparezca. Podrás subir de nivel si completas al máximo tu EXP."
+    },
+    {
+      "id": "N1B.12",
+      "speaker": "Platicio",
+      "text": "También puedes romper esas rocas agrietadas. Las otras sostienen la galería; mejor no arriesgarse, si no todos quedaremos atrapados y ya no habrá vuelta atrás."
+    },
+    {
+      "id": "N1C.02~2",
+      "speaker": "Sistema",
+      "text": "Teléfono de minas obtenido. Puedes leer su descripción en Objetos clave. Puedes llamar en cualquier momento de la exploración de este mundo, pulsa [T]"
+    },
+    {
+      "id": "N1C.05~2",
+      "speaker": "Platicio",
+      "text": "Ofrece todo lo que tengas, no es necesario traerlo todo de una sola vez. Lo aceptado se queda como aporte."
+    },
+    {
+      "id": "N1C.06~2",
+      "speaker": "Platicio",
+      "text": "Recuerda que las ofrendas tienen que hacerse de corazón y en base a la reciprocidad."
+    },
+    {
+      "id": "SEC.04~2",
+      "speaker": "{npc}",
+      "text": "¿Por qué me mirás asi? Ah, el casco en mi cabeza..es prestado. Ya me lo iba a robar si no encontraba el mío"
+    },
+    {
+      "id": "SEC.07~2",
+      "speaker": "{npc}",
+      "text": "Tampoco es que haga mucho, pero si trbajae demasiado en comprarla. ¿Puedes conseguirla?."
+    },
+    {
+      "id": "SEC.10~2",
+      "speaker": "{npc}",
+      "text": "Que esto quede entre nosotros, seria muy humillante que sepan que me perdi. Ser llamado loquito no sonaba tan mal después de todo."
+    },
+    {
+      "id": "N2.03~2",
+      "speaker": "{npc}",
+      "text": "No sé como funciona, pero mejor para nosotros."
+    },
+    {
+      "id": "N4.02~2",
+      "speaker": "Platicio",
+      "text": "Es demasiadp papeleo."
+    },
+    {
+      "id": "N4M.03",
+      "speaker": "Minero principiante",
+      "text": "En estos años que voy estudiando, eso nunca apareció en los libros que me dieron."
+    },
+    {
+      "id": "FIN.09~2",
+      "speaker": "Capitán Plata",
+      "text": "Ni esa calidad de oro...solo con esa pieza nos pudieramos volver ricos."
+    },
+    {
+      "id": "FIN.10~2",
+      "speaker": "Capitán Plata",
+      "text": "No porque sean un amor...literalmente son oro. Quizá reconozcan el trabajo o sepan quién podría fabricarlo. Es una pista, al menos."
+    },
+    {
+      "id": "FIN.17",
+      "speaker": "{npc}",
+      "text": "Encontré la vagoneta que soliamos usar para ir hasta el valle de las cataratas. La máquina la dejó al descubierto."
+    },
+    {
+      "id": "FIN.19",
+      "speaker": "Sistema",
+      "text": "¿Viajar hacia las cataratas?"
+    },
+    {
+      "id": "FIN.21",
+      "speaker": "Sistema",
+      "text": "Continuará"
+    },
+    {
+      "id": "CH1.01",
+      "speaker": "Minero veterano",
+      "text": "Durante estos diez años nunca nadie se quedo atrapado...y ahora que lo están, ya estoy demasiado viejo para ayudar."
+    },
+    {
+      "id": "CH1.02",
+      "speaker": "Minero veterano",
+      "text": "Si te pierdes, recuerda por donde viniste. Perdiendote es donde ganarás más experiencia."
+    },
+    {
+      "id": "CH1.03",
+      "speaker": "Minero principiante",
+      "text": "Es mi primera semana. Me dijeron que saludara al Tío antes de entrar…Me da algo de miedo"
+    },
+    {
+      "id": "CH1.04",
+      "speaker": "Minero cansado",
+      "text": "Uf… cargué piedra toda la mañana. Si ves una roca con grietas, rómpela tú, ya no tengo fuerzas."
+    },
+    {
+      "id": "CH2.01",
+      "speaker": "Minero cansado",
+      "text": "Esas vagonetas pesan más vacías que llenas. Creo que estoy empezando a enloquecer."
+    },
+    {
+      "id": "CH2.02",
+      "speaker": "Minero principiante",
+      "text": "¿Viste al que cuelga del poste? Silba y salen más. Deberia aprender a silbar, tal vez asi aparezcan más mineros y hagan el trabajo por mi."
+    },
+    {
+      "id": "CH2.03",
+      "speaker": "Minero veterano",
+      "text": "Las placas del suelo mueven las rejas. Antes lo hacíamos a mano; alguien cambió el mecanismo hace poco."
+    },
+    {
+      "id": "CH2.04",
+      "speaker": "Minero veterano",
+      "text": "Las nuevas generaciones no sabrán lo que era trabajar de verdad."
+    },
+    {
+      "id": "CH3.01",
+      "speaker": "Minero principiante",
+      "text": "Estas galerías se parecen todas. Yo marco las paredes con tiza, pero ya la perdi...igual que yo."
+    },
+    {
+      "id": "CH3.02",
+      "speaker": "Minero veterano",
+      "text": "Las placas torcidas no las torció el tiempo. Alguien quiso que la gente se perdiera aquí."
+    },
+    {
+      "id": "CH3.03",
+      "speaker": "Minero cansado",
+      "text": "Ciertas cosas redondas explotan en cuanto te acercas..¿Comó lo sé? No ves mi ropa."
+    },
+    {
+      "id": "CH3.04",
+      "speaker": "Minero cansado",
+      "text": "Todos mis ahorros se irán en ropa nueva, para que a la semana parezca vieja."
+    },
+    {
+      "id": "CH4.01",
+      "speaker": "Minero cansado",
+      "text": "Mal momento para olvidarme mis lentes. Si de por si no veo, ahora incluso peor."
+    },
+    {
+      "id": "CH4.02",
+      "speaker": "Minero veterano",
+      "text": "Las luces verdes que flotan no son lámparas, según una leyenda, son almas perdidas que muerieron en la mina."
+    },
+    {
+      "id": "CH4.02~2",
+      "speaker": "Minero veterano",
+      "text": "No es que crea esa leyenda, es que si sigo trabajando, probablemente muera aqui."
+    },
+    {
+      "id": "CH4.03",
+      "speaker": "Minero principiante",
+      "text": "Es mi primer día y me mandan a la galeria sin luz...no debi mentir en mi entrevista de trabajo y decir que no le tengo miedo a la oscuridad."
+    },
+    {
+      "id": "CH5.01",
+      "speaker": "Minero veterano",
+      "text": "Esta vía baja hasta la estación de carga. Agáchate en las vigas bajas o te quedas sin casco...o cara."
+    },
+    {
+      "id": "CH5.02",
+      "speaker": "Minero principiante",
+      "text": "Ya quiero subir a la vagoneta, es como una montaña rusa, solo que una falla y ya no será divertido."
+    },
+    {
+      "id": "CH5.03",
+      "speaker": "Minero cansado",
+      "text": "Ya perdí la cuenta de cuántas veces se descarriló esa vagoneta."
+    },
+    {
+      "id": "CH5.04",
+      "speaker": "Minero cansado",
+      "text": "¿Qué dices? Que te subirás...olvida lo último que te dije, era mentira."
+    },
+    {
+      "id": "CH6.01",
+      "speaker": "Minero cansado",
+      "text": "Escuché los golpes desde aquí, ayúdalos, por favor. Ya me dio miedo"
+    },
+    {
+      "id": "CH6.02",
+      "speaker": "Minero veterano",
+      "text": "Me asome y vi algo gigante...me dio miedo de entrar. La buena noticia es que todos siguen vivos y espero que completos."
     }
   ]
 }

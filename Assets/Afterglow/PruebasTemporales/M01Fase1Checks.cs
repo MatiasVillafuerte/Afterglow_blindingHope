@@ -81,7 +81,7 @@ public sealed class M01Fase1Checks : M01RouteRunner
         frags = Data.fragments; int hp = Player.Health;
         var drop = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(drop.GetComponent<Collider>()); drop.transform.position = Player.transform.position + Vector3.up * .35f;
         var loot = drop.AddComponent<M01Loot>(); loot.kind = M01LootKind.Fragment; loot.persistent = true;
-        yield return new WaitForSecondsRealtime(.5f);
+        for (float until = Now + 1.5f; drop && Now < until;) yield return null; // el botín se recoge tras 0,6 s (11 nov)
         Check($"Fragmento recogido al inventario: {frags} → {Data.fragments}, vida sin cambio", Data.fragments == frags + 1 && Player.Health == hp && !drop);
 
         // E01: el teléfono vuelve al inicio del nivel actual.

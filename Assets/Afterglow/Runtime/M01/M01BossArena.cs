@@ -140,7 +140,7 @@ namespace Afterglow.M01
                 {
                     var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(go.GetComponent<Collider>()); go.name = "Ofrenda de arena"; go.transform.localScale = Vector3.one * .34f;
                     go.GetComponent<MeshRenderer>().sharedMaterial = offeringMaterial;
-                    var o = go.AddComponent<M01ArenaOffering>(); o.arena = this; o.from = sonLedge.position;
+                    var o = go.AddComponent<M01ArenaOffering>(); o.arena = this; o.from = sonLedge.position; M01Offerings.Dress(go, M01Offerings.RandomKind(), .5f);
                     var target = center + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(1.5f, radius - 2f); target.y = center.y + .35f; o.to = target;
                 }
             }

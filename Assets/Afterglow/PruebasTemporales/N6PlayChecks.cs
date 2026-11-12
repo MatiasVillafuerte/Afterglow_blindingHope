@@ -146,7 +146,7 @@ public sealed class N6PlayChecks : M01RouteRunner
                 spot = arena.center + Vector3.ClampMagnitude(fromCenter, arena.radius - 2.2f);
                 // El altar de la arena es un obstáculo: no elegir como refugio un punto pegado a él.
                 var altarFlat = new Vector3(arena.altar.position.x, spot.y, arena.altar.position.z);
-                if (Vector3.Distance(spot, altarFlat) < 2.8f) spot = arena.center + Quaternion.Euler(0, 70, 0) * (spot - arena.center);
+                if (Vector3.Distance(spot, altarFlat) < 3.4f) spot = arena.center + Quaternion.Euler(0, 80, 0) * (spot - arena.center);
                 if (Vector3.Distance(new Vector3(p.x, 0, p.z), new Vector3(spot.x, 0, spot.z)) > .5f) { MoveTowards(spot); yield return null; continue; }
                 Keys(); yield return null; continue;
             }
@@ -171,6 +171,28 @@ public sealed class N6PlayChecks : M01RouteRunner
 
     void MoveTowards(Vector3 target)
     {
+        // 11 nov: el altar de la arena es grande (2,25 m); si el jugador está pegado a él, primero se aparta.
+        var arena = FindAnyObjectByType<M01BossArena>();
+        if (arena && arena.altar)
+        {
+            var p = Player.transform.position; var c = arena.altar.position; p.y = c.y = 0; var t = target; t.y = 0;
+            var off = p - c;
+            if (off.magnitude < 1.9f) target = c + off.normalized * 2.6f;
+            else
+            {
+                // Si el altar queda en medio del camino, se rodea por el lado más cercano al destino.
+                var seg = t - p; float len = seg.magnitude;
+                if (len > .01f)
+                {
+                    float k = Mathf.Clamp01(Vector3.Dot(c - p, seg) / (len * len)); var near = p + seg * k;
+                    if (Vector3.Distance(near, c) < 1.8f && k > 0 && k < 1)
+                    {
+                        var perp = Vector3.Cross(Vector3.up, seg.normalized); if (Vector3.Dot(perp, t - c) < 0) perp = -perp;
+                        target = c + perp * 2.6f + seg.normalized * .5f;
+                    }
+                }
+            }
+        }
         var d = target - Player.transform.position;
         Keys(Mathf.Abs(d.x) < .2f ? Key.None : d.x > 0 ? Key.RightArrow : Key.LeftArrow, Mathf.Abs(d.z) < .2f ? Key.None : d.z > 0 ? Key.UpArrow : Key.DownArrow);
     }

@@ -18,7 +18,7 @@ namespace Afterglow.M01
         void Update()
         {
             if(!requested)return;requested=false;var player=FindAnyObjectByType<AfterglowPlayer>();
-            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.DoorCloser(player.transform.position,transform.position))return;
+            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.SomeoneCloser(player.transform.position,this))return;
             var data=M01Session.Instance.data;var quest=data.Quest(questId);
             if(quest.paid){dialogue.BeginText(npcName,dialogue.LookupText("SEC.CIERRE"));return;}
             if(!quest.active)
@@ -32,7 +32,7 @@ namespace Afterglow.M01
             quest.paid=true;quest.active=false;
             if(!string.IsNullOrEmpty(requiredItem))data.questItems.Remove(requiredItem);
             data.money+=moneyReward;
-            for(int i=0;i<offeringReward;i++)data.CollectOffering(questId+".REWARD."+quest.attempt+"."+i,"Coca",false);
+            for(int i=0;i<offeringReward;i++)data.CollectOffering(questId+".REWARD."+quest.attempt+"."+i,M01Offerings.RandomKind(),false);
             dialogue.Begin(new[]{endLine});
         }
         /// <summary>E27: encargos de rocas (Q07) cuentan lo roto antes de aceptarlos; los de bajas solo cuentan después.</summary>

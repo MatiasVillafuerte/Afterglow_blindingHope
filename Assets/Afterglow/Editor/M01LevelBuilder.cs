@@ -133,6 +133,8 @@ namespace Afterglow.M01.EditorTools
                 go.transform.SetParent(stage.transform, false); go.transform.position = new Vector3((float)q[2], (float)q[3], (float)q[4]); go.transform.localScale = new Vector3(.6f, .4f, .4f);
                 go.GetComponent<MeshRenderer>().sharedMaterial = Material("Trim");
                 var item = go.AddComponent<M01QuestObject>(); item.itemId = (string)q[0]; item.displayName = (string)q[1];
+                // 11 nov: modelo del diseñador para la caja de herramientas (Q04), con el tamaño del cubo provisional.
+                if (item.displayName.ToLower().Contains("caja")) { var b = go.GetComponent<MeshRenderer>().bounds; go.GetComponent<MeshRenderer>().enabled = false; go.transform.localScale = Vector3.one; M01Models.Place("CajaHerramientas", go.transform, new Vector3(b.center.x, b.min.y, b.center.z), .6f); }
             }
             foreach (var b in room["breakables"] ?? new JArray())
             {
@@ -154,6 +156,10 @@ namespace Afterglow.M01.EditorTools
                     if (holder) holder.SetParent(root.transform, true);
                     var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0, .62f, 0); box.size = new Vector3(1.36f, 1.0f, 1.0f);
                     var cart = root.AddComponent<M01RailCart>(); cart.cartId = (string)m["id"]; cart.eventId = (string)m["event"];
+                    // 11 nov: vagonetas del diseñador (vacía o llena, solo estético; la del carro con luz, vacía).
+                    if (holder) M01Models.HideProvisional(holder);
+                    bool full = !((bool?)m["light"] ?? false) && carts.Count % 2 == 0;
+                    M01Models.Place(full ? "VagonetaLlena" : "VagonetaVacia", root.transform, root.transform.position, 1.45f);
                     cart.min = (float)m["min"]; cart.max = (float)m["max"]; cart.start = (float)m["start"]; cart.plate = (float)m["plate"]; cart.marked = (bool?)m["marked"] ?? false;
                     carts[cart.cartId] = cart;
                     if ((bool?)m["light"] ?? false) { var lamp = new GameObject("Luz del carro").AddComponent<Light>(); lamp.transform.SetParent(root.transform, false); lamp.transform.localPosition = new Vector3(0, 1.6f, 0); lamp.type = LightType.Point; lamp.range = 7.5f; lamp.intensity = 3.2f; lamp.color = new Color(1f, .82f, .5f); lamp.shadows = LightShadows.None; }
@@ -214,9 +220,11 @@ namespace Afterglow.M01.EditorTools
                     h.detect = (float)m["detect"]; h.interval = (float)m["interval"]; h.maxAlive = (int)m["maxAlive"]; h.maxPerCycle = (int)m["maxPerCycle"];
                     h.reinforcementPrefab = enemyPrefab; h.lootMaterial = lootMat; h.body = body;
                     h.hanging = Sprite("Hangzzer_1"); h.whistling = Sprite("Hangzzer_0");
+                    // E12 (10 nov): piezas separadas para la animación en cinco pasos; el cable ya no se usa.
+                    h.hangBody = Sprite("HangzzerSeparadoColgado_0"); h.hangBrowLeft = Sprite("HangzzerSeparadoColgado_1"); h.hangBrowRight = Sprite("HangzzerSeparadoColgado_2"); h.hangArmRed = Sprite("HangzzerSeparadoColgado_3"); h.hangArmBlack = Sprite("HangzzerSeparadoColgado_4");
+                    h.whistleBody = Sprite("HangzzerSeparadoSilbando_0"); h.whistleBrowLeft = Sprite("HangzzerSeparadoSilbando_1"); h.whistleBrowRight = Sprite("HangzzerSeparadoSilbando_2"); h.whistleArmRed = Sprite("HangzzerSeparadoSilbando_3"); h.whistleArmBlack = Sprite("HangzzerSeparadoSilbando_4");
                     if (body) { body.sprite = h.hanging; body.transform.localPosition = Vector3.zero; }
-                    var wire = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.DestroyImmediate(wire.GetComponent<Collider>()); wire.name = "Cable del Hangzzer"; wire.transform.SetParent(stage.transform, false);
-                    wire.GetComponent<MeshRenderer>().sharedMaterial = Material("Iron"); h.wire = wire.transform;
+                    // Sin «Cable del Hangzzer»: lo sostiene su brazo rojo (E12).
                 }
             }
 
@@ -230,7 +238,7 @@ namespace Afterglow.M01.EditorTools
                     var figure = go.GetComponentInChildren<M01EnemySprite>(); var body = figure ? figure.body : null; if (figure) Object.DestroyImmediate(figure);
                     var enemy = go.GetComponent<AfterglowEnemy>();
                     if (kind == "Gasplode") { enemy.maxHealth = 1; loot.baseExperience = 2; var g = go.AddComponent<M01Gasplode>(); g.body = body; g.idle = Sprite("Gasplode_0"); g.alert = Sprite("Gasplode_1"); g.blast = Sprite("Gasplode_2"); if (body) body.sprite = g.idle; }
-                    else if (kind == "Lighmet") { enemy.maxHealth = 4; loot.baseExperience = 5; var lm = go.AddComponent<M01Lighmet>(); lm.body = body; lm.idle = Sprite("Lighmet_0"); lm.cast = Sprite("Lighmet_2"); lm.fireball = Sprite("Lighmet_1"); if (body) { body.sprite = lm.idle; body.transform.localScale *= .8f; } }
+                    else if (kind == "Lighmet") { enemy.maxHealth = 4; loot.baseExperience = 5; var lm = go.AddComponent<M01Lighmet>(); lm.body = body; lm.idle = Sprite("Lighmet_2"); lm.cast = Sprite("Lighmet_0"); lm.fireball = Sprite("Lighmet_1"); /* E11: arte nuevo; 0 boca abierta, 1 bola, 2 boca cerrada */ if (body) { body.sprite = lm.idle; body.transform.localScale *= .8f; } }
                     else if (kind == "Drilly")
                     {
                         enemy.maxHealth = 3; loot.baseExperience = 4; var dr = go.AddComponent<M01Drilly>(); dr.body = body;
@@ -319,7 +327,12 @@ namespace Afterglow.M01.EditorTools
             // Altar de batalla, cornisa de Platicio y cierre.
             var altar = new GameObject("Altar de la arena").transform; altar.SetParent(stage, false); altar.position = V(a["altar"]);
             var altarCol = altar.gameObject.AddComponent<BoxCollider>(); altarCol.center = new Vector3(0, .5f, 0); altarCol.size = new Vector3(1.4f, 1f, 1.4f);
-            Label("Altar de la arena  [E]", V(a["altar"]) + Vector3.up * 2.4f);
+            // 11 nov: AltarTio del diseñador, del mismo tamaño que en N1; se recorta el pedestal provisional del modelo de la arena.
+            M01Models.CutAround(V(a["altar"]), .95f, V(a["altar"]).y + 2f, "N06S02_Altar");
+            if (a["pedestalProvisional"] != null) M01Models.CutAround(V(a["pedestalProvisional"]), .95f, V(a["pedestalProvisional"]).y + 2f, "N06S02_PedestalAntiguo");
+            M01Models.Place("AltarTio", altar, V(a["altar"]), 0, M01Models.AltarHeight, 180);
+            altarCol.center = new Vector3(0, M01Models.AltarHeight / 2, 0); altarCol.size = new Vector3(1.6f, M01Models.AltarHeight, 1.6f);
+            Label("Altar de la arena  [E]", V(a["altar"]) + Vector3.up * (M01Models.AltarHeight + .45f));
             var ledge = new GameObject("Platicio en la cornisa").AddComponent<SpriteRenderer>(); ledge.transform.SetParent(stage, false); ledge.transform.position = V(a["ledge"]); ledge.sprite = Actor("Actor_Hijo");
             Label("Platicio", V(a["ledge"]) + Vector3.up * 2.6f);
             var ending = new GameObject("Cierre del mundo").AddComponent<M01Ending>(); ending.transform.SetParent(stage, false); ending.dialogue = dialogue; ending.sonSprite = Actor("Actor_Hijo");
@@ -329,10 +342,11 @@ namespace Afterglow.M01.EditorTools
             var captain = new GameObject("Capitán de minas").AddComponent<SpriteRenderer>(); captain.transform.SetParent(stage, false); captain.transform.position = V(a["captain"]); captain.sprite = Actor("Actor_Minero"); captain.transform.localScale = Vector3.one * 1.1f; ending.captain = captain.gameObject;
             var cart = new GameObject("Vagoneta escondida").transform; cart.SetParent(stage, false); cart.position = V(a["cart"]);
             foreach (var (pos, scale, mat) in new[] { (new Vector3(0, .55f, 0), new Vector3(1.4f, .6f, 1f), "CartBody"), (new Vector3(0, .88f, 0), new Vector3(1.5f, .08f, 1.1f), "Iron") }) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>()); g.transform.SetParent(cart, false); g.transform.localPosition = pos; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = Material(mat); }
+            M01Models.HideProvisional(cart); M01Models.Place("VagonetaVacia", cart, cart.position, 1.5f);
             var cartLabel = Label("Vagoneta  [E]", V(a["cart"]) + Vector3.up * 2.4f); cartLabel.transform.SetParent(cart, true); ending.cart = cart.gameObject;
             var end = new GameObject("Destino de la vagoneta").transform; end.SetParent(stage, false); end.position = V(a["cartEnd"]); ending.cartPath = end;
             var miner = new GameObject("Minero de la lona").AddComponent<SpriteRenderer>(); miner.transform.SetParent(stage, false); miner.transform.position = V(a["cartMiner"]); miner.sprite = Actor("Actor_Minero");
-            var talk = miner.gameObject.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { "FIN.16" }; var minerLabel = Label("Minero  [E]", V(a["cartMiner"]) + Vector3.up * 2.6f); minerLabel.transform.SetParent(miner.transform, true); ending.cartMiner = miner.gameObject;
+            var talk = miner.gameObject.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { "FIN.17" }; var minerLabel = Label("Minero  [E]", V(a["cartMiner"]) + Vector3.up * 2.6f); minerLabel.transform.SetParent(miner.transform, true); ending.cartMiner = miner.gameObject;
             var arena = stage.gameObject.AddComponent<M01BossArena>(); arena.dialogue = dialogue; arena.drill = drill; arena.altar = altar; arena.sonLedge = ledge.transform; arena.ending = ending;
             arena.resistancePrefab = enemyPrefab; arena.warnMaterial = Material("Rose"); arena.rockMaterial = Material("Slate"); arena.offeringMaterial = Material("LeafLight"); arena.lootMaterial = lootMat; arena.center = center; arena.radius = radius - 1;
             player.GetComponent<M01PlayerRules>().sonSprite = Actor("Actor_Hijo");
@@ -347,6 +361,8 @@ namespace Afterglow.M01.EditorTools
             void Part(PrimitiveType type, Vector3 pos, Vector3 scale, string mat) { var g = GameObject.CreatePrimitive(type); Object.DestroyImmediate(g.GetComponent<Collider>()); g.transform.SetParent(cart, false); g.transform.localPosition = pos; g.transform.localScale = scale; if (type == PrimitiveType.Cylinder) g.transform.localRotation = Quaternion.Euler(90, 0, 0); g.GetComponent<MeshRenderer>().sharedMaterial = Material(mat); }
             Part(PrimitiveType.Cube, new Vector3(0, .55f, 0), new Vector3(1.4f, .6f, 1f), "CartBody"); Part(PrimitiveType.Cube, new Vector3(0, .88f, 0), new Vector3(1.5f, .08f, 1.1f), "Iron");
             foreach (var dx in new[] { -.45f, .45f }) foreach (var dz in new[] { -.5f, .5f }) Part(PrimitiveType.Cylinder, new Vector3(dx, .22f, dz), new Vector3(.42f, .05f, .42f), "Iron");
+            // 11 nov: la vagoneta del minijuego es el modelo vacío del diseñador, con el tamaño de la provisional.
+            M01Models.HideProvisional(cart); M01Models.Place("VagonetaVacia", cart, cart.position, 1.5f);
             var ride = stage.gameObject.AddComponent<M01MineCartRide>(); ride.cart = cart; ride.start = cart.position;
             var r = room["rideSettings"]; ride.endX = (float)r["endX"]; ride.arrivalScene = (string)r["arrivalScene"]; ride.arrival = V(r["arrival"]);
             var crystal = Material("Crystal");

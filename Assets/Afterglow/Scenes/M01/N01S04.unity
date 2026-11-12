@@ -4400,9 +4400,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 8, y: 0.35, z: 8}
-  m_LocalScale: {x: 0.57, y: 0.3, z: 0.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1003851348}
   m_Father: {fileID: 1719917933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &665175790
@@ -4426,7 +4427,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 665175788}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -6197,6 +6198,84 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 994173290}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &1003851347
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 665175789}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 57
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 57
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 57
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.000084877014
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -0.028923035
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: bd603e52eba27154994c7fa80031bdfd, type: 2}
+    - target: {fileID: 919132149155446097, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+      propertyPath: m_Name
+      value: Modelo CascoPerdido
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+--- !u!4 &1003851348 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3e5721b189e71b4478786d4e928636f7, type: 3}
+  m_PrefabInstance: {fileID: 1003851347}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1016318889
 GameObject:
   m_ObjectHideFlags: 0
@@ -7649,6 +7728,7 @@ MonoBehaviour:
   yaw: {x: 8, y: 15}
   distance: {x: 11.3, y: 12.4}
   focusHeight: 1.25
+  dialogueZoom: 0.78
 --- !u!81 &1198738217
 AudioListener:
   m_ObjectHideFlags: 0

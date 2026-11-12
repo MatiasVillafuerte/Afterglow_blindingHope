@@ -16,7 +16,7 @@ namespace Afterglow.M01
         void Update()
         {
             if(!requested)return;requested=false;var player=FindAnyObjectByType<AfterglowPlayer>();
-            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.DoorCloser(player.transform.position,transform.position))return;
+            if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.SomeoneCloser(player.transform.position,this))return;
             if(service==M01Service.Shop)dialogue.Begin(new[]{"PUE.12"},Shop);
             else if(service==M01Service.Reader)dialogue.Begin(new[]{"PUE.07"},Reader);
             else dialogue.Begin(new[]{Data.fraudDiscovered?"PUE.04":"PUE.01"},Vendor);

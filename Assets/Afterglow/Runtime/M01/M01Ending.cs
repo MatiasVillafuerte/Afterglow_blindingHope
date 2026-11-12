@@ -53,7 +53,7 @@ namespace Afterglow.M01
                 StartCoroutine(Conversation());
             }
             else if (step == "Vagoneta" && Near(cart, 2.6f))
-                dialogue.BeginChoice(dialogue.LookupText("FIN.18"), new[] { "Viajar", "Prepararme primero" }, choice => { if (choice == 0) StartCoroutine(Travel()); }, "Vagoneta");
+                dialogue.BeginChoice(dialogue.LookupText("FIN.19"), new[] { "Viajar", "Prepararme primero" }, choice => { if (choice == 0) StartCoroutine(Travel()); }, "Vagoneta");
         }
 
         bool Near(GameObject target, float r) => target && target.activeSelf && Vector3.Distance(player.transform.position, target.transform.position) < r;
@@ -78,9 +78,10 @@ namespace Afterglow.M01
             while (M01KeyItemCelebration.Playing || dialogue.IsOpen) yield return null;
             yield return Talk("FIN.04");
             piece.SetActive(false); captain.SetActive(true);
-            yield return Talk("FIN.06", "FIN.08", "FIN.09", "FIN.10", "FIN.11", "FIN.13", "FIN.14");
+            // Guion del 11 nov: Platicio acepta (FIN.13–14), el capitán se despide (FIN.15) y el sistema anuncia la incorporación (FIN.16).
+            yield return Talk("FIN.06", "FIN.08", "FIN.09", "FIN.10", "FIN.11", "FIN.13", "FIN.14", "FIN.15");
             Data.UnlockSon(); if (!Data.events.Contains("FIN.CONVERSACION")) Data.events.Add("FIN.CONVERSACION");
-            yield return Talk("FIN.15");
+            yield return Talk("FIN.16");
             cart.SetActive(true); cartMiner.SetActive(true); step = "Vagoneta";
         }
 

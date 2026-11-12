@@ -22,15 +22,37 @@ namespace Afterglow.M01
         public static float SpeedMultiplier = 1, IntervalMultiplier = 1; public static int DamageBonus; public static bool SaveBlocked;
         /// <summary>Figura de Platicio cuando es el personaje activo (solo en el cierre de Mundo 1).</summary>
         public Sprite sonSprite; SpriteRenderer sonFigure;
-        /// <summary>Aplica el personaje activo sin curar: vida propia, figura y acción de 0,9 s del hijo.</summary>
+        /// <summary>
+        /// Aplica el personaje activo sin curar: vida propia, figura y acción de 0,9 s del hijo.
+        /// E16 (10 nov): Platicio jugable usa su figura por piezas (Resources/Personajes/Platicio) con las mismas animaciones
+        /// que la bolivianita y su propio pico; si el prefab falta, se usa la figura plana anterior.
+        /// </summary>
         public void ApplyMember()
         {
             bool son = Progress.activeMember == 1;
-            foreach (var r in player.visual.GetComponentsInChildren<SpriteRenderer>(true)) if (r != sonFigure) r.enabled = !son;
-            if (son && !sonFigure && sonSprite) { sonFigure = new GameObject("Figura de Platicio").AddComponent<SpriteRenderer>(); sonFigure.transform.SetParent(transform, false); sonFigure.sprite = sonSprite; }
-            if (sonFigure) sonFigure.enabled = son;
+            if (!bolivianitaAnimator) bolivianitaAnimator = player.animator;
+            if (son && !sonRig)
+            {
+                var prefab = Resources.Load<GameObject>("Personajes/Platicio");
+                if (prefab)
+                {
+                    var go = Instantiate(prefab, player.visual, false); go.name = "Figura de Platicio (piezas)";
+                    var vs = player.visual.localScale; go.transform.localScale = new Vector3(1 / Mathf.Abs(vs.x), 1 / Mathf.Abs(vs.y), 1 / Mathf.Abs(vs.z));
+                    sonRig = go; var rig = go.GetComponent<M01CharacterRig>(); if (rig) rig.enabled = false;
+                    foreach (var v in go.GetComponentsInChildren<M01PickaxeVisual>(true)) v.player = player;
+                }
+            }
+            foreach (var r in player.visual.GetComponentsInChildren<SpriteRenderer>(true))
+                if (r != sonFigure && (!sonRig || !r.transform.IsChildOf(sonRig.transform))) r.enabled = !son && !r.name.StartsWith("Pickaxe");
+            if (sonRig) { sonRig.SetActive(son); player.animator = son ? sonRig.GetComponentInChildren<Animator>() : bolivianitaAnimator; }
+            else
+            {
+                if (son && !sonFigure && sonSprite) { sonFigure = new GameObject("Figura de Platicio").AddComponent<SpriteRenderer>(); sonFigure.transform.SetParent(transform, false); sonFigure.sprite = sonSprite; }
+                if (sonFigure) sonFigure.enabled = son;
+            }
             player.SynchronizeWorldOneState();
         }
+        GameObject sonRig; Animator bolivianitaAnimator;
         public static void ResetTemporary() { SpeedMultiplier = IntervalMultiplier = 1; DamageBonus = 0; SaveBlocked = false; }
         public bool BlocksControl => Recovering || scriptedControl || M01Expedition.Transitioning || Time.timeScale == 0;
         AfterglowPlayer player;
@@ -66,8 +88,8 @@ namespace Afterglow.M01
         IEnumerator Return(bool death)
         {
             // This local transition does not replace the level or erase permanent session data.
-            if (fade) fade.alpha = 1;
-            yield return new WaitForSecondsRealtime(.6f);
+            if (fade) { fade.transform.SetAsLastSibling(); for (float t = 0; t < M01Expedition.FadeHalf; t += Time.unscaledDeltaTime) { fade.alpha = t / M01Expedition.FadeHalf; yield return null; } fade.alpha = 1; }
+            yield return new WaitForSecondsRealtime(.15f);
             if(death && FindAnyObjectByType<M01Expedition>() && !FindAnyObjectByType<M01Expedition>().safeArea) { M01Expedition.RespawnLevel(); yield break; }
             var controller = GetComponent<CharacterController>();
             controller.enabled = false;
@@ -76,6 +98,7 @@ namespace Afterglow.M01
             player.ResetWorldOneBody(death);
             var camera = FindAnyObjectByType<AfterglowCamera>();
             if (camera) camera.Snap();
+            if (fade) for (float t = 0; t < M01Expedition.FadeHalf; t += Time.unscaledDeltaTime) { fade.alpha = 1 - t / M01Expedition.FadeHalf; yield return null; }
             if (fade) fade.alpha = 0;
             Recovering = false;
         }

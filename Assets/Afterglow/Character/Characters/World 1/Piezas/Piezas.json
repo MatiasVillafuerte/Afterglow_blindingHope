@@ -1,0 +1,838 @@
+{
+  "Platicio": {
+    "source": "Platicio_Separado.png",
+    "pieces": {
+      "Head": {
+        "file": "Platicio_Head.png",
+        "box": [
+          346,
+          8,
+          320,
+          332
+        ],
+        "size": [
+          328,
+          340
+        ]
+      },
+      "Chest": {
+        "file": "Platicio_Chest.png",
+        "box": [
+          381,
+          341,
+          251,
+          434
+        ],
+        "size": [
+          259,
+          442
+        ]
+      },
+      "RightArmA": {
+        "file": "Platicio_RightArmA.png",
+        "box": [
+          153,
+          373,
+          177,
+          234
+        ],
+        "size": [
+          185,
+          242
+        ]
+      },
+      "RightArmB": {
+        "file": "Platicio_RightArmB.png",
+        "box": [
+          137,
+          615,
+          135,
+          122
+        ],
+        "size": [
+          143,
+          130
+        ]
+      },
+      "RightArmC": {
+        "file": "Platicio_RightArmC.png",
+        "box": [
+          147,
+          777,
+          98,
+          147
+        ],
+        "size": [
+          106,
+          155
+        ]
+      },
+      "RightLegA": {
+        "file": "Platicio_RightLegA.png",
+        "box": [
+          288,
+          785,
+          205,
+          262
+        ],
+        "size": [
+          213,
+          270
+        ]
+      },
+      "RightLegB": {
+        "file": "Platicio_RightLegB.png",
+        "box": [
+          285,
+          1059,
+          170,
+          234
+        ],
+        "size": [
+          178,
+          242
+        ]
+      },
+      "RightLegC": {
+        "file": "Platicio_RightLegC.png",
+        "box": [
+          273,
+          1310,
+          222,
+          199
+        ],
+        "size": [
+          230,
+          207
+        ]
+      },
+      "LeftArmA": {
+        "file": "Platicio_LeftArmA.png",
+        "box": [
+          687,
+          375,
+          174,
+          234
+        ],
+        "size": [
+          182,
+          242
+        ]
+      },
+      "LeftArmB": {
+        "file": "Platicio_LeftArmB.png",
+        "box": [
+          749,
+          615,
+          131,
+          126
+        ],
+        "size": [
+          139,
+          134
+        ]
+      },
+      "LeftArmC": {
+        "file": "Platicio_LeftArmC.png",
+        "box": [
+          765,
+          778,
+          96,
+          150
+        ],
+        "size": [
+          104,
+          158
+        ]
+      },
+      "LeftLegA": {
+        "file": "Platicio_LeftLegA.png",
+        "box": [
+          529,
+          784,
+          174,
+          262
+        ],
+        "size": [
+          182,
+          270
+        ]
+      },
+      "LeftLegB": {
+        "file": "Platicio_LeftLegB.png",
+        "box": [
+          543,
+          1062,
+          185,
+          230
+        ],
+        "size": [
+          193,
+          238
+        ]
+      },
+      "LeftLegC": {
+        "file": "Platicio_LeftLegC.png",
+        "box": [
+          546,
+          1309,
+          231,
+          200
+        ],
+        "size": [
+          239,
+          208
+        ]
+      }
+    },
+    "unused": 0
+  },
+  "MineroCansado": {
+    "source": "MineroCansado_Separado.png",
+    "pieces": {
+      "Head": {
+        "file": "MineroCansado_Head.png",
+        "box": [
+          362,
+          7,
+          277,
+          312
+        ],
+        "size": [
+          285,
+          320
+        ]
+      },
+      "Chest": {
+        "file": "MineroCansado_Chest.png",
+        "box": [
+          355,
+          320,
+          280,
+          466
+        ],
+        "size": [
+          288,
+          474
+        ]
+      },
+      "RightArmA": {
+        "file": "MineroCansado_RightArmA.png",
+        "box": [
+          138,
+          324,
+          146,
+          223
+        ],
+        "size": [
+          154,
+          231
+        ]
+      },
+      "RightArmB": {
+        "file": "MineroCansado_RightArmB.png",
+        "box": [
+          116,
+          560,
+          121,
+          170
+        ],
+        "size": [
+          129,
+          178
+        ]
+      },
+      "RightArmC": {
+        "file": "MineroCansado_RightArmC.png",
+        "box": [
+          121,
+          738,
+          112,
+          109
+        ],
+        "size": [
+          120,
+          117
+        ]
+      },
+      "RightLegA": {
+        "file": "MineroCansado_RightLegA.png",
+        "box": [
+          301,
+          792,
+          164,
+          239
+        ],
+        "size": [
+          172,
+          247
+        ]
+      },
+      "RightLegB": {
+        "file": "MineroCansado_RightLegB.png",
+        "box": [
+          284,
+          1045,
+          144,
+          217
+        ],
+        "size": [
+          152,
+          225
+        ]
+      },
+      "RightLegC": {
+        "file": "MineroCansado_RightLegC.png",
+        "box": [
+          282,
+          1273,
+          191,
+          255
+        ],
+        "size": [
+          199,
+          263
+        ]
+      },
+      "LeftArmA": {
+        "file": "MineroCansado_LeftArmA.png",
+        "box": [
+          724,
+          329,
+          141,
+          218
+        ],
+        "size": [
+          149,
+          226
+        ]
+      },
+      "LeftArmB": {
+        "file": "MineroCansado_LeftArmB.png",
+        "box": [
+          781,
+          558,
+          126,
+          170
+        ],
+        "size": [
+          134,
+          178
+        ]
+      },
+      "LeftArmC": {
+        "file": "MineroCansado_LeftArmC.png",
+        "box": [
+          795,
+          739,
+          112,
+          102
+        ],
+        "size": [
+          120,
+          110
+        ]
+      },
+      "LeftLegA": {
+        "file": "MineroCansado_LeftLegA.png",
+        "box": [
+          561,
+          789,
+          147,
+          240
+        ],
+        "size": [
+          155,
+          248
+        ]
+      },
+      "LeftLegB": {
+        "file": "MineroCansado_LeftLegB.png",
+        "box": [
+          589,
+          1040,
+          138,
+          217
+        ],
+        "size": [
+          146,
+          225
+        ]
+      },
+      "LeftLegC": {
+        "file": "MineroCansado_LeftLegC.png",
+        "box": [
+          590,
+          1275,
+          224,
+          241
+        ],
+        "size": [
+          232,
+          249
+        ]
+      }
+    },
+    "unused": 0
+  },
+  "MineroVeterano": {
+    "source": "MineroVeterano_Separado.png",
+    "pieces": {
+      "Head": {
+        "file": "MineroVeterano_Head.png",
+        "box": [
+          332,
+          16,
+          354,
+          340
+        ],
+        "size": [
+          362,
+          348
+        ]
+      },
+      "Chest": {
+        "file": "MineroVeterano_Chest.png",
+        "box": [
+          387,
+          366,
+          237,
+          406
+        ],
+        "size": [
+          245,
+          414
+        ]
+      },
+      "RightArmA": {
+        "file": "MineroVeterano_RightArmA.png",
+        "box": [
+          163,
+          379,
+          160,
+          222
+        ],
+        "size": [
+          168,
+          230
+        ]
+      },
+      "RightArmB": {
+        "file": "MineroVeterano_RightArmB.png",
+        "box": [
+          128,
+          613,
+          134,
+          150
+        ],
+        "size": [
+          142,
+          158
+        ]
+      },
+      "RightArmC": {
+        "file": "MineroVeterano_RightArmC.png",
+        "box": [
+          121,
+          778,
+          135,
+          139
+        ],
+        "size": [
+          143,
+          147
+        ]
+      },
+      "RightLegA": {
+        "file": "MineroVeterano_RightLegA.png",
+        "box": [
+          298,
+          783,
+          184,
+          278
+        ],
+        "size": [
+          192,
+          286
+        ]
+      },
+      "RightLegB": {
+        "file": "MineroVeterano_RightLegB.png",
+        "box": [
+          292,
+          1073,
+          147,
+          208
+        ],
+        "size": [
+          155,
+          216
+        ]
+      },
+      "RightLegC": {
+        "file": "MineroVeterano_RightLegC.png",
+        "box": [
+          296,
+          1294,
+          190,
+          225
+        ],
+        "size": [
+          198,
+          233
+        ]
+      },
+      "LeftArmA": {
+        "file": "MineroVeterano_LeftArmA.png",
+        "box": [
+          701,
+          381,
+          160,
+          216
+        ],
+        "size": [
+          168,
+          224
+        ]
+      },
+      "LeftArmB": {
+        "file": "MineroVeterano_LeftArmB.png",
+        "box": [
+          761,
+          616,
+          135,
+          149
+        ],
+        "size": [
+          143,
+          157
+        ]
+      },
+      "LeftArmC": {
+        "file": "MineroVeterano_LeftArmC.png",
+        "box": [
+          767,
+          775,
+          144,
+          143
+        ],
+        "size": [
+          152,
+          151
+        ]
+      },
+      "LeftLegA": {
+        "file": "MineroVeterano_LeftLegA.png",
+        "box": [
+          540,
+          780,
+          164,
+          281
+        ],
+        "size": [
+          172,
+          289
+        ]
+      },
+      "LeftLegB": {
+        "file": "MineroVeterano_LeftLegB.png",
+        "box": [
+          553,
+          1075,
+          151,
+          203
+        ],
+        "size": [
+          159,
+          211
+        ]
+      },
+      "LeftLegC": {
+        "file": "MineroVeterano_LeftLegC.png",
+        "box": [
+          564,
+          1294,
+          211,
+          220
+        ],
+        "size": [
+          219,
+          228
+        ]
+      }
+    },
+    "unused": 0
+  },
+  "MineroPrincipiante": {
+    "source": "MineroPrincipiante_Separado.png",
+    "pieces": {
+      "Head": {
+        "file": "MineroPrincipiante_Head.png",
+        "box": [
+          341,
+          9,
+          333,
+          323
+        ],
+        "size": [
+          341,
+          331
+        ]
+      },
+      "Chest": {
+        "file": "MineroPrincipiante_Chest.png",
+        "box": [
+          341,
+          332,
+          333,
+          436
+        ],
+        "size": [
+          341,
+          444
+        ]
+      },
+      "RightArmA": {
+        "file": "MineroPrincipiante_RightArmA.png",
+        "box": [
+          164,
+          356,
+          151,
+          209
+        ],
+        "size": [
+          159,
+          217
+        ]
+      },
+      "RightArmB": {
+        "file": "MineroPrincipiante_RightArmB.png",
+        "box": [
+          137,
+          587,
+          128,
+          153
+        ],
+        "size": [
+          136,
+          161
+        ]
+      },
+      "RightArmC": {
+        "file": "MineroPrincipiante_RightArmC.png",
+        "box": [
+          132,
+          759,
+          129,
+          131
+        ],
+        "size": [
+          137,
+          139
+        ]
+      },
+      "RightLegA": {
+        "file": "MineroPrincipiante_RightLegA.png",
+        "box": [
+          300,
+          766,
+          167,
+          276
+        ],
+        "size": [
+          175,
+          284
+        ]
+      },
+      "RightLegB": {
+        "file": "MineroPrincipiante_RightLegB.png",
+        "box": [
+          287,
+          1057,
+          145,
+          212
+        ],
+        "size": [
+          153,
+          220
+        ]
+      },
+      "RightLegC": {
+        "file": "MineroPrincipiante_RightLegC.png",
+        "box": [
+          289,
+          1280,
+          188,
+          240
+        ],
+        "size": [
+          196,
+          248
+        ]
+      },
+      "LeftArmA": {
+        "file": "MineroPrincipiante_LeftArmA.png",
+        "box": [
+          700,
+          354,
+          153,
+          210
+        ],
+        "size": [
+          161,
+          218
+        ]
+      },
+      "LeftArmB": {
+        "file": "MineroPrincipiante_LeftArmB.png",
+        "box": [
+          755,
+          591,
+          131,
+          154
+        ],
+        "size": [
+          139,
+          162
+        ]
+      },
+      "LeftArmC": {
+        "file": "MineroPrincipiante_LeftArmC.png",
+        "box": [
+          759,
+          758,
+          126,
+          130
+        ],
+        "size": [
+          134,
+          138
+        ]
+      },
+      "LeftLegA": {
+        "file": "MineroPrincipiante_LeftLegA.png",
+        "box": [
+          554,
+          762,
+          156,
+          278
+        ],
+        "size": [
+          164,
+          286
+        ]
+      },
+      "LeftLegB": {
+        "file": "MineroPrincipiante_LeftLegB.png",
+        "box": [
+          562,
+          1054,
+          146,
+          213
+        ],
+        "size": [
+          154,
+          221
+        ]
+      },
+      "LeftLegC": {
+        "file": "MineroPrincipiante_LeftLegC.png",
+        "box": [
+          563,
+          1284,
+          212,
+          229
+        ],
+        "size": [
+          220,
+          237
+        ]
+      }
+    },
+    "unused": 0
+  },
+  "CapitanPlata": {
+    "source": "Capitan Plata_Separado.png",
+    "pieces": {
+      "Head": {
+        "file": "CapitanPlata_Head.png",
+        "box": [
+          220,
+          80,
+          310,
+          327
+        ],
+        "size": [
+          318,
+          335
+        ]
+      },
+      "Chest": {
+        "file": "CapitanPlata_Chest.png",
+        "box": [
+          155,
+          436,
+          453,
+          662
+        ],
+        "size": [
+          461,
+          670
+        ]
+      },
+      "RightArmA": {
+        "file": "CapitanPlata_RightArmA.png",
+        "box": [
+          12,
+          413,
+          150,
+          182
+        ],
+        "size": [
+          158,
+          190
+        ]
+      },
+      "RightArmC": {
+        "file": "CapitanPlata_RightArmC.png",
+        "box": [
+          16,
+          609,
+          111,
+          153
+        ],
+        "size": [
+          119,
+          161
+        ]
+      },
+      "LeftArmA": {
+        "file": "CapitanPlata_LeftArmA.png",
+        "box": [
+          572,
+          413,
+          152,
+          182
+        ],
+        "size": [
+          160,
+          190
+        ]
+      },
+      "LeftArmC": {
+        "file": "CapitanPlata_LeftArmC.png",
+        "box": [
+          612,
+          610,
+          113,
+          155
+        ],
+        "size": [
+          121,
+          163
+        ]
+      }
+    },
+    "unused": 0
+  }
+}

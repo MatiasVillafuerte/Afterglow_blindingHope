@@ -23,6 +23,26 @@ namespace Afterglow.M01
             return false;
         }
 
+        /// <summary>
+        /// 11 nov: verdadero si otro personaje con conversación (o una puerta) alcanza al jugador y está más cerca que «self».
+        /// Junto al capataz de N4, el minero del refugio respondía primero a la misma E.
+        /// </summary>
+        public static bool SomeoneCloser(Vector3 player, MonoBehaviour self)
+        {
+            if (DoorCloser(player, self.transform.position)) return true;
+            float mine = Flat(player, self.transform.position);
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>())
+            {
+                if (mb == self || mb.gameObject == self.gameObject || !mb.isActiveAndEnabled) continue;
+                float reach = Reach(mb); if (reach <= 0) continue;
+                float d = Flat(player, mb.transform.position);
+                if (d <= reach && d < mine - .01f) return true;
+            }
+            return false;
+        }
+
+        static float Reach(MonoBehaviour mb) => mb is M01QuestNPC ? 2.4f : mb is M01DialoguePoint dp ? dp.radius : mb is M01Investigation ? 2f : mb is M01ServiceNPC ? 2.4f : 0;
+
         /// <summary>Verdadero si un personaje con conversación está a su alcance y más cerca del jugador que esta puerta.</summary>
         public static bool TalkerCloser(Vector3 player, Vector3 door)
         {

@@ -21,12 +21,18 @@ namespace Afterglow.M01
         }
         void Spawn(M01LootKind kind, int value, float x)
         {
-            Vector3 position = transform.position + new Vector3(x, .6f, .45f);
+            // Salta hacia el lado contrario al jugador, para que se vea caer y haya que ir a recogerlo.
+            var player = FindAnyObjectByType<AfterglowPlayer>();
+            var away = player ? transform.position - player.transform.position : Vector3.right; away.y = 0; away = away.sqrMagnitude > .01f ? away.normalized : Vector3.right;
+            Vector3 position = transform.position + away * 1.1f + new Vector3(x, .6f, .45f);
             if (Physics.Raycast(position, Vector3.down, out var floor, 3, 1 << 0)) position.y = floor.point.y + .35f;
+            else position = transform.position + new Vector3(x, .4f, .45f);
             var root = GameObject.CreatePrimitive(PrimitiveType.Sphere);root.name = "Botín " + kind;
             Destroy(root.GetComponent<Collider>());root.transform.position = position;root.transform.localScale = Vector3.one * .3f;
             root.GetComponent<Renderer>().sharedMaterial = material;
             var loot = root.AddComponent<M01Loot>(); loot.kind = kind; loot.amount = value;
+            loot.popFrom = transform.position + Vector3.up * .5f; loot.popTo = position; root.transform.position = loot.popFrom;
+            if (kind == M01LootKind.Offering) { loot.offeringKind = M01Offerings.RandomKind(); M01Offerings.Dress(root, loot.offeringKind); }
             Tint(root, kind);
         }
         /// <summary>Color de los curativos: Fragmento celeste, Núcleo dorado.</summary>

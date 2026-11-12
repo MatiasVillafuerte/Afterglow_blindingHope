@@ -40,6 +40,8 @@ namespace Afterglow.M01
         string[] ids;
         float visible, previousTimeScale;
         Action finished;
+        /// <summary>Nombre del hablante de la línea visible, o null si no hay diálogo (E14: anima a quien habla).</summary>
+        public string CurrentSpeaker => IsOpen && speakerLabel ? speakerLabel.text : null;
         public string LookupText(string id) => Array.Find(catalog.lines, line => line.id == id).text;
         public void BeginChoice(string text, string[] options, Action<int> onChosen, string title = "Teléfono de minas")
         {
@@ -102,18 +104,47 @@ namespace Afterglow.M01
             foreach (var id in lineIds)
                 if (Array.Find(catalog.lines, line => line.id == id) == null)
                     throw new ArgumentException("Unknown dialogue ID: " + id);
-            ids = lineIds; finished = onFinished; LineIndex = 0; choices = null;
+            ids = Expand(lineIds); finished = onFinished; LineIndex = 0; choices = null;
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0; conversationOpen = true; requested = false;
             panel.transform.SetAsLastSibling();
             panel.alpha = 1;
             ShowLine();
         }
+        /// <summary>
+        /// 11 nov: cada línea arrastra sus bocadillos de continuación «ID~2», «ID~3»... (los que el diseñador escribió de más en
+        /// una escena; Tools/Documentacion/Guion_a_Juego.py), así las escenas muestran todos sin cambiar sus números.
+        /// </summary>
+        string[] Expand(string[] lineIds)
+        {
+            var list = new System.Collections.Generic.List<string>();
+            foreach (var id in lineIds)
+            {
+                list.Add(id);
+                for (int k = 2; k < 20; k++) { string c = id + "~" + k; if (Array.Find(catalog.lines, l => l.id == c) == null) break; if (!Array.Exists(lineIds, x => x == c)) list.Add(c); }
+            }
+            return list.ToArray();
+        }
+
+        /// <summary>«{npc}»: el minero que habla es el más cercano al jugador (su tipo: cansado, veterano o principiante).</summary>
+        static string ResolveSpeaker(string speaker)
+        {
+            if (speaker != "{npc}") return speaker;
+            var player = FindAnyObjectByType<AfterglowPlayer>(); if (!player) return "Minero";
+            M01CharacterRig best = null; float bestD = 4.5f;
+            foreach (var r in FindObjectsByType<M01CharacterRig>())
+            {
+                if (!r.isActiveAndEnabled || !r.displayName.StartsWith("Minero")) continue;
+                float d = Vector3.Distance(r.transform.position, player.transform.position); if (d < bestD) { bestD = d; best = r; }
+            }
+            return best ? best.displayName : "Minero";
+        }
+
         void ShowLine()
         {
             var line = Array.Find(catalog.lines, candidate => candidate.id == ids[LineIndex]);
             CurrentId = line.id;
-            if(speakerLabel)speakerLabel.text=line.speaker;
+            if(speakerLabel)speakerLabel.text=ResolveSpeaker(line.speaker);
             body.text = line.text;
             body.overflowMode=TextOverflowModes.Page;page=1;body.pageToDisplay=page;
             UpdateChoicePresentation();

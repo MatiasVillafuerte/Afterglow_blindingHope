@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -18,6 +19,7 @@ namespace Afterglow.M01
 
         public static void Apply()
         {
+            M01CharacterRig.Swap(); // primero las figuras por piezas (E14–E17), después su cuerpo sólido
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>())
                 if (mb is M01StoryPoint || mb is M01QuestNPC || mb is M01DialoguePoint || mb is M01Investigation || mb is M01ServiceNPC || mb is M01EscortNPC || mb is M01CartMiner)
                     Solidify(mb.gameObject);
@@ -26,9 +28,11 @@ namespace Afterglow.M01
         public static void Solidify(GameObject go)
         {
             if (!go || go.GetComponent<AfterglowPlayer>() || go.GetComponent<Collider>()) return;
-            var sprite = go.GetComponent<SpriteRenderer>();
-            if (!sprite || !sprite.enabled || !sprite.sprite) return;
-            var b = sprite.bounds; if (b.size.y < .5f) return;
+            // La figura puede ser la plana antigua o la nueva por piezas (hijos): se usa la caja de todo lo visible.
+            var renderers = go.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled && r.sprite && !r.name.StartsWith("Pickaxe")).ToArray();
+            if (renderers.Length == 0) return;
+            var b = renderers[0].bounds; foreach (var r in renderers) b.Encapsulate(r.bounds);
+            if (b.size.y < .5f) return;
             // Caja de paredes verticales: el CharacterController no puede subirse a ella como haría con la base redonda de una cápsula.
             var box = go.AddComponent<BoxCollider>();
             var scale = go.transform.lossyScale; float sy = Mathf.Max(.01f, Mathf.Abs(scale.y)), sx = Mathf.Max(.01f, Mathf.Abs(scale.x)), sz = Mathf.Max(.01f, Mathf.Abs(scale.z));

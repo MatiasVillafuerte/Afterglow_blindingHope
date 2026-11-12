@@ -16,6 +16,10 @@ namespace Afterglow
         public Vector2 distance = new Vector2(11, 13);
         public float focusHeight = 1.25f;
         Vector3 velocity;
+        /// <summary>11 nov: punto que encuadra a quien habla durante un diálogo (lo fija M01SpeechBubble); null = seguir al jugador.</summary>
+        public static Vector3? FocusOverride;
+        /// <summary>Fracción de la distancia normal cuando se encuadra un diálogo.</summary>
+        public float dialogueZoom = .78f;
 
         void Start() => Snap();
 
@@ -49,7 +53,18 @@ namespace Afterglow
 
         void LateUpdate()
         {
-            if (!player || Time.deltaTime <= 0) return;
+            if (!player) return;
+            // Durante el diálogo el tiempo está pausado: la cámara se mueve con tiempo real hacia el encuadre del hablante.
+            if (FocusOverride.HasValue && followDepth)
+            {
+                Target(out var _, out var r);
+                var goal = FocusOverride.Value - r * Vector3.forward * (Mathf.Lerp(distance.x, distance.y, .5f) * dialogueZoom);
+                float k = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 4);
+                transform.position = Vector3.Lerp(transform.position, goal, k);
+                transform.rotation = Quaternion.Slerp(transform.rotation, r, k);
+                velocity = Vector3.zero; return;
+            }
+            if (Time.deltaTime <= 0) return;
             Target(out var position, out var rotation);
             transform.position = Vector3.SmoothDamp(transform.position, position, ref velocity, smoothing);
             if (followDepth)
