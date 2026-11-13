@@ -18,7 +18,7 @@ namespace Afterglow.M01
     public sealed class M01Hangzzer : MonoBehaviour
     {
         public Vector3 anchor, ground, tunnel;
-        public float detect = 6.5f, interval = 6f, descend = .9f, whistle = 1.3f, exposed = 2f;  // E12: 2 s en el suelo en total
+        public float detect = 6.5f, interval = 2.5f, descend = .9f, whistle = 1.3f, exposed = 2f;  // E12: 2 s en el suelo en total
         public int maxAlive = 2, maxPerCycle = 2, maxTotal = 4;
         public GameObject reinforcementPrefab;
         public Material lootMaterial;
@@ -156,12 +156,23 @@ namespace Afterglow.M01
             int calls = Mathf.Min(Mathf.Min(maxPerCycle, maxAlive - alive.Count), maxTotal - Summoned);
             for (int i = 0; i < calls && reinforcementPrefab; i++)
             {
-                var go = Instantiate(reinforcementPrefab, tunnel + new Vector3((i - .5f) * 1.2f, 0, 0), Quaternion.identity);
+                // 13 nov: el refuerzo solo aparece sobre suelo firme; si el punto del túnel no lo tiene, sale junto al Hangzzer.
+                var spawn = tunnel + new Vector3((i - .5f) * 1.2f, 0, 0);
+                if (!SolidGround(spawn, tunnel.y)) spawn = ground + new Vector3((i - .5f) * 1.4f, .05f, -1.2f);
+                if (!SolidGround(spawn, ground.y)) spawn = ground + Vector3.up * .05f;
+                var go = Instantiate(reinforcementPrefab, spawn, Quaternion.identity);
                 go.name = "N02.REFUERZO." + (++Summoned);
                 var worm = go.GetComponent<AfterglowEnemy>(); worm.noReward = true; worm.detection = 14;
                 alive.Add(worm);
             }
             if (calls > 0) M01Toast.Message("¡Hangzzer llama refuerzos!", 2f);
+        }
+
+        static bool SolidGround(Vector3 p, float expectedY)
+        {
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 1f, Vector3.down, 2.5f, ~0, QueryTriggerInteraction.Ignore))
+                if (!h.collider.GetComponentInParent<AfterglowEnemy>() && !h.collider.GetComponentInParent<AfterglowPlayer>() && Mathf.Abs(h.point.y - expectedY) < .5f) return true;
+            return false;
         }
 
         void Whistle()

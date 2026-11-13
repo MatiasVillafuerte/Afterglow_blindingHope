@@ -14,7 +14,7 @@ namespace Afterglow.M01
     {
         M01Dialogue dialogue; RectTransform panel, tail; Image tailImage; Camera cam; AfterglowPlayer player;
         bool placed; string speaker; Transform speakerTarget;
-        Vector2 fullSize, fullTextMax; RectTransform text; TMPro.TMP_Text body;
+        Vector2 fullSize, fullTextMax; RectTransform text; TMPro.TMP_Text body; (Vector2, Vector2)[] choiceOriginal;
         /// <summary>13 nov: altura del bocadillo para 3 líneas y el botón «Siguiente» (antes 320, tapaba la parte de arriba).</summary>
         public const float CompactHeight = 220, CompactTextTop = 40;
         /// <summary>Hablante encontrado en escena para la línea actual (para pruebas).</summary>
@@ -86,9 +86,18 @@ namespace Afterglow.M01
             if (!placed) return;
             bool open = dialogue.IsOpen && dialogue.panel.alpha > .5f;
             // Compacto para 3 líneas; con opciones a elegir vuelve a la altura completa para que quepan.
-            bool choices = panel.Cast<Transform>().Any(c => c.name.StartsWith("Choice") && c.gameObject.activeSelf);
-            panel.sizeDelta = new Vector2(fullSize.x, choices ? fullSize.y : CompactHeight);
-            if (text) text.offsetMax = new Vector2(fullTextMax.x, choices ? fullTextMax.y : -CompactTextTop);
+            // 13 nov: con 1–2 opciones (altar del Tío, encargos) el bocadillo también es compacto: botones algo más bajos y juntos.
+            // Con 3 o más (teléfono) vuelve a la altura completa para que quepan.
+            var choiceRects = panel.Cast<Transform>().Where(c => c.name.StartsWith("Choice")).Select(c => (RectTransform)c).ToArray();
+            if (choiceOriginal == null) choiceOriginal = choiceRects.Select(c => (c.anchoredPosition, c.sizeDelta)).ToArray();
+            int active = choiceRects.Count(c => c.gameObject.activeSelf); bool full = active > 2;
+            panel.sizeDelta = new Vector2(fullSize.x, full ? fullSize.y : CompactHeight);
+            if (text) text.offsetMax = new Vector2(fullTextMax.x, full ? fullTextMax.y : -CompactTextTop);
+            for (int i = 0; i < choiceRects.Length && i < choiceOriginal.Length; i++)
+            {
+                if (full) { choiceRects[i].anchoredPosition = choiceOriginal[i].Item1; choiceRects[i].sizeDelta = choiceOriginal[i].Item2; }
+                else { choiceRects[i].anchoredPosition = new Vector2(choiceOriginal[i].Item1.x, -46 - i * 56); choiceRects[i].sizeDelta = new Vector2(choiceOriginal[i].Item2.x, 50); }
+            }
             string now = open ? dialogue.CurrentSpeaker : null;
             if (now != speaker) { speaker = now; speakerTarget = FindSpeaker(now); FocusedSpeaker = speakerTarget ? now : null; }
             if (!open || !speakerTarget) { tail.gameObject.SetActive(false); AfterglowCamera.FocusOverride = null; return; }

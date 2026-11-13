@@ -39,7 +39,8 @@ namespace Afterglow.M01
         };
         public M01Member Active => members[activeMember];
         /// <summary>Cuotas ocultas (E05, 10 nov): +20 % redondeado hacia arriba sobre 3, 5, 7, 9 y 12. Solo la lectora de coca las revela.</summary>
-        public static readonly int[] Quotas = { 4, 6, 9, 11, 15 };
+        // 13 nov: cuotas +30 % por pedido del diseñador (antes 4, 6, 9, 11, 15), redondeadas al entero más cercano.
+        public static readonly int[] Quotas = { 5, 8, 12, 14, 20 };
         public int currentLevel = 1;
         public int lastMapNode=1;
         public bool pickaxeOwned, expeditionActive;

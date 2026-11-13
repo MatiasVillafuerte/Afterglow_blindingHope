@@ -89,6 +89,6 @@ public sealed class N3PlayChecks : M01RouteRunner
         yield return Tap(Key.E); yield return Speak();
         Check("Investigación de N3 registrada", Data.investigated[2]);
         Note($"\nRuta N3 automatizada hasta investigar: {Now - started:F1} s.");
-        yield return PayAndOpen(2, 7);
+        yield return PayAndOpen(2, M01Progress.Quotas[2]); // 13 nov: cuota real (12); N3 da hoy 10 legítimas: pendiente del rediseño de N3
     }
 }

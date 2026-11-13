@@ -23,7 +23,7 @@ namespace Afterglow.M01
         void Evaluate()
         {
             bool all = plates.Length > 0 && plates.All(p => p && p.Occupied);
-            if (all && !string.IsNullOrEmpty(latchEvent) && !Latched) { M01Session.Instance.data.events.Add(latchEvent); M01Toast.Message("La reja se abrió", 2.2f); }
+            if (all && !string.IsNullOrEmpty(latchEvent) && !Latched) { M01Session.Instance.data.events.Add(latchEvent); } // 13 nov: el aviso lo da la reja (M01Gate); antes salía dos veces
             bool under = FindObjectsByType<M01RailCart>(FindObjectsSortMode.None).Any(c => { var d = c.transform.position - transform.position; d.y = 0; return d.magnitude < underRadius; });
             target = Latched || all || (target && under);
         }

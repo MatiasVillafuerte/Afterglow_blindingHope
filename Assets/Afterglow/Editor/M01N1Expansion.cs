@@ -34,25 +34,29 @@ namespace Afterglow.M01.EditorTools
             if (EditorApplication.isPlaying) throw new Exception("Detener Play antes de parchear N1.");
             string r = "";
             // N01S02 · Cantera escalonada
-            var scene = Open("N01S02", out var root, out var font);
+            // N01S01 · Refugio: marcos de las puertas que solo tenían cartel (13 nov), pegados al borde protegido.
+            var scene = Open("N01S01", out var root, out var font);
+            Portal(root, new Vector3(-1, 0, -7.65f), 180); Portal(root, new Vector3(-10.7f, 0, -3.8f), -90);
+            Save(scene); r += "N01S01: marcos de «Sendero al mapa» y «Sendero al pueblo». ";
+
+            scene = Open("N01S02", out root, out font);
             Door(root, font, "Galería de vagonetas", new Vector3(-10.3f, 0, -3), "N01S05", M01Expedition.SectionEntrance("N01S05"), -90);
-            Save(scene); r += "N01S02: puerta a N01S05. ";
+            Portal(root, new Vector3(-8, 0, -7.65f), 180);
+            Save(scene); r += "N01S02: puerta a N01S05 y marco de «Entrada de la mina». ";
 
             // N01S03 · Taller
             scene = Open("N01S03", out root, out font);
             Retarget("Ramal del derrumbe", "Túnel de ventilación", "N01S06", M01Expedition.SectionEntrance("N01S06"));
-            var back = Door(root, font, "Atajo al contrapeso", new Vector3(-5.4f, 0, -3.2f), "N01S04", new Vector3(-1.3f, .05f, -4.2f), -90);
-            back.requiredEvent = ShortcutEvent; back.lockedTitle = "Atajo cerrado"; back.lockedMessage = "Del otro lado hay rocas agrietadas. Desde aquí no se pueden romper.";
-            Save(scene); r += "N01S03: salida norte → N01S06; atajo cerrado → N01S04. ";
+            // 13 nov: sin atajo de vuelta al contrapeso (N1 es corto).
+            Portal(root, new Vector3(6, 0, -8.85f), 180);
+            Save(scene); r += "N01S03: salida norte → N01S06; marco de la entrada. ";
 
             // N01S04 · Garganta del contrapeso
             scene = Open("N01S04", out root, out font);
-            Retarget("Cámara de trabajo", "Túnel de ventilación", "N01S06", new Vector3(12.5f, .05f, 2.8f));
+            Retarget("Cámara de trabajo", "Túnel de ventilación", "N01S06", new Vector3(13, .05f, 2.4f));
             Door(root, font, "Mirador del derrumbe", new Vector3(4, 0, 9.3f), "N01S07", M01Expedition.SectionEntrance("N01S07"), 0);
-            var shortcut = Door(root, font, "Atajo a la cámara de trabajo", new Vector3(-2.75f, 0, -4.2f), "N01S03", new Vector3(-4.4f, .05f, -3.2f), -90);
-            shortcut.interactionRadius = 2.2f; shortcut.requiredEvent = ShortcutEvent; shortcut.lockedTitle = "Rocas agrietadas"; shortcut.lockedMessage = "Unas rocas agrietadas tapan el atajo. Rómpelas con el pico.";
-            ShortcutRock(root, new Vector3(-2.1f, 0, -4.2f));
-            Save(scene); r += "N01S04: entrada sur → N01S06; puerta al mirador N01S07; atajo con rocas → N01S03.";
+            Portal(root, new Vector3(5, 0, -7.65f), 180);
+            Save(scene); r += "N01S04: entrada sur → N01S06 (con marco); puerta al mirador N01S07.";
 
             EditorSceneManager.OpenScene(M01Expedition.ScenePath("M01_MENU"));
             return r;
@@ -95,7 +99,8 @@ namespace Afterglow.M01.EditorTools
         {
             var frame = new GameObject("Marco de mina").transform; frame.SetParent(root, false); frame.position = pos; frame.rotation = Quaternion.Euler(0, yaw, 0);
             // El hueco queda detrás del punto de la puerta (hacia +Z local).
-            Box(frame, "Hueco", new Vector3(0, 1.35f, .45f), new Vector3(2.4f, 2.7f, .1f), "Tunnel");
+            // 13 nov: en las puertas del frente (yaw 180) no hay hueco oscuro: taparía la sala y al jugador ante la cámara.
+            if (Mathf.Abs(Mathf.DeltaAngle(yaw, 180)) > 1) Box(frame, "Hueco", new Vector3(0, 1.35f, .45f), new Vector3(2.4f, 2.7f, .1f), "Tunnel");
             foreach (var s in new[] { -1f, 1f })
             {
                 Box(frame, "Jamba", new Vector3(s * 1.36f, 1.55f, .3f), new Vector3(.37f, 3.1f, .55f), "DarkOak");

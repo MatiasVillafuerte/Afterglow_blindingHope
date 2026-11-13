@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using Afterglow;
 using Afterglow.M01;
 using UnityEngine;
@@ -26,6 +27,14 @@ public sealed class N2Inspect : M01RouteRunner
         yield return At("N02S07", new Vector3(6, .05f, -1.5f), "06_N02S07_deposito_con_reja");
         yield return At("N02S05", new Vector3(4.5f, .05f, -1), "07_N02S05_cuatro_rocas_G2");
         yield return At("N02S05", new Vector3(-3, .05f, 1.5f), "08_N02S05_minero_y_X2");
+        // 13 nov: N1 con marcos en las puertas del frente, puerta de N01S06 adelantada, bocadillo del altar y sin carteles.
+        yield return At("N01S01", new Vector3(-1, .05f, -5.4f), "11_N01S01_sendero_al_mapa");
+        Check($"Sin carteles flotantes ({M01WorldLabels.Hidden} ocultos)", FindObjectsByType<TMPro.TextMeshPro>(FindObjectsSortMode.None).All(t => !t.enabled || t.GetComponentInParent<Canvas>()));
+        yield return At("N01S02", new Vector3(-7, .05f, -5.6f), "12_N01S02_entrada_de_la_mina");
+        yield return At("N01S06", new Vector3(11.5f, .05f, 1.5f), "13_N01S06_puerta_adelantada");
+        yield return At("N01S01", new Vector3(2.8f, .05f, -4.4f), "14_N01S01_altar");
+        yield return Tap(UnityEngine.InputSystem.Key.E); yield return new WaitForSecondsRealtime(1.2f); yield return Capture("14_N01S01_altar");
+        for (int i = 0; i < 6 && Dialogue && Dialogue.IsOpen; i++) { yield return Tap(UnityEngine.InputSystem.Key.DownArrow); yield return Tap(UnityEngine.InputSystem.Key.E); }
         // Bocadillo compacto de 3 líneas.
         yield return At("N02S03", new Vector3(-11.5f, .7f, 1.7f), "09_N02S03_bocadillo");
         Dialogue.Begin(new[] { "CH2.02" }); yield return new WaitForSecondsRealtime(1.5f); yield return Capture("09_N02S03_bocadillo"); yield return Speak();

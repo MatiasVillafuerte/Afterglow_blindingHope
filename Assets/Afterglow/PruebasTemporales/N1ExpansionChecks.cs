@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Fase 3 (12 nov): salas nuevas de N1 (N01S05–N01S07), sus puertas en las salas aprobadas y el atajo de rocas.
+/// Fase 3 (12 nov): salas nuevas de N1 (N01S05–N01S07) y sus puertas en las salas aprobadas (13 nov: sin atajo de rocas).
 /// Se abre en N01S02 con el pico (fixture: prólogo e inicio de N1 hechos). Recorre:
 /// cantera → galería de vagonetas (minero, rocas, Fragmento, derrumbe con aviso, Núcleo) → vuelta a la cantera →
 /// taller (atajo cerrado, salida norte) → túnel (fosos, inicio de tramo tras caer, dinero, minero) → garganta (rocas del
@@ -73,13 +73,9 @@ public sealed class N1ExpansionChecks : M01RouteRunner
         yield return Door("N01S02"); if (SceneId != "N01S02") yield break;
         Check($"Vuelta a la cantera junto a la puerta oeste ({Player.transform.position})", Vector3.Distance(Player.transform.position, new Vector3(-9, .05f, -3.6f)) < 1.2f);
 
-        // ---------- N01S03: atajo cerrado y salida norte ----------
+        // ---------- N01S03: salida norte (13 nov: sin atajo al contrapeso) ----------
         yield return TravelTo("N01S03", new Vector3(-4.4f, .05f, -3.2f));
-        var back = FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).FirstOrDefault(x => x.destination == "N01S04");
-        Check("El taller ya no tiene paso directo a la garganta salvo el atajo", back && back.requiredEvent == "N01.S04.ATAJO" && FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).Count(x => x.destination == "N01S04") == 1);
-        yield return Walk(-4.6f, -3.2f); yield return Tap(Key.E); yield return WaitTyped();
-        Check("Atajo cerrado desde el taller: «" + (Dialogue && Dialogue.IsOpen ? Dialogue.body.text : "") + "»", Dialogue && Dialogue.IsOpen && Dialogue.body.text.Contains("Desde aquí no se pueden romper") && SceneId == "N01S03");
-        yield return Speak();
+        Check("El taller ya no tiene paso directo a la garganta (sin atajo)", !FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).Any(x => x.destination == "N01S04"));
         yield return FightAll();
         // La roca agrietada del cuello cierra la salida norte (ruta principal, como en N1PlayChecks): se rompe con el pico.
         yield return Walk(-6f, 7.5f);
@@ -115,18 +111,7 @@ public sealed class N1ExpansionChecks : M01RouteRunner
         Check($"Llegada a la garganta por el sur ({Player.transform.position})", Vector3.Distance(Player.transform.position, new Vector3(5, .05f, -5.8f)) < 1.2f);
         Check("La entrada sur de la garganta vuelve al túnel", FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).Any(x => x.destination == "N01S06"));
 
-        // ---------- N01S04: atajo ----------
-        yield return Walk(-1.1f, -4.2f); yield return Capture("08_N01S04_atajo_rocas");
-        yield return Tap(Key.E); yield return WaitTyped();
-        Check("Atajo tapado por rocas: «" + (Dialogue && Dialogue.IsOpen ? Dialogue.body.text : "") + "»", Dialogue && Dialogue.IsOpen && Dialogue.body.text.Contains("Rómpelas") && SceneId == "N01S04");
-        yield return Speak();
-        yield return Strike(Key.LeftArrow);
-        Check("Rocas del atajo rotas con el pico", d.events.Contains("N01.S04.ATAJO"));
-        yield return Walk(-2.1f, -4.2f);
-        yield return Door("N01S03"); if (SceneId != "N01S03") yield break;
-        Check($"Atajo devuelve al taller ({Player.transform.position})", Vector3.Distance(Player.transform.position, new Vector3(-4.4f, .05f, -3.2f)) < 1.2f);
-        yield return Walk(-4.7f, -3.2f); yield return Door("N01S04"); if (SceneId != "N01S04") yield break;
-        Check("Con las rocas rotas el atajo funciona en los dos sentidos", Vector3.Distance(Player.transform.position, new Vector3(-1.3f, .05f, -4.2f)) < 1.2f);
+        Check("Sin rocas ni puerta de atajo en la garganta", !FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).Any(x => x.destination == "N01S03") && !FindObjectsByType<M01BreakableRock>(FindObjectsSortMode.None).Any(r => r.eventId == "N01.S04.ATAJO"));
 
         // ---------- N01S04 → N01S07 ----------
         yield return TravelTo("N01S04", new Vector3(4, .05f, 8.2f));

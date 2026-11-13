@@ -21,7 +21,11 @@ namespace Afterglow.M01
             if (dialogue.IsOpen) return;
             var player = FindAnyObjectByType<AfterglowPlayer>();
             if (player && !player.Dead && Vector3.Distance(player.transform.position, transform.position) <= radius && !M01Interaction.SomeoneCloser(player.transform.position, this))
+            {
+                // 13 nov: con poca vida, Platicio ofrece su curativo al hablarle (una vez por nivel).
+                var aid = GetComponent<M01PlaticioAid>(); if (aid && aid.TryAid(player)) return;
                 dialogue.Begin(lineIds);
+            }
         }
         void OnDisable() { interact?.Dispose(); }
     }

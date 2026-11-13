@@ -19,13 +19,30 @@ namespace Afterglow.M01
         /// <summary>Orientación visible para pruebas: «Arriba», «Horizontal», «Abajo» u oculto.</summary>
         public string Pose { get; private set; } = "Oculto";
         AfterglowEnemy enemy; Transform player; CharacterController controller; float stateAt; Vector3 bodyRest, bodyScale; bool facingLeft;
+        /// <summary>13 nov: altura de su propio suelo. Solo persigue y se mueve sobre ese suelo; un desnivel o un hueco lo detienen.</summary>
+        float groundY; bool hasGround;
         void Awake() { enemy = GetComponent<AfterglowEnemy>(); enemy.stationary = true; controller = GetComponent<CharacterController>(); }
         void Start()
         {
             player = FindAnyObjectByType<AfterglowPlayer>()?.transform;
             if (body) { bodyRest = body.transform.localPosition; bodyScale = body.transform.localScale; }
+            hasGround = Ground(transform.position, out groundY); if (!hasGround) groundY = transform.position.y;
             Bury();
         }
+
+        /// <summary>Altura del suelo bajo un punto (sin contar jugador, enemigos ni volúmenes).</summary>
+        static bool Ground(Vector3 p, out float y)
+        {
+            y = 0; float best = -1e9f; bool found = false;
+            foreach (var h in Physics.RaycastAll(p + Vector3.up * 1.2f, Vector3.down, 4f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (h.collider.GetComponentInParent<AfterglowPlayer>() || h.collider.GetComponentInParent<AfterglowEnemy>()) continue;
+                if (h.point.y > best) { best = h.point.y; found = true; }
+            }
+            y = best; return found;
+        }
+        bool PlayerOnMyFloor => player && Mathf.Abs(player.position.y - groundY) < .6f;
+        bool CanStand(Vector3 p) => Ground(p, out float y) && Mathf.Abs(y - groundY) < .3f;
         void Bury() { State = "Enterrado"; Pose = "Oculto"; stateAt = Time.time; if (body) body.enabled = false; if (mound) mound.gameObject.SetActive(true); if (controller) controller.enabled = false; }
 
         /// <summary>
@@ -53,10 +70,15 @@ namespace Afterglow.M01
             switch (State)
             {
                 case "Enterrado":
-                    if (d.magnitude < detect) { State = "Siguiendo"; stateAt = Time.time; }
+                    if (d.magnitude < detect && PlayerOnMyFloor) { State = "Siguiendo"; stateAt = Time.time; }
                     break;
                 case "Siguiendo":
-                    if (d.magnitude > .2f) transform.position += d.normalized * Mathf.Min(chaseSpeed * Time.deltaTime, d.magnitude);
+                    if (d.magnitude > .2f && PlayerOnMyFloor)
+                    {
+                        // Avanza solo si el paso sigue sobre su suelo; ante un desnivel o un hueco se queda en el borde.
+                        var next = transform.position + d.normalized * Mathf.Min(chaseSpeed * Time.deltaTime, d.magnitude);
+                        if (CanStand(next)) transform.position = next;
+                    }
                     if (Time.time - stateAt > followTime) { State = "Aviso"; stateAt = Time.time; }
                     break;
                 case "Aviso":
@@ -82,7 +104,7 @@ namespace Afterglow.M01
             if (body) { body.enabled = true; Orient(-90, 1, "Arriba"); }
             if (controller) controller.enabled = true;
             Physics.SyncTransforms();
-            if (distance <= hitRadius) player.GetComponent<AfterglowPlayer>()?.TakeDamage(damage);
+            if (distance <= hitRadius && PlayerOnMyFloor) player.GetComponent<AfterglowPlayer>()?.TakeDamage(damage);
         }
     }
 }

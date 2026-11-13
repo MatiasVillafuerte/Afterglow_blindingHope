@@ -61,20 +61,19 @@ public sealed class M01Fase1Checks : M01RouteRunner
             Check($"El jugador no atraviesa ni se sube a Platicio: distancia mínima {closest:F2} m (límite {limit:F2}), altura {Player.transform.position.y:F2}", closest >= limit && Player.transform.position.y < .2f);
         }
 
-        // E21: ayuda de Platicio con 3 de vida o menos, alternando Núcleo y Fragmento, dos veces.
+        // E21 (revisado el 13 nov): con 3 de vida o menos, Platicio da un curativo solo al hablarle, una vez por nivel,
+        // con su línea («Ten un Núcleo por si te sirve») y el aviso «Conseguiste» al terminar la conversación.
         int cores = Data.restorers, frags = Data.fragments;
-        SetHealth(3); SeenLines.Clear(); waited = 0;
-        while (!(Dialogue && Dialogue.IsOpen) && waited < 3) { waited += Time.unscaledDeltaTime; yield return null; }
-        yield return Converse();
-        Check($"Primera ayuda: Núcleo {cores} → {Data.restorers} (N0X.CUR1)", Data.restorers == cores + 1 && SeenLines.Contains("N0X.CUR1"));
-        // La pausa entre ayudas (4 s) corre en tiempo de juego; se espera con el reloj de juego, no en tiempo real.
-        for (float until = Now + 4.5f; Now < until;) yield return null; SeenLines.Clear();
-        for (float until = Now + 8; !(Dialogue && Dialogue.IsOpen) && Now < until;) yield return null;
-        yield return Converse();
-        Check($"Segunda ayuda: Fragmento {frags} → {Data.fragments} (N0X.CUR2)", Data.fragments == frags + 1 && SeenLines.Contains("N0X.CUR2"));
-        for (float until = Now + 4.5f; Now < until;) yield return null;
-        for (float until = Now + 6; !(Dialogue && Dialogue.IsOpen) && Now < until;) yield return null;
-        Check("No hay tercera ayuda en el mismo nivel", !Dialogue.IsOpen && M01PlaticioAid.Given(Data, 2) == 2);
+        SetHealth(3); SeenLines.Clear();
+        for (float until = Now + 2.5f; Now < until && !(Dialogue && Dialogue.IsOpen);) yield return null;
+        Check("Sin hablarle, Platicio no da nada aunque la vida sea baja", !(Dialogue && Dialogue.IsOpen) && Data.restorers == cores && M01PlaticioAid.Given(Data, 2) == 0);
+        if (platicio) { var pp = platicio.transform.position; yield return Walk(pp.x - 1.3f, pp.z, false, 5); }
+        yield return Tap(Key.E); yield return WaitTyped();
+        bool toastDuring = M01Toast.Describe().Contains("Conseguiste");
+        yield return Converse(); yield return new WaitForSecondsRealtime(.3f);
+        Check($"Al hablarle: Núcleo {cores} → {Data.restorers} con N0X.CUR1 · aviso tras la conversación ({M01Toast.Describe()})", Data.restorers == cores + 1 && SeenLines.Contains("N0X.CUR1") && !toastDuring && M01Toast.Describe().Contains("Núcleo"));
+        SeenLines.Clear(); yield return Tap(Key.E); yield return WaitTyped(); yield return Converse();
+        Check($"Una sola ayuda por nivel: la segunda vez dice su frase normal (visto: {string.Join(" ", SeenLines)})", Data.restorers == cores + 1 && Data.fragments == frags && M01PlaticioAid.Given(Data, 2) == 1 && !SeenLines.Contains("N0X.CUR2"));
         SetHealth(Data.Active.maxHealth);
 
         // E20: un curativo del suelo va al inventario y no cura al instante.

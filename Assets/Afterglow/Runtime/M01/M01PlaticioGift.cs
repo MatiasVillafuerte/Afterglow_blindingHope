@@ -9,6 +9,7 @@ namespace Afterglow.M01
     /// </summary>
     public static class M01PlaticioGift
     {
+        public static bool Rolled(string level) { foreach (var e in M01Session.Instance.data.events) if (e.StartsWith("PLATICIO.REGALO." + level + ".")) return true; return false; }
         public static string Roll(string level)
         {
             var data = M01Session.Instance.data;

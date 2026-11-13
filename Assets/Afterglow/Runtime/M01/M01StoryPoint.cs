@@ -44,11 +44,14 @@ namespace Afterglow.M01
                 if(eventId=="P02.CAPTAIN"&&!data.events.Contains("M01.WORLD_STARTED"))data.events.Add("M01.WORLD_STARTED");
                 if(givePickaxe){data.GrantKeyItem("PICO");player.GetComponent<M01PlayerRules>().hasPickaxe=true;}
                 if(givePhone)data.GrantKeyItem("TELEFONO");
-                if(!string.IsNullOrEmpty(giftLevel))M01PlaticioGift.Roll(giftLevel);
+                if(!string.IsNullOrEmpty(giftLevel)){bool before=M01PlaticioGift.Rolled(giftLevel);string gift=M01PlaticioGift.Roll(giftLevel);
+                    // 13 nov: el regalo llega con una frase, no sin contexto.
+                    if(!before&&gift!="NADA")StartCoroutine(SayAfter(gift=="OFRENDA"?"Ten esta ofrenda por si te sirve.":"Ten estas monedas por si te sirven."));}
                 if(wakeEnemies!=null)foreach(var enemy in wakeEnemies)if(enemy)enemy.enabled=true;
                 running=false;
                 if(!string.IsNullOrEmpty(destination))M01Expedition.Travel(destination,arrival,fade:eventId=="P02.CAPTAIN");
             });
         }
+        System.Collections.IEnumerator SayAfter(string text){for(int i=0;i<3||dialogue.IsOpen;i++){if(i>600)yield break;yield return null;}dialogue.BeginText("Platicio",text);}
     }
 }

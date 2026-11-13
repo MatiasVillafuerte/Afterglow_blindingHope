@@ -37,7 +37,12 @@ namespace Afterglow.M01
         void OnEnable() { M01Progress.Acquired += OnAcquired; }
         void OnDisable() { M01Progress.Acquired -= OnAcquired; }
 
-        void OnAcquired(string name, int count, bool keyItem) { if (!keyItem) Push("Conseguiste " + name, name, count, Life); }
+        /// <summary>13 nov: «Conseguiste x» se muestra al terminar la conversación (recompensas de encargos, ayuda de Platicio), no durante.</summary>
+        readonly List<(string name, int count)> pending = new List<(string, int)>();
+        static bool Talking() { foreach (var d in FindObjectsByType<M01Dialogue>(FindObjectsSortMode.None)) if (d.IsOpen && d.panel && d.panel.alpha > .5f) return true; return M01KeyItemCelebration.Playing; }
+        void OnAcquired(string name, int count, bool keyItem) { if (keyItem) return; if (Talking()) pending.Add((name, count)); else Push("Conseguiste " + name, name, count, Life); }
+        void LateUpdate() { if (pending.Count == 0 || Talking()) return; foreach (var (n, c) in pending) Push("Conseguiste " + n, n, c, Life); pending.Clear(); }
+        public static int Pending => instance ? instance.pending.Count : 0;
 
         /// <summary>Aviso libre (por ejemplo, el timbre). No agrupa con adquisiciones.</summary>
         public static void Message(string text, float seconds = 3.2f)
