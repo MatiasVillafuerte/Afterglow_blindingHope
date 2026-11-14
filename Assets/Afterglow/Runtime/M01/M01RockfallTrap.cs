@@ -8,6 +8,8 @@ namespace Afterglow.M01
     public sealed class M01RockfallTrap : MonoBehaviour
     {
         public Bounds zone; public float interval = 1.2f; public Material warnMaterial, rockMaterial;
+        /// <summary>14 nov (N3 v4): piedras solo visuales (sacudida final del derrumbe de N03S06, antes del fundido).</summary>
+        public bool harmless;
         float next; public int Spawned { get; private set; }
         void Update()
         {
@@ -18,7 +20,7 @@ namespace Afterglow.M01
             next = Time.time + interval;
             var ground = player.transform.position;
             if (Physics.Raycast(ground + Vector3.up * .5f, Vector3.down, out var hit, 3, ~0, QueryTriggerInteraction.Ignore)) ground.y = hit.point.y;
-            M01FallingRock.Spawn(ground, false, warnMaterial, rockMaterial).transform.SetParent(transform, true);
+            var rock = M01FallingRock.Spawn(ground, false, warnMaterial, rockMaterial); rock.transform.SetParent(transform, true); if (harmless) rock.damage = 0;
             Spawned++;
         }
     }

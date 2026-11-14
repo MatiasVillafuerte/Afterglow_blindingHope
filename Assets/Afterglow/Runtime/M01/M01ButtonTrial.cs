@@ -27,6 +27,8 @@ namespace Afterglow.M01
         public float Remaining { get; private set; }
         public int Progress { get; private set; }
         public static string PendingSystemLine;
+        /// <summary>Solo para pruebas: acorta el tiempo restante (N3PlayChecks fuerza el fallo sin esperar 60 s).</summary>
+        public void ForceRemaining(float s) => Remaining = s;
         TMP_Text hud; Vector3 rockRest;
 
         void Start()
@@ -43,6 +45,11 @@ namespace Afterglow.M01
         {
             Current = State.Intro; Remaining = seconds; Progress = 0;
             foreach (var b in buttons) b.SetLit(false);
+            // 14 nov: esperar a que termine la llegada (fundido con el tiempo detenido); si el diálogo se abre antes, al cerrarse
+            // devolvería la escala 0 de la transición y el jugador quedaría congelado.
+            if (entryRock) { entryRock.SetActive(true); entryRock.transform.position = rockRest + Vector3.up * 6; }
+            if (entryDoor) entryDoor.enabled = false;
+            for (float guard = 0; (M01Expedition.Transitioning || Time.timeScale == 0) && guard < 10; guard += Time.unscaledDeltaTime) yield return null;
             yield return null;
             M01CameraShake.Shake(.22f, 2.6f);
             if (entryRock)
@@ -88,7 +95,8 @@ namespace Afterglow.M01
         IEnumerator Fail()
         {
             Current = State.Failing; ShowHud(false);
-            M01CameraShake.Shake(.6f, 2.2f); SetTraps(true, .3f);
+            M01CameraShake.Shake(.6f, 2.2f); SetTraps(true, .3f, true); // más piedras, sin daño: el castigo es repetir
+            if (traps != null) foreach (var t in traps) if (t) foreach (var r in t.GetComponentsInChildren<M01FallingRock>()) r.damage = 0;
             for (float t = 0; t < 1.6f; t += Time.unscaledDeltaTime) yield return null;
             PendingSystemLine = failLine;
             M01Expedition.Travel(respawnScene, respawnPoint, false, false, true);
@@ -103,7 +111,7 @@ namespace Afterglow.M01
             if (!restored) { M01CameraShake.Stop(); M01Toast.Message("La reja se abre", 2f); }
         }
 
-        void SetTraps(bool on, float interval) { if (traps == null) return; foreach (var t in traps) if (t) { t.enabled = on; t.interval = interval; } }
+        void SetTraps(bool on, float interval, bool harmless = false) { if (traps == null) return; foreach (var t in traps) if (t) { t.enabled = on; t.interval = interval; t.harmless = harmless; } }
 
         void ShowHud(bool on)
         {
