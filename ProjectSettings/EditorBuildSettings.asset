@@ -52,40 +52,40 @@ EditorBuildSettings:
     guid: f10579e6f1496e54da97c960531719ac
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S01.unity
-    guid: 8f668b14f89a5984488dd41b8a164f76
+    guid: 31219bd509386df4bb1c73df3c14c6d5
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S02.unity
-    guid: 6bd39702c9e2fa74f966b2af7016a2ed
+    guid: a073ce281861f494bb213c6622fb1a28
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S03.unity
-    guid: b6fababc721cdeb45a967028bfabaa76
+    guid: 0190188554734714e83517df4cb65c6d
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S04.unity
-    guid: 66f1f95cccb1e9a47bdc3916224f466e
+    guid: bead2874b6eb23142b5be8b893a477a9
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S05.unity
-    guid: ecf3a0b855649124e90b8920f76fba23
+    guid: 8c9a6fd51478c6547aa46fea765ba759
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S01.unity
-    guid: 5c049743d69c8b245a344f69f8667155
+    guid: b90b98be2e19a6b4087b3c5f71c2860f
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S02.unity
-    guid: fb5dc50f28bf208469f56c8979fc319d
+    guid: 66e54a7010e4b884ca296451acdff0ed
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S03.unity
-    guid: 6ed017ee8c42e7a4a8e060048bd91230
+    guid: 50170ebce84504b4e9e978a55e594950
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S04.unity
-    guid: 34b671294a4ca5048ae094d6c11facec
+    guid: 46934e22a3d3c1644912e08d68a5b18a
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S05.unity
-    guid: 993ad11428125ff4d80994e08a794163
+    guid: 53922fe2206b5684fb962b79119c180a
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S06.unity
-    guid: 35aac31890ec6654db801dec74a60c2a
+    guid: d0ed93059eb977748b7dce08b8abd580
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S07.unity
-    guid: 44fceeaba1871434692aa4f19265b85f
+    guid: e272f9c97f041e245b23ca56f7ce29fa
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel4/N04S01.unity
     guid: 198e2c08e0efb2646b47b761d5a6b213
@@ -118,30 +118,33 @@ EditorBuildSettings:
     guid: eba5e27ed02be8e4191b2955dfc707b6
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel1/N01S05.unity
-    guid: 5c63cd6641ea2124e9ed87602bdee79d
+    guid: e212115f5dd26f2488cbbbfddd09818e
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel1/N01S06.unity
-    guid: 559f1650cbbf4c747b7d3f7702918920
+    guid: a170ef7a77c2ae1448deaa8024e1c0e8
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel1/N01S07.unity
-    guid: 0e0dc19788370514aa188db3001b1565
+    guid: b60e595382c7a874b8aa324b3a08721a
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S06.unity
-    guid: e1f641f9007041645997f12595b98168
+    guid: 591e41c2d257b21449cf97bcd5c097a7
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel2/N02S07.unity
-    guid: d500a74f1daa6244daffc7134b1e75b5
+    guid: b50578db78a5b87408438a4a88d4d1cc
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S08.unity
-    guid: 85c2e8d7ecd898d4f88bbc615443051f
+    guid: 70da59550361d4e46b495184050cb055
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S09.unity
-    guid: d51667329042e6d48ae831b27a198869
+    guid: 23ae4979e1f2e7d448f89a9eb67197c3
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S10.unity
-    guid: 998d46a0188733e4b82eb8bc5209e88e
+    guid: 8b4e217d9b222f042a5f5f0a1e9ea764
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel3/N03S11.unity
-    guid: 947cc4deac8a5d2488924fb79f3d9838
+    guid: 205bce169d422f54185c0ffdc26a884e
+  - enabled: 1
+    path: Assets/Afterglow/Scenes/M01/M01_ACCESO.unity
+    guid: 567dbccd3b9f9d44eb60dc693e68f525
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
