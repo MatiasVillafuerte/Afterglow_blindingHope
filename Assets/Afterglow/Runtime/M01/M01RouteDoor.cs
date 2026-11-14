@@ -21,6 +21,8 @@ namespace Afterglow.M01
         /// <summary>Puerta equivocada de un cruce de N3: devuelve a la misma cámara lógica y muestra N3.03 o N3.04.</summary>
         public bool wrongDoor;
         public string firstErrorLine = "N3.03", laterErrorLine = "N3.04";
+        /// <summary>13 nov (N3 v4): una puerta equivocada quita esta vida, una sola vez por elección. Con 1 de vida se muere (flujo de muerte).</summary>
+        public int wrongDoorDamage = 1;
         InputAction interact;
         bool requested;
         void OnEnable()
@@ -48,7 +50,11 @@ namespace Afterglow.M01
             {
                 if(!warned){warned=true;FindAnyObjectByType<M01Dialogue>().BeginText(string.IsNullOrEmpty(lockedTitle)?"Paso cerrado":lockedTitle,requiredOpening>=0?"Primero termina la investigación y completa el aporte en el altar.":!string.IsNullOrEmpty(lockedMessage)?lockedMessage:"Habla con quien te espera junto a la entrada.");}return;
             }
-            if(wrongDoor){bool first=!data.events.Contains("N3.ERROR");if(first)data.events.Add("N3.ERROR");M01Expedition.PendingLines=new[]{first?firstErrorLine:laterErrorLine};}
+            if(wrongDoor)
+            {
+                if(wrongDoorDamage>0){AfterglowDamagePopup.Spawn(player.transform,wrongDoorDamage);if(!player.ApplyWorldOneFallDamage(wrongDoorDamage))return;} // murió: lo resuelve el flujo de muerte
+                bool first=!data.events.Contains("N3.ERROR");if(first)data.events.Add("N3.ERROR");M01Expedition.PendingLines=new[]{first?firstErrorLine:laterErrorLine};
+            }
             if(!string.IsNullOrEmpty(setsEvent)&&!data.events.Contains(setsEvent))data.events.Add(setsEvent);
             M01Expedition.Travel(destination,arrival,leaveExpedition,enterExpedition,fade);
         }

@@ -114,7 +114,7 @@ namespace Afterglow.M01.EditorTools
             {
                 var door = new GameObject((string)d["name"]).AddComponent<M01RouteDoor>(); door.transform.SetParent(stage.transform, false);
                 door.transform.position = V(d["trigger"]); door.destination = (string)d["to"]; door.arrival = V(d["arrival"]);
-                door.requiresInteract = true; door.interactionRadius = 1.8f; door.verticalTolerance = .85f; door.fade = true; door.blockedWhenWorldClosed = door.destination == "M01_MAPA";
+                door.requiresInteract = !((bool?)d["auto"] ?? false); door.interactionRadius = 1.8f; door.verticalTolerance = .85f; door.fade = true; door.blockedWhenWorldClosed = door.destination == "M01_MAPA";
                 door.wrongDoor = (bool?)d["wrong"] ?? false;
                 door.requiredOpening = (int?)d["requiredOpening"] ?? -1; // E03: salida del final, abierta tras el aporte
                 // 12 nov (N2 v3): montacargas y pasos con condición propia.
@@ -152,6 +152,7 @@ namespace Afterglow.M01.EditorTools
                 var go = new GameObject("Derrumbe con aviso · " + (string)tp["id"]); go.transform.SetParent(stage.transform, false);
                 var trap = go.AddComponent<M01RockfallTrap>(); var a = V(tp["min"]); var b = V(tp["max"]);
                 trap.zone = new Bounds((a + b) / 2, b - a); trap.interval = (float?)tp["interval"] ?? 1.2f; trap.warnMaterial = Material("Rose"); trap.rockMaterial = Material("Slate");
+                if ((bool?)tp["trialOnly"] ?? false) trap.enabled = false; // 13 nov (N3 v4): los activa M01ButtonTrial
             }
             foreach (var cp in room["checkpoints"] ?? new JArray()) { var go = new GameObject("Inicio de tramo"); go.transform.SetParent(stage.transform, false); go.transform.position = V(cp); go.AddComponent<M01Checkpoint>(); }
 
@@ -174,7 +175,7 @@ namespace Afterglow.M01.EditorTools
             }
 
             var carts = new Dictionary<string, M01RailCart>(); var plates = new Dictionary<string, M01Plate>(); var hangzzers = new List<GameObject>();
-            int Order(JObject m) { var t = (string)m["type"]; return t == "cart" || t == "pathCart" ? 0 : t == "plate" ? 1 : 2; }
+            int Order(JObject m) { var t = (string)m["type"]; return t == "cart" || t == "pathCart" ? 0 : t == "plate" ? 1 : t == "trial" ? 3 : 2; }
             foreach (JObject m in (room["mechanisms"] ?? new JArray()).Cast<JObject>().OrderBy(Order).ToList())
             {
                 string type = (string)m["type"];
@@ -183,12 +184,23 @@ namespace Afterglow.M01.EditorTools
                     var holder = Piece("Cart_" + (string)m["id"]); float y = (float?)m["y"] ?? 0;
                     var root = new GameObject("Carro " + (string)m["id"]); root.transform.SetParent(stage.transform, false); root.transform.position = new Vector3((float)m["start"], y, (float)m["z"]);
                     if (holder) holder.SetParent(root.transform, true);
-                    var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0, .62f, 0); box.size = new Vector3(1.36f, 1.0f, 1.0f);
                     var cart = root.AddComponent<M01RailCart>(); cart.cartId = (string)m["id"]; cart.eventId = (string)m["event"];
-                    // 11 nov: vagonetas del diseñador (vacía o llena, solo estético; la del carro con luz, vacía).
-                    if (holder) M01Models.HideProvisional(holder);
-                    bool full = !((bool?)m["light"] ?? false) && carts.Count % 2 == 0;
-                    M01Models.Place(full ? "VagonetaLlena" : "VagonetaVacia", root.transform, root.transform.position, 1.45f);
+                    if (m["custom"] != null)
+                    {
+                        // 13 nov (N3 v4): vagoneta escalonada (caja, borde alto y estribo) que sirve de escalera; se ve su propio modelo.
+                        var cu = m["custom"]; float w = (float)cu["size"][0], dz = (float)cu["size"][1], top = (float)cu["top"];
+                        var body = root.AddComponent<BoxCollider>(); body.center = new Vector3(0, (top + .15f) / 2, 0); body.size = new Vector3(w, top - .15f, dz);
+                        foreach (var part in cu["parts"]) { var pc = root.AddComponent<BoxCollider>(); float a = (float)part[0], b = (float)part[1], e = (float)part[2], f = (float)part[3], t = (float)part[4]; pc.center = new Vector3((a + e) / 2, (t + .15f) / 2, (b + f) / 2); pc.size = new Vector3(e - a, t - .15f, f - b); }
+                        cart.halfLength = (float?)m["halfLength"] ?? cart.halfLength;
+                    }
+                    else
+                    {
+                        var box = root.AddComponent<BoxCollider>(); box.center = new Vector3(0, .62f, 0); box.size = new Vector3(1.36f, 1.0f, 1.0f);
+                        // 11 nov: vagonetas del diseñador (vacía o llena, solo estético; la del carro con luz, vacía).
+                        if (holder) M01Models.HideProvisional(holder);
+                        bool full = !((bool?)m["light"] ?? false) && carts.Count % 2 == 0;
+                        M01Models.Place(full ? "VagonetaLlena" : "VagonetaVacia", root.transform, root.transform.position, 1.45f);
+                    }
                     cart.min = (float)m["min"]; cart.max = (float)m["max"]; cart.start = (float)m["start"]; cart.plate = (float)m["plate"]; cart.marked = (bool?)m["marked"] ?? false;
                     carts[cart.cartId] = cart;
                     if ((bool?)m["light"] ?? false) { var lamp = new GameObject("Luz del carro").AddComponent<Light>(); lamp.transform.SetParent(root.transform, false); lamp.transform.localPosition = new Vector3(0, 1.6f, 0); lamp.type = LightType.Point; lamp.range = 7.5f; lamp.intensity = 3.2f; lamp.color = new Color(1f, .82f, .5f); lamp.shadows = LightShadows.None; }
@@ -262,6 +274,38 @@ namespace Afterglow.M01.EditorTools
                     lever.prompt = Label((string)m["label"] + "  [E]", V(m["pos"]) + Vector3.up * 2.0f).gameObject;
                 }
                 else if (type == "squad") { }
+                else if (type == "eventVisible")
+                {
+                    // 13 nov (N3 v4): piezas que aparecen con un evento (puente colgante de N03S01, faroles del cartel del señalero).
+                    var holder = new GameObject("Visible con " + (string)m["event"]).transform; holder.SetParent(stage.transform, false);
+                    var piece = Piece((string)m["tag"]); if (piece) piece.SetParent(holder, true);
+                    if (m["prefix"] != null) foreach (var col in colliders.GetComponentsInChildren<BoxCollider>().Where(x => x.name.StartsWith((string)m["prefix"])).ToArray()) col.transform.SetParent(holder, true);
+                    var ev = holder.gameObject.AddComponent<M01EventVisible>(); ev.eventId = (string)m["event"]; ev.colliders = (bool?)m["colliders"] ?? false;
+                }
+                else if (type == "trial")
+                {
+                    // 13 nov (N3 v4): cinco botones bajo el derrumbe (N03S06).
+                    var go = new GameObject("Prueba de los cinco botones"); go.transform.SetParent(stage.transform, false);
+                    var trial = go.AddComponent<M01ButtonTrial>(); trial.dialogue = dialogue; trial.seconds = (float)m["seconds"]; trial.eventId = (string)m["event"];
+                    trial.respawnScene = (string)m["respawnScene"]; trial.respawnPoint = V(m["respawnPoint"]);
+                    var list = new List<M01TrialButton>();
+                    foreach (var bt in m["buttons"])
+                    {
+                        var bgo = new GameObject("Botón " + (string)bt["name"]); bgo.transform.SetParent(go.transform, false); bgo.transform.position = V(bt["pos"]);
+                        var b = bgo.AddComponent<M01TrialButton>(); b.buttonId = (string)bt["id"]; b.symbol = (string)bt["sym"];
+                        var cap = Piece("Button_" + (string)bt["id"]); if (cap) { cap.SetParent(bgo.transform, true); b.cap = cap.GetComponentInChildren<MeshRenderer>(); }
+                        b.offMaterial = Material("ButtonOff"); b.litMaterial = Material("ButtonOn");
+                        var glow = new GameObject("Luz del botón").AddComponent<Light>(); glow.transform.SetParent(bgo.transform, false); glow.transform.localPosition = new Vector3(0, 1.2f, 0);
+                        glow.type = LightType.Point; glow.range = 4; glow.intensity = 2.4f; glow.color = new Color(.45f, 1f, .55f); glow.shadows = LightShadows.None; glow.enabled = false; b.glow = glow;
+                        list.Add(b);
+                    }
+                    trial.buttons = list.ToArray();
+                    var rk = (JArray)m["rock"]; var rock = GameObject.CreatePrimitive(PrimitiveType.Cube); rock.name = "Roca que tapa la entrada"; rock.transform.SetParent(go.transform, false);
+                    rock.transform.position = new Vector3((float)rk[0], (float)rk[1], (float)rk[2]); rock.transform.localScale = new Vector3((float)rk[3], (float)rk[4], (float)rk[5]); rock.GetComponent<MeshRenderer>().sharedMaterial = Material("Slate");
+                    trial.entryRock = rock;
+                    trial.entryDoor = stage.GetComponentsInChildren<M01RouteDoor>(true).FirstOrDefault(x => x.name == (string)m["entryDoor"]);
+                    trial.traps = stage.GetComponentsInChildren<M01RockfallTrap>(true);
+                }
                 else if (type == "gate")
                 {
                     var bars = Piece(m["piece"] != null ? "Gate_" + (string)m["piece"] : "Gate"); var root = new GameObject((string)m["id"]); root.transform.SetParent(stage.transform, false);
@@ -330,6 +374,7 @@ namespace Afterglow.M01.EditorTools
             {
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab); go.name = (string)e["id"]; go.transform.position = V(e["pos"]);
                 var loot = go.AddComponent<M01EnemyLoot>(); loot.material = lootMat; loot.referenceLevel = (int)plan["level"];
+                if ((bool?)e["escortOnly"] ?? false) go.AddComponent<M01EscortOnly>(); // 13 nov (N3 v4, E26)
                 string kind = (string)e["type"] ?? "Resisworm";
                 if (kind != "Resisworm")
                 {
@@ -359,7 +404,7 @@ namespace Afterglow.M01.EditorTools
             {
                 string kind = (string)n["kind"];
                 var go = new GameObject((string)n["label"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(n["pos"]);
-                var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = (string)n["id"] == "PLATICIO" ? Actor("Actor_Hijo") : Actor("Actor_Minero");
+                var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = ((string)n["id"]).StartsWith("PLATICIO") ? Actor("Actor_Hijo") : Actor("Actor_Minero");
                 string[] lines = n["lines"]?.Select(x => (string)x).ToArray();
                 if (kind == "story")
                 {
@@ -373,6 +418,7 @@ namespace Afterglow.M01.EditorTools
                 {
                     var q = go.AddComponent<M01QuestNPC>(); q.dialogue = dialogue; q.questId = (string)n["quest"]; q.startLine = (string)n["start"]; q.endLine = (string)n["end"]; q.npcName = (string)n["label"];
                     q.requiredEvents = n["requiredEvents"]?.Select(x => (string)x).ToArray(); q.requiredItem = (string)n["requiredItem"]; q.offeringReward = (int?)n["offerings"] ?? 1; q.moneyReward = (int?)n["money"] ?? 0; q.requiredCount = (int?)n["requiredCount"] ?? 3;
+                    q.paidLines = n["paidLines"]?.Select(x => (string)x).ToArray();
                 }
                 else if (kind == "talk") { var t = go.AddComponent<M01DialoguePoint>(); t.dialogue = dialogue; t.lineIds = lines; t.radius = 2.2f; }
                 else if (kind == "escort") { var es = go.AddComponent<M01EscortNPC>(); es.dialogue = dialogue; es.questId = (string)n["quest"]; es.deliverScene = (string)n["deliverScene"]; es.deliverEvent = (string)n["event"]; es.lineIds = lines; es.homeScene = id; }

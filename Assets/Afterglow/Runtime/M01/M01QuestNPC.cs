@@ -10,6 +10,8 @@ namespace Afterglow.M01
         /// <summary>Encargos de colocación (Q03): se cumplen cuando todos estos eventos existen.</summary>
         public string[] requiredEvents;
         public string npcName="Minero";
+        /// <summary>13 nov (N3 v4): lo que dice tras cobrar (la pista del muro de N03S11); sin valor, SEC.CIERRE.</summary>
+        public string[] paidLines;
         public int requiredCount=3, offeringReward=1, moneyReward=5;
         InputAction interact;
         bool requested;
@@ -20,7 +22,7 @@ namespace Afterglow.M01
             if(!requested)return;requested=false;var player=FindAnyObjectByType<AfterglowPlayer>();
             if(!player||player.Dead||dialogue.IsOpen||Vector3.Distance(player.transform.position,transform.position)>2.4f||M01Interaction.SomeoneCloser(player.transform.position,this))return;
             var data=M01Session.Instance.data;var quest=data.Quest(questId);
-            if(quest.paid){dialogue.BeginText(npcName,dialogue.LookupText("SEC.CIERRE"));return;}
+            if(quest.paid){if(paidLines!=null&&paidLines.Length>0)dialogue.Begin(paidLines);else dialogue.BeginText(npcName,dialogue.LookupText("SEC.CIERRE"));return;}
             if(!quest.active)
             {
                 dialogue.Begin(new[]{startLine},()=>dialogue.BeginChoice("¿Aceptar el encargo "+questId+"?",new[]{"Aceptar","Ahora no"},choice=>{

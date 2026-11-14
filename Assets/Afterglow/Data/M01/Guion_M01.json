@@ -412,12 +412,12 @@
     },
     {
       "id": "N3.03",
-      "speaker": "Sistema",
+      "speaker": "Platicio",
       "text": "Esta salida te ha devuelto a la misma habitación. Revisa la pista antes de elegir otra."
     },
     {
       "id": "N3.04",
-      "speaker": "Sistema",
+      "speaker": "Platicio",
       "text": "Otra vez la misma habitación. La pista sigue aquí."
     },
     {
@@ -1139,6 +1139,51 @@
       "id": "N2A.02",
       "speaker": "Minero principiante",
       "text": "¿Me pregunto a donde llevará ese portón?."
+    },
+    {
+      "id": "SEC.10~3",
+      "speaker": "{npc}",
+      "text": "¡Por fin la bocamina! Gracias por no soltarme ni en los cruces. Te debo una, y creo que puedo pagártela ahora mismo."
+    },
+    {
+      "id": "SEC.10~4",
+      "speaker": "{npc}",
+      "text": "Justo tenia que ayudar a alguien casi al final de la galeria para decirle que en la sala de la plataforma gigante, la pared del frente no es toda de roca: subiendo al bloque de la puerta, junto al pico con el trapo rojo, se cruza caminando hacia el fondo, tal vez a ti también te ayude"
+    },
+    {
+      "id": "N3.09",
+      "speaker": "Platicio",
+      "text": "La cuadrilla siguió la veta doble. Mira dónde entra en la pared"
+    },
+    {
+      "id": "N3.10",
+      "speaker": "Platicio",
+      "text": "Antes de elegir: aquí una puerta equivocada no solo te devuelve, también te cuesta 1 de vida."
+    },
+    {
+      "id": "N3.11",
+      "speaker": "Platicio",
+      "text": "HAY UN DERRUMBE, REPITO HAY UN DERRUMBE. NO TENEMOS MUCHO TIEMPO. SAL LO MÁS ANTES POSIBLE"
+    },
+    {
+      "id": "N3.12",
+      "speaker": "Sistema",
+      "text": "Se más veloz está vez, es una prueba de prueba de error"
+    },
+    {
+      "id": "N3.13",
+      "speaker": "Platicio",
+      "text": "Lo pudimos controlar, una disculpa. Espero tengas una pastilla para bajarte el susto"
+    },
+    {
+      "id": "N3.14",
+      "speaker": "Platicio",
+      "text": "La veta de la cuadrilla sale de su sello. En los cruces, la que pasa por encima sigue entera."
+    },
+    {
+      "id": "N3M.05",
+      "speaker": "Minero principiante",
+      "text": "¿Estás perdido? Yo igual, la persona que sabia el recorrido no aparece, seria muy irónico que se haya perdido."
     }
   ]
 }
