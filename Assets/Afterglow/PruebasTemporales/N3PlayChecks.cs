@@ -129,10 +129,13 @@ public sealed class N3PlayChecks : M01RouteRunner
         float h = Player.Health;
         for (float end = Now + 10; SceneId == "N03S06" && Now < end;) yield return null;
         yield return Arrival("N03S10"); yield return new WaitForSecondsRealtime(1.2f);
+        for (float end = Now + 4; !Dialogue.IsOpen && Now < end;) yield return null; // el aviso espera a que termine el fundido
         Note($"  · tras el fallo: posición {Player.transform.position}, vida {Player.Health} (antes {h})");
         Check("Tiempo agotado: reaparece vivo en S10 junto a la puerta de S06 (las piedras de la sacudida final no dañan)", SceneId == "N03S10" && Vector3.Distance(Player.transform.position, new Vector3(.5f, 0, -1.5f)) < 1.5f && !Player.Dead && Player.Health >= h - 1);
         Check("Mensaje del sistema N3.12, tal cual", Dialogue.IsOpen && Dialogue.CurrentSpeaker == "Sistema" && Dialogue.body.text.Contains("Se más veloz está vez, es una prueba de prueba de error"));
         yield return Capture("10_Reaparicion"); yield return Speak();
+        yield return new WaitForSecondsRealtime(.3f);
+        Check("Tras cerrar el aviso el juego sigue corriendo (no queda la escala 0 del fundido)", Time.timeScale > 0 && !Dialogue.IsOpen);
         yield return Walk(-0.6f, 3.5f); yield return Walk(-1.2f, 5.8f); yield return Walk(-1.6f, 6.8f, true); yield return Walk(-2f, 7.4f); yield return Door("N03S06");
         yield return new WaitForSecondsRealtime(1.2f); trial = Trial;
         Check("Reintento: se repite la escena completa y la roca vuelve a tapar la entrada", Dialogue.IsOpen && Dialogue.CurrentId == "N3.11" && trial.entryRock.activeSelf);

@@ -108,7 +108,7 @@ namespace Afterglow.M01
             foreach (var b in buttons) b.SetLit(true);
             var data = M01Session.Instance.data; if (!data.events.Contains(eventId)) data.events.Add(eventId);
             if (entryRock) entryRock.SetActive(false); if (entryDoor) entryDoor.enabled = true;
-            if (!restored) { M01CameraShake.Stop(); M01Toast.Message("La reja se abre", 2f); }
+            if (!restored) M01CameraShake.Stop(); // el aviso «La reja se abrió» lo da la propia reja
         }
 
         void SetTraps(bool on, float interval, bool harmless = false) { if (traps == null) return; foreach (var t in traps) if (t) { t.enabled = on; t.interval = interval; t.harmless = harmless; } }
@@ -142,6 +142,9 @@ namespace Afterglow.M01
             IEnumerator Start()
             {
                 for (float t = 0; t < .9f; t += Time.unscaledDeltaTime) yield return null;
+                // 14 nov: igual que la entrada de S06; si el aviso se abre durante el fundido (tiempo detenido),
+                // al cerrarlo el diálogo devolvería la escala 0 y el jugador quedaría congelado en S10.
+                for (float guard = 0; (M01Expedition.Transitioning || Time.timeScale == 0) && guard < 10; guard += Time.unscaledDeltaTime) yield return null;
                 var d = FindAnyObjectByType<M01Dialogue>(); string id = PendingSystemLine; PendingSystemLine = null;
                 if (d && !string.IsNullOrEmpty(id)) d.BeginText("Sistema", d.LookupText(id));
                 Destroy(gameObject);

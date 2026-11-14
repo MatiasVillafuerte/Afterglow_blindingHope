@@ -528,11 +528,13 @@ namespace Afterglow.M01.EditorTools
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(Modelado + name + ".mat");
             if (mat) return mat;
-            var colors = new Dictionary<string, Color> { { "BridgeDeck", new Color(.52f, .31f, .12f) }, { "LeverArm", new Color(.78f, .46f, .12f) }, { "Counterweight", new Color(.28f, .25f, .31f) }, { "CartBody", new Color(.36f, .22f, .12f) }, { "CartMark", new Color(.95f, .72f, .18f) }, { "Plate", new Color(.62f, .5f, .2f) }, { "GateIron", new Color(.2f, .22f, .25f) }, { "Cracked", new Color(.62f, .55f, .46f) } };
+            var colors = new Dictionary<string, Color> { { "BridgeDeck", new Color(.52f, .31f, .12f) }, { "LeverArm", new Color(.78f, .46f, .12f) }, { "Counterweight", new Color(.28f, .25f, .31f) }, { "CartBody", new Color(.36f, .22f, .12f) }, { "CartMark", new Color(.95f, .72f, .18f) }, { "Plate", new Color(.62f, .5f, .2f) }, { "GateIron", new Color(.2f, .22f, .25f) }, { "Cracked", new Color(.62f, .55f, .46f) }, { "Vein", new Color(.62f, .30f, .86f) }, { "ButtonOff", new Color(.34f, .31f, .28f) }, { "ButtonOn", new Color(.36f, .9f, .42f) }, { "RedCloth", new Color(.78f, .12f, .1f) } };
             var reference = AssetDatabase.LoadAssetAtPath<Material>(Modelado + "Oak.mat");
             mat = reference ? new Material(reference) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.color = colors.TryGetValue(name, out var c) ? c : new Color(.5f, .5f, .5f);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", mat.color);
+            // 14 nov (N3 v4): las vetas y el botón encendido brillan un poco para leerse en la penumbra de la mina.
+            if (name == "Vein" || name == "ButtonOn") { mat.EnableKeyword("_EMISSION"); mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; mat.SetColor("_EmissionColor", mat.color * (name == "Vein" ? .55f : 1.1f)); }
             AssetDatabase.CreateAsset(mat, Modelado + name + ".mat");
             return mat;
         }

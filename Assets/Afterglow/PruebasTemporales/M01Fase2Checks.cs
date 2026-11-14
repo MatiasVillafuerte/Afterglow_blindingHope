@@ -112,10 +112,9 @@ public sealed class M01Fase2Checks : M01RouteRunner
             Check($"Resisworm: {worms.Length} con presentación fija mientras brincan (variantes {string.Join(",", worms.Select(w => w.Variant))})", worms.All(w => !w || w.body.sprite == first[w]));
         }
 
-        // E09 Gasplode (N03S06): negro/rojo cuatro veces en 0,5 s, área en el suelo y onda 3D.
-        yield return Go("N03S06", M01LevelEntrances.Entries["N03S06"], 3); if (SceneId != "N03S06") yield break;
-        var gas = FindObjectsByType<M01Gasplode>().OrderBy(g => g.transform.position.x).First();
-        yield return Walk(gas.transform.position.x - 2.7f, gas.transform.position.z, false, 8);
+        // E09 Gasplode (N3 v4: N03S08, en la terraza baja de la subida): negro/rojo cuatro veces en 0,5 s, área en el suelo y onda 3D.
+        yield return Go("N03S08", new Vector3(-9.7f, .7f, -.6f), 3); if (SceneId != "N03S08") yield break;
+        var gas = FindObjectsByType<M01Gasplode>().OrderBy(g => Vector3.Distance(g.transform.position, Player.transform.position)).First();
         for (float until = Now + 3; gas.State != "Alarma" && Now < until;) { Keys(Key.RightArrow); yield return null; }
         Keys(); float armed = Time.time; bool areaSeen = GameObject.Find("Área de la explosión");
         ScreenCapture.CaptureScreenshot(Evidence + "/05_Gasplode_aviso.png");
@@ -127,8 +126,8 @@ public sealed class M01Fase2Checks : M01RouteRunner
         ScreenCapture.CaptureScreenshot(Evidence + "/06_Gasplode_onda.png");
         Check("Onda 3D de la explosión", waveSeen || gas.WaveShown);
 
-        // E10 Drilly (N03S04): sale vertical, horizontal 1,5 s y vuelve vertical hacia abajo.
-        yield return Go("N03S04", M01LevelEntrances.Entries["N03S04"], 3); if (SceneId != "N03S04") yield break;
+        // E10 Drilly (N3 v4: N03S07): sale vertical, horizontal 1,5 s y vuelve vertical hacia abajo.
+        yield return Go("N03S07", M01LevelEntrances.Entries["N03S07"], 3); if (SceneId != "N03S07") yield break;
         var dr = FindAnyObjectByType<M01Drilly>();
         Keys(); for (float until = Now + 8; dr.State != "Fuera" && Now < until;) yield return null;
         var seen = new System.Collections.Generic.List<string>(); float outAt = Now, horizontalFrom = -1, horizontalTo = -1;

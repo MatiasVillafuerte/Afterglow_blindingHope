@@ -71,7 +71,9 @@ public sealed class M01Fase1Checks : M01RouteRunner
         yield return Tap(Key.E); yield return WaitTyped();
         bool toastDuring = M01Toast.Describe().Contains("Conseguiste");
         yield return Converse(); yield return new WaitForSecondsRealtime(.3f);
-        Check($"Al hablarle: Núcleo {cores} → {Data.restorers} con N0X.CUR1 · aviso tras la conversación ({M01Toast.Describe()})", Data.restorers == cores + 1 && SeenLines.Contains("N0X.CUR1") && !toastDuring && M01Toast.Describe().Contains("Núcleo"));
+        // 14 nov: el aviso sale cuando el panel del diálogo termina de desvanecerse; esperar hasta 1,5 s en vez de mirar en un instante fijo.
+        for (float until = Now + 1.5f; Now < until && !M01Toast.Describe().Contains("Núcleo");) yield return null;
+        Check($"Al hablarle: Núcleo {cores} → {Data.restorers} con N0X.CUR1 · aviso tras la conversación ({M01Toast.Describe()}) · pendientes {M01Toast.Pending} · diálogo {(Dialogue && Dialogue.IsOpen ? Dialogue.CurrentId : "-")} · celebración {M01KeyItemCelebration.Playing} · antes {(toastDuring ? "sí" : "no")} · vistas {string.Join(",", SeenLines)}", Data.restorers == cores + 1 && SeenLines.Contains("N0X.CUR1") && !toastDuring && M01Toast.Describe().Contains("Núcleo"));
         SeenLines.Clear(); yield return Tap(Key.E); yield return WaitTyped(); yield return Converse();
         Check($"Una sola ayuda por nivel: la segunda vez dice su frase normal (visto: {string.Join(" ", SeenLines)})", Data.restorers == cores + 1 && Data.fragments == frags && M01PlaticioAid.Given(Data, 2) == 1 && !SeenLines.Contains("N0X.CUR2"));
         SetHealth(Data.Active.maxHealth);
@@ -125,7 +127,7 @@ public sealed class M01Fase1Checks : M01RouteRunner
 
         // E25: la marca del equipo (N03S03) habla solo la primera vez y no se repite con E.
         Data.currentLevel = 3; Data.events.Remove("N3.CONFIRM1"); Data.expeditionActive = true;
-        M01Expedition.Travel("N03S03", new Vector3(7f, 1.4f, 2.1f), fade: true); yield return Arrival("N03S03");
+        M01Expedition.Travel("N03S03", new Vector3(3.6f, 1.35f, 4.4f), fade: true); yield return Arrival("N03S03"); // N3 v4: junto a la marca de la terraza
         if (SceneId == "N03S03")
         {
             var mark = FindObjectsByType<M01StoryPoint>().FirstOrDefault(sp => sp.eventId == "N3.CONFIRM1");
