@@ -373,6 +373,8 @@ namespace Afterglow.M01.EditorTools
                     if (bars) bars.SetParent(root.transform, true);
                     var blocker = new GameObject("Bloqueo de la reja").AddComponent<BoxCollider>(); blocker.transform.SetParent(root.transform, false); blocker.transform.position = p + Vector3.up * size.y / 2; blocker.size = size + new Vector3(.2f, 0, 0);
                     var gate = root.AddComponent<M01Gate>(); gate.eventId = (string)m["event"]; gate.bars = bars; gate.blocker = blocker; gate.lockedMessage = (string)m["locked"];
+                    // 16 nov (N5 v3): la reja del andén está del lado de la cámara; al abrirse sube hasta salir del encuadre.
+                    if ((bool?)m["unityBars"] ?? false) gate.lift = 7f;
                     if (!bars)
                     {
                         // 14 nov (N4 v3): barrotes de hierro creados aquí si el FBX no los trae.
@@ -491,14 +493,24 @@ namespace Afterglow.M01.EditorTools
                 else if (kind == "talk") { var t = go.AddComponent<M01DialoguePoint>(); t.dialogue = dialogue; t.lineIds = lines; t.radius = 2.2f; }
                 else if (kind == "escort") { var es = go.AddComponent<M01EscortNPC>(); es.dialogue = dialogue; es.questId = (string)n["quest"]; es.deliverScene = (string)n["deliverScene"]; es.deliverEvent = (string)n["event"]; es.lineIds = lines; es.homeScene = id; }
                 else if (kind == "investigation") { var inv = go.AddComponent<M01Investigation>(); inv.dialogue = dialogue; inv.index = (int)n["index"]; inv.lineIds = lines; inv.requiredEvent = (string)n["requiredEvent"]; }
-                else if (kind == "cartStart" || kind == "cartArrival") { var cm = go.AddComponent<M01CartMiner>(); cm.dialogue = dialogue; cm.arrivalRole = kind == "cartArrival"; cm.threshold = (int?)n["threshold"] ?? 18; }
+                else if (kind == "cartStart" || kind == "cartArrival")
+                {
+                    var cm = go.AddComponent<M01CartMiner>(); cm.dialogue = dialogue; cm.arrivalRole = kind == "cartArrival"; cm.threshold = (int?)n["threshold"] ?? 18;
+                    // 15 nov (N5 v3): vagoneta colocada en el botón, textos de inicio, de «falta el carro» y de repetir; el recorrido empieza en E1.
+                    cm.requiredEvent = (string)n["requiredEvent"];
+                    if (lines != null) cm.lines = lines;
+                    if (n["lockedLines"] != null) cm.lockedLines = n["lockedLines"].Select(x => (string)x).ToArray();
+                    if (n["retryLines"] != null) cm.retryLines = n["retryLines"].Select(x => (string)x).ToArray();
+                    var firstRide = plan["rooms"].FirstOrDefault(r => (bool?)r["ride"] ?? false);
+                    if (firstRide != null) { cm.rideScene = (string)firstRide["id"]; cm.rideStart = V(firstRide["entry"]); }
+                }
                 if ((bool?)n["hidden"] ?? false) { sr.enabled = false; continue; }
                 var npcLabel = Label((string)n["label"] + (kind == "story" && ((bool?)n["automatic"] ?? false) ? "" : "  [E]"), V(n["pos"]) + Vector3.up * 2.6f);
                 if (n["visibleEvent"] != null) { var vis = go.AddComponent<M01EventVisible>(); vis.eventId = (string)n["visibleEvent"]; vis.extra = new[] { npcLabel.gameObject }; }
                 if (kind == "escort") go.GetComponent<M01EscortNPC>().label = npcLabel.gameObject;
             }
 
-            if ((bool?)room["ride"] ?? false) BuildRide(room, stage.transform, player);
+            if ((bool?)room["ride"] ?? false) BuildRideLanes(room, stage.transform, player, Piece); // 15 nov (N5 v3): el recorrido de una sola vía se retiró
             if (room["arena"] != null) BuildBoss(room, stage.transform, player, dialogue, enemyPrefab, lootMat);
             if (room["props"]?["rescueDoor"] != null) { var rd = new GameObject("Puerta de los atrapados").AddComponent<M01RescueDoor>(); rd.transform.SetParent(stage.transform, false); rd.transform.position = V(room["props"]["rescueDoor"]) + new Vector3(0, 0, -.8f); rd.dialogue = dialogue; Label("Puerta de los atrapados  [E]", V(room["props"]["rescueDoor"]) + Vector3.up * 3.2f); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
@@ -572,23 +584,82 @@ namespace Afterglow.M01.EditorTools
             player.GetComponent<M01PlayerRules>().sonSprite = Actor("Actor_Hijo");
         }
 
-        static void BuildRide(JObject room, Transform stage, AfterglowPlayer player)
+        /// <summary>
+        /// 15 nov (N5 v3): recorrido en tres vías (z +2,2 fondo, 0 centro, −2,2 frente). Los tramos y caballetes vienen del FBX;
+        /// los tramos que crujen son piezas «Crumble_k». Aquí se crean la vagoneta, rocas, topes, minerales, paquete, rocas del
+        /// techo con su sombra, el frente del derrumbe y los Lighmet en pasada, y se copian los datos a M01MineCartRide.
+        /// </summary>
+        static void BuildRideLanes(JObject room, Transform stage, AfterglowPlayer player, Func<string, Transform> piece)
         {
-            var track = room["track"].Select(t => new Vector3((float)t[0], (float)t[1], (float)t[2])).ToList();
-            float TrackY(float x) { foreach (var t in track) if (x >= t.x && x <= t.y) return t.z; return 0; }
+            float[] laneZ = M01MineCartRide.LaneZ;
+            var segs = room["track"].Select(t => new M01MineCartRide.Seg { lane = (int)t[0], x0 = (float)t[1], x1 = (float)t[2], y0 = (float)t[3], y1 = (float)t[4], crumble = (int)t[5] }).ToList();
+            float Rail(int lane, float x) { float? best = null; foreach (var s in segs) if (s.lane == lane && x >= s.x0 && x <= s.x1) { float v = s.y0 + (s.y1 - s.y0) * (x - s.x0) / Mathf.Max(1e-6f, s.x1 - s.x0); if (!best.HasValue || v > best) best = v; } return best ?? 0; }
             var entry = V(room["entry"]);
-            var cart = new GameObject("Vagoneta").transform; cart.SetParent(stage, false); cart.position = new Vector3(entry.x, TrackY(entry.x), 0);
+            var cart = new GameObject("Vagoneta").transform; cart.SetParent(stage, false); cart.position = new Vector3(entry.x, Rail(1, entry.x), 0);
             void Part(PrimitiveType type, Vector3 pos, Vector3 scale, string mat) { var g = GameObject.CreatePrimitive(type); Object.DestroyImmediate(g.GetComponent<Collider>()); g.transform.SetParent(cart, false); g.transform.localPosition = pos; g.transform.localScale = scale; if (type == PrimitiveType.Cylinder) g.transform.localRotation = Quaternion.Euler(90, 0, 0); g.GetComponent<MeshRenderer>().sharedMaterial = Material(mat); }
             Part(PrimitiveType.Cube, new Vector3(0, .55f, 0), new Vector3(1.4f, .6f, 1f), "CartBody"); Part(PrimitiveType.Cube, new Vector3(0, .88f, 0), new Vector3(1.5f, .08f, 1.1f), "Iron");
             foreach (var dx in new[] { -.45f, .45f }) foreach (var dz in new[] { -.5f, .5f }) Part(PrimitiveType.Cylinder, new Vector3(dx, .22f, dz), new Vector3(.42f, .05f, .42f), "Iron");
-            // 11 nov: la vagoneta del minijuego es el modelo vacío del diseñador, con el tamaño de la provisional.
             M01Models.HideProvisional(cart); M01Models.Place("VagonetaVacia", cart, cart.position, 1.5f);
-            var ride = stage.gameObject.AddComponent<M01MineCartRide>(); ride.cart = cart; ride.start = cart.position;
-            var r = room["rideSettings"]; ride.endX = (float)r["endX"]; ride.arrivalScene = (string)r["arrivalScene"]; ride.arrival = V(r["arrival"]);
+            var ride = stage.gameObject.AddComponent<M01MineCartRide>(); ride.cart = cart; ride.startX = entry.x; ride.segments = segs;
+            var rs = room["rideSettings"]; ride.endX = (float)rs["endX"]; ride.sceneIndex = (int)rs["index"]; ride.nextScene = (string)rs["next"];
+            ride.lastScene = rs["arrival"] != null && rs["arrival"].Type != JTokenType.Null;
+            if (ride.lastScene) { ride.arrivalScene = ride.nextScene; ride.arrival = V(rs["arrival"]); }
+            else ride.nextEntry = V(plan["rooms"].First(r => (string)r["id"] == ride.nextScene)["entry"]);
+            GameObject Prim(PrimitiveType type, string name, Vector3 pos, Vector3 scale, string mat)
+            { var g = GameObject.CreatePrimitive(type); Object.DestroyImmediate(g.GetComponent<Collider>()); g.name = name; g.transform.SetParent(stage, false); g.transform.position = pos; g.transform.localScale = scale; g.GetComponent<MeshRenderer>().sharedMaterial = Material(mat); return g; }
+            int k = 0;
+            foreach (var c in room["crumble"])
+            {
+                var cr = new M01MineCartRide.Crumble { lane = (int)c[0], x0 = (float)c[1], x1 = (float)c[2], warnX = (float)c[3], delay = (float)c[4], piece = piece("Crumble_" + k) };
+                if (cr.piece) { cr.piece.name = "Tramo que cruje " + k; foreach (var mr in cr.piece.GetComponentsInChildren<MeshRenderer>()) if (mr.sharedMaterial && mr.sharedMaterial.name.StartsWith("Oak")) mr.sharedMaterial = Material("Cracked"); }
+                ride.crumbles.Add(cr); k++;
+            }
+            foreach (var o in room["obstacles"])
+            {
+                int lane = (int)o[0]; float x = (float)o[1]; bool tope = (string)o[2] == "tope"; float h = (float)o[3]; float y = Rail(lane, x);
+                var g = tope ? Prim(PrimitiveType.Cube, "Tope de fin de vía", new Vector3(x, y + h / 2, laneZ[lane]), new Vector3(.5f, h, 1.4f), "Rose")
+                             : Prim(PrimitiveType.Cube, "Roca en la vía", new Vector3(x, y + .35f, laneZ[lane]), new Vector3(.8f, .7f, 1.2f), "Slate");
+                ride.obstacles.Add(new M01MineCartRide.Obstacle { lane = lane, x = x, h = h, tope = tope, visual = g.transform });
+            }
             var crystal = Material("Crystal");
-            foreach (var m in room["minerals"]) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>()); g.name = "Mineral suspendido"; g.transform.SetParent(stage, false); g.transform.position = new Vector3((float)m[0], (float)m[1] + .9f, 0); g.transform.localScale = Vector3.one * .38f; g.transform.rotation = Quaternion.Euler(45, 0, 45); g.GetComponent<MeshRenderer>().sharedMaterial = crystal; ride.minerals.Add(g.transform); }
-            foreach (var o in room["obstacles"]) { float x = (float)o; var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>()); g.name = "Obstáculo"; g.transform.SetParent(stage, false); g.transform.position = new Vector3(x, TrackY(x) + .35f, 0); g.transform.localScale = new Vector3(.8f, .7f, 1.2f); g.GetComponent<MeshRenderer>().sharedMaterial = Material("Slate"); ride.obstacles.Add(g.transform); }
-            if (room["package"] != null) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>()); g.name = "Paquete de la vía"; g.transform.SetParent(stage, false); g.transform.position = new Vector3((float)room["package"][0], (float)room["package"][1] + .4f, 0); g.transform.localScale = new Vector3(.6f, .45f, .45f); g.GetComponent<MeshRenderer>().sharedMaterial = Material("Trim"); ride.package = g.transform; }
+            foreach (var m in room["minerals"])
+            {
+                var g = Prim(PrimitiveType.Cube, "Mineral suspendido", new Vector3((float)m[1], (float)m[2], laneZ[(int)m[0]]), Vector3.one * .38f, "Crystal");
+                g.transform.rotation = Quaternion.Euler(45, 0, 45); g.GetComponent<MeshRenderer>().sharedMaterial = crystal; ride.minerals.Add(new M01MineCartRide.Pickup { lane = (int)m[0], t = g.transform });
+            }
+            if (room["package"] != null)
+            {
+                var pk = room["package"]; var g = Prim(PrimitiveType.Cube, "Paquete de la vía", new Vector3((float)pk[1], (float)pk[2], laneZ[(int)pk[0]]), new Vector3(.6f, .45f, .45f), "Trim");
+                ride.package = new M01MineCartRide.Pickup { lane = (int)pk[0], t = g.transform };
+                var glow = new GameObject("Brillo del paquete").AddComponent<Light>(); glow.transform.SetParent(g.transform, false); glow.type = LightType.Point; glow.range = 3.5f; glow.intensity = 2f; glow.color = new Color(1f, .8f, .4f);
+            }
+            foreach (var rf in room["rockfall"])
+            {
+                int lane = (int)rf[0]; float x = (float)rf[1]; float y = Rail(lane, x);
+                var rock = Prim(PrimitiveType.Cube, "Roca del techo", new Vector3(x, y + 8, laneZ[lane]), new Vector3(.9f, .9f, 1.1f), "Slate"); rock.transform.rotation = Quaternion.Euler(8, 20, 5); rock.SetActive(false);
+                var shadow = Prim(PrimitiveType.Cylinder, "Sombra de la roca", new Vector3(x, y + .04f, laneZ[lane]), new Vector3(.6f, .02f, .5f), "Deep"); shadow.SetActive(false);
+                ride.rockfalls.Add(new M01MineCartRide.RockFall { lane = lane, x = x, trigger = (float)rf[2], rock = rock.transform, shadow = shadow.transform });
+            }
+            foreach (var p in room["lighmet"]) ride.passes.Add(new M01MineCartRide.Pass { xIn = (float)p[0], duration = (float)p[1], every = (float)p[2], warn = (float)p[3] });
+            ride.lighmetIdle = Sprite("Lighmet_2"); ride.lighmetCast = Sprite("Lighmet_0"); ride.fireballSprite = Sprite("Lighmet_1"); ride.markerMaterial = Material("Rose");
+            foreach (var ch in room["chase"])
+            {
+                // 16 nov (diseñador): el derrumbe es una roca gigante que rueda detrás de la vagoneta (ocupa las tres vías).
+                var front = new GameObject("Roca gigante que persigue").transform; front.SetParent(stage, false);
+                float R = M01MineCartRide.BoulderRadius;
+                var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); Object.DestroyImmediate(ball.GetComponent<Collider>()); ball.name = "Roca"; ball.transform.SetParent(front, false);
+                ball.transform.localScale = new Vector3(2 * R, 2 * R, 2 * R * 1.05f); ball.GetComponent<MeshRenderer>().sharedMaterial = Material("Slate");
+                for (int i = 0; i < 10; i++)
+                {
+                    // Salientes de piedra para que se note que rueda.
+                    var g = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(g.GetComponent<Collider>()); g.name = "Saliente"; g.transform.SetParent(front, false);
+                    float a = i * 36 * Mathf.Deg2Rad; g.transform.localPosition = new Vector3(Mathf.Cos(a) * R * .92f, Mathf.Sin(a) * R * .92f, (i % 3 - 1) * R * .55f);
+                    g.transform.localRotation = Quaternion.Euler(0, 0, i * 36 + 20); g.transform.localScale = new Vector3(1.0f, .7f, .9f) * (.8f + .25f * (i % 2));
+                    g.GetComponent<MeshRenderer>().sharedMaterial = Material(i % 2 == 0 ? "Deep" : "SlateLight");
+                }
+                front.gameObject.SetActive(false);
+                ride.chases.Add(new M01MineCartRide.Chase { x0 = (float)ch[0], x1 = (float)ch[1], speed = (float)ch[2], lag = (float)ch[3], front = front });
+            }
             player.transform.position = cart.position + new Vector3(0, .55f, 0);
         }
 

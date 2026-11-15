@@ -7,7 +7,7 @@ namespace Afterglow.M01
 {
     [Serializable] public sealed class M01SaveFile
     {
-        public int schema=6;
+        public int schema=7;
         public string scene;
         public Vector3 position, facing;
         public M01Progress progress;
@@ -57,12 +57,13 @@ namespace Afterglow.M01
             {
                 if(!File.Exists(file)){error="No hay una partida guardada.";return false;}
                 save=JsonUtility.FromJson<M01SaveFile>(File.ReadAllText(file));
-                if(save==null||save.schema<1||save.schema>6||save.progress==null||save.progress.members==null||save.progress.members.Length!=2||save.progress.contributions==null||save.progress.contributions.Length!=5||save.progress.investigated==null||save.progress.investigated.Length!=5||save.progress.opened==null||save.progress.opened.Length!=5||string.IsNullOrEmpty(save.scene)||!save.scene.StartsWith("Assets/Afterglow/Scenes/M01/",StringComparison.Ordinal))
+                if(save==null||save.schema<1||save.schema>7||save.progress==null||save.progress.members==null||save.progress.members.Length!=2||save.progress.contributions==null||save.progress.contributions.Length!=5||save.progress.investigated==null||save.progress.investigated.Length!=5||save.progress.opened==null||save.progress.opened.Length!=5||string.IsNullOrEmpty(save.scene)||!save.scene.StartsWith("Assets/Afterglow/Scenes/M01/",StringComparison.Ordinal))
                 {error="La partida es incompatible o está incompleta.";save=null;return false;}
                 if(save.progress.activeMember<0||save.progress.activeMember>=save.progress.members.Length||save.progress.members[save.progress.activeMember]==null||save.progress.members[save.progress.activeMember].maxHealth<=0){error="Datos de personaje incompatibles.";save=null;return false;}
                 Migrate(save);
                 MigrateN1Layout(save);
                 MigrateN4V3(save);
+                MigrateN5V3(save);
                 // 13 nov: escenas ordenadas por nivel (Scenes/M01/NivelX, Prologo); se corrige la ruta de los guardados anteriores.
                 save.scene=M01Expedition.ScenePath(System.IO.Path.GetFileNameWithoutExtension(save.scene));
                 if(!Application.CanStreamedLevelBeLoaded(save.scene)){error="La sección guardada no está disponible.";save=null;return false;}
@@ -156,6 +157,27 @@ namespace Afterglow.M01
             }
             Flag(save.progress,"N4V3.MIGRATED");
             save.schema=6;
+        }
+        /// <summary>
+        /// 15 nov (N5 v3): N5 pasa de 3 a 8 secciones. N05S01 sigue siendo la estación de inicio y N05S02 la primera escena del
+        /// recorrido (E1); N05S03, que era el andén, ahora es E2 y el andén pasa a N05S08. Se conserva todo el progreso por
+        /// significado: aportes, ofrendas, Q07 (ya sin personaje), Q08 y su paquete, el premio N5.PREMIO, la investigación
+        /// (índice 4) y las aperturas. Un guardado en el andén anterior vuelve a la entrada del andén nuevo; el resto de N5,
+        /// a la entrada de su sección. Enemigos y botines guardados de N5 se descartan (reaparecen en el plano nuevo).
+        /// </summary>
+        static void MigrateN5V3(M01SaveFile save)
+        {
+            if(save.schema>=7)return;
+            string section=System.IO.Path.GetFileNameWithoutExtension(save.scene);
+            if(section=="N05S03"){save.scene=M01Expedition.ScenePath("N05S08");save.position=M01Expedition.SectionEntrance("N05S08");}
+            else if(section.StartsWith("N05S",StringComparison.Ordinal))save.position=M01Expedition.SectionEntrance(section);
+            foreach(var room in save.progress.rooms)
+            {
+                if(!room.id.StartsWith("N05S",StringComparison.Ordinal))continue;
+                room.enemies?.Clear(); room.loot?.Clear();
+            }
+            Flag(save.progress,"N5V3.MIGRATED");
+            save.schema=7;
         }
         public static bool Continue(out string error,string file=null)
         {

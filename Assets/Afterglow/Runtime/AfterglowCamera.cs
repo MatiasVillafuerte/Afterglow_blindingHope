@@ -18,6 +18,12 @@ namespace Afterglow
         Vector3 velocity;
         /// <summary>11 nov: punto que encuadra a quien habla durante un diálogo (lo fija M01SpeechBubble); null = seguir al jugador.</summary>
         public static Vector3? FocusOverride;
+        /// <summary>
+        /// 16 nov (N5 v3): en el recorrido en vagoneta la altura de la cámara la marca la vía (media de las tres vías un poco
+        /// por delante), no el personaje: sube y baja con la vía y las tres vías quedan centradas; los saltos no la mueven.
+        /// </summary>
+        public static float? RideRailHeight;
+        public float rideLift = 1.7f;
         /// <summary>Fracción de la distancia normal cuando se encuadra un diálogo.</summary>
         public float dialogueZoom = .78f;
 
@@ -38,6 +44,7 @@ namespace Afterglow
             if (!followDepth)
             {
                 position = new Vector3(Mathf.Clamp(actor.x + lead.x, minX, maxX), Mathf.Max(0, actor.y - 1) * .65f, 0) + offset;
+                if (RideRailHeight.HasValue) position.y = RideRailHeight.Value + rideLift;
                 rotation = Quaternion.Euler(5, 0, 0);
                 return;
             }

@@ -1209,6 +1209,36 @@
       "id": "N4.10",
       "speaker": "{npc}",
       "text": "Ese carro alumbra el riel por donde pasa. Si te quedas atrás, el cristal se apaga."
+    },
+    {
+      "id": "N5.06",
+      "speaker": "{npc}",
+      "text": "Baja con cuidado. En los pasillos sin luz se esconden más bichos de los que quisiera contar."
+    },
+    {
+      "id": "N5.07",
+      "speaker": "{npc}",
+      "text": "La sala de los rieles está más arriba. Hay que subir por la piedra; las escaleras se las llevó el último derrumbe."
+    },
+    {
+      "id": "N5.08",
+      "speaker": "{npc}",
+      "text": "Esas rocas tapan el riel. Mientras sigan ahí, la vagoneta no pasa."
+    },
+    {
+      "id": "N5.09",
+      "speaker": "{npc}",
+      "text": "Para avanzar necesitas un carro. Empuja la vagoneta por el riel hasta el botón y hablamos."
+    },
+    {
+      "id": "N5.02B",
+      "speaker": "{npc}",
+      "text": "Recoge los minerales suspendidos. Necesitamos varios. [Espacio] para saltar; [Arriba] y [Abajo] para cambiar de vía. Aquí no hay freno. ¿Subir?"
+    },
+    {
+      "id": "N5.10",
+      "speaker": "{npc}",
+      "text": "No alcanza. Si quieres, vuelves a empezar desde el principio, con los minerales a cero."
     }
   ]
 }
