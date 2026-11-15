@@ -1239,6 +1239,26 @@
       "id": "N5.10",
       "speaker": "{npc}",
       "text": "No alcanza. Si quieres, vuelves a empezar desde el principio, con los minerales a cero."
+    },
+    {
+      "id": "N6A.00",
+      "speaker": "Platicio",
+      "text": "Desde aquí se oyen los golpes. Sigue adelante, yo voy detrás de ti."
+    },
+    {
+      "id": "FIN.03A",
+      "speaker": "Platicio",
+      "text": "¿Qué es eso?"
+    },
+    {
+      "id": "FIN.03B",
+      "speaker": "Platicio",
+      "text": "Seguramente mi papá debe saber."
+    },
+    {
+      "id": "FIN.17B",
+      "speaker": "{npc}",
+      "text": "Hay una vagoneta abandonada que lleva a las cataratas. Seguramente debe estar por alguna parte."
     }
   ]
 }
