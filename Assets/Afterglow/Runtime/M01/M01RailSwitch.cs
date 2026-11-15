@@ -11,6 +11,8 @@ namespace Afterglow.M01
     {
         public bool branchB; public M01RailCart[] carts; public Transform arm; public TextMeshPro label;
         public string nameA = "depósito", nameB = "cabina"; public float radius = 1.7f;
+        /// <summary>14 nov (N4 v3, S05): aguja remota; cambia aunque el carro esté en un ramal (al volver al tronco tomará el nuevo).</summary>
+        public bool allowOffTrunk;
         InputAction interact; bool requested;
         void OnEnable() { interact = new InputAction("Rail switch", InputActionType.Button, "<Keyboard>/e"); interact.performed += _ => requested = Time.timeScale > 0; interact.Enable(); }
         void OnDisable() { interact?.Dispose(); }
@@ -27,7 +29,7 @@ namespace Afterglow.M01
             var p = FindAnyObjectByType<AfterglowPlayer>(); if (!p || p.Dead) return;
             var d = p.transform.position - transform.position; if (Mathf.Abs(d.y) > .9f) return; d.y = 0; if (d.magnitude > radius) return;
             if (M01Interaction.TalkerCloser(p.transform.position, transform.position)) return;
-            if (carts.Any(c => c && !c.OnTrunk && !c.Latched)) { M01Toast.Message("La aguja está trabada: hay un carro en el desvío", 2.4f); return; }
+            if (!allowOffTrunk && carts.Any(c => c && !c.OnTrunk && !c.Latched)) { M01Toast.Message("La aguja está trabada: hay un carro en el desvío", 2.4f); return; }
             branchB = !branchB; Show(); M01Toast.Message("Aguja hacia " + (branchB ? nameB : nameA), 1.8f);
         }
     }

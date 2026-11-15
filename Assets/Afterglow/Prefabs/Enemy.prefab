@@ -81,6 +81,7 @@ MonoBehaviour:
   rewardMaterial: {fileID: 2100000, guid: c5865a8ce892751418af91d7b9d1d016, type: 2}
   stationary: 0
   noReward: 0
+  floating: 0
 --- !u!1 &3548696638339991598
 GameObject:
   m_ObjectHideFlags: 0

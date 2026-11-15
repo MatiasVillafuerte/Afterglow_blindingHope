@@ -8,6 +8,13 @@ namespace Afterglow.M01
     {
         public static readonly Dictionary<string, Vector3> Entries = new Dictionary<string, Vector3>
         {
+            { "N04S01", new Vector3(-23.0f, 10.05f, 8.7f) },
+            { "N04S02", new Vector3(-37.2f, 0.05f, 15.5f) },
+            { "N04S03", new Vector3(-34.7f, 0.05f, -15.0f) },
+            { "N04S04", new Vector3(1.0f, 2.45f, 19.45f) },
+            { "N04S05", new Vector3(-29.2f, 0.05f, 32.0f) },
+            { "N04S06", new Vector3(28.2f, 0.05f, 10.0f) },
+            { "N04S07", new Vector3(-8.0f, 0.05f, 7.2f) },
             { "N03S01", new Vector3(4f, 0.05f, -5.4f) },
             { "N03S02", new Vector3(-4f, 0.05f, -5.4f) },
             { "N03S03", new Vector3(-10.6f, 0.05f, -2f) },
@@ -26,11 +33,6 @@ namespace Afterglow.M01
             { "N02S05", new Vector3(-8.3f, 0.05f, -5f) },
             { "N02S06", new Vector3(-14.3f, 0.05f, -5.5f) },
             { "N02S07", new Vector3(-11.3f, 0.05f, -4.5f) },
-            { "N04S01", new Vector3(-7f, 0.05f, -4f) },
-            { "N04S02", new Vector3(-8f, 2.65f, -3f) },
-            { "N04S03", new Vector3(-12f, 0.05f, -4f) },
-            { "N04S04", new Vector3(0f, 0.05f, -5.5f) },
-            { "N04S05", new Vector3(0f, 0.05f, -5.5f) },
             { "N05S01", new Vector3(-10f, 0.05f, -4f) },
             { "N05S02", new Vector3(2f, 0.6f, 0f) },
             { "N05S03", new Vector3(-5f, 0.05f, -4f) },

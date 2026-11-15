@@ -146,5 +146,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/M01_ACCESO.unity
     guid: 567dbccd3b9f9d44eb60dc693e68f525
+  - enabled: 1
+    path: Assets/Afterglow/Scenes/M01/Nivel4/N04S06.unity
+    guid: 463c0f474d07c5c4da84cece6735fad2
+  - enabled: 1
+    path: Assets/Afterglow/Scenes/M01/Nivel4/N04S07.unity
+    guid: 4a5a7cd3e4be8f94f902fa529d96653f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

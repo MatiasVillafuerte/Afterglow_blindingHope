@@ -91,7 +91,17 @@ namespace Afterglow.M01.EditorTools
                 light.transform.position = new Vector3((float)l[0], (float)l[1], (float)l[2]); light.type = LightType.Point; light.range = 9; light.intensity = (float)l[3]; light.color = new Color(1f, .74f, .45f); light.shadows = LightShadows.None;
             }
 
-            if ((bool?)room["dark"] ?? false) stage.AddComponent<M01DarkRoom>();
+            if ((bool?)room["dark"] ?? false)
+            {
+                var dark = stage.AddComponent<M01DarkRoom>();
+                // 14 nov (N4 v3): oscuridad progresiva por sala (ambiente 55 → 5 %, casco 5,3 → 4,1 m de alcance).
+                if (room["darkness"] != null) { float a = (float)room["darkness"]["ambient"]; dark.ambient = new Color(.55f, .53f, .62f) * a; dark.sunIntensity = .5f * a; dark.helmetRange = (float)room["darkness"]["helmetRange"]; }
+            }
+            if (room["daylight"] != null)
+            {
+                var dl = room["daylight"]; var day = new GameObject("Luz de día por la puerta").AddComponent<Light>(); day.transform.SetParent(stage.transform, false);
+                day.transform.position = new Vector3((float)dl[0], (float)dl[1], (float)dl[2]); day.type = LightType.Point; day.range = (float)dl[3] * 2; day.intensity = 3.2f; day.color = new Color(.86f, .94f, 1f); day.shadows = LightShadows.None;
+            }
             // Cámara aprobada: solo se ajustan los límites de encuadre a la sala.
             var cam = Object.FindAnyObjectByType<AfterglowCamera>(); var c = room["camera"];
             if ((bool?)c["side"] ?? false) { cam.followDepth = false; cam.minX = (float)c["minX"]; cam.maxX = (float)c["maxX"]; if (c["offset"] != null) cam.offset = V(c["offset"]); }
@@ -221,6 +231,7 @@ namespace Afterglow.M01.EditorTools
                     if (holder) holder.position += Vector3.zero;
                     M01Models.Place("VagonetaVacia", root.transform, root.transform.position, 1.45f);
                     carts[cart.cartId] = cart;
+                    if ((bool?)m["light"] ?? false) { var lamp = new GameObject("Luz del carro").AddComponent<Light>(); lamp.transform.SetParent(root.transform, false); lamp.transform.localPosition = new Vector3(0, 1.6f, 0); lamp.type = LightType.Point; lamp.range = 7.5f; lamp.intensity = 3.2f; lamp.color = new Color(1f, .82f, .5f); lamp.shadows = LightShadows.None; }
                 }
                 else if (type == "plate")
                 {
@@ -262,6 +273,7 @@ namespace Afterglow.M01.EditorTools
                 {
                     var go = new GameObject("Aguja " + (string)m["id"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pos"]);
                     var sw = go.AddComponent<M01RailSwitch>(); sw.carts = m["carts"].Select(x => carts[(string)x]).ToArray();
+                    sw.allowOffTrunk = (bool?)m["remote"] ?? false; if (m["nameA"] != null) { sw.nameA = (string)m["nameA"]; sw.nameB = (string)m["nameB"]; }
                     foreach (var rc in sw.carts) rc.railSwitch = sw;
                     var arm = Piece("Switch_" + (string)m["id"]); if (arm) { var pivot = new GameObject("Pivote de la aguja").transform; pivot.SetParent(go.transform, false); pivot.position = V(m["pos"]) + Vector3.up * .55f; arm.SetParent(pivot, true); sw.arm = pivot; }
                     sw.label = Label("Aguja: A · depósito  [E]", V(m["pos"]) + Vector3.up * 2.2f);
@@ -272,6 +284,54 @@ namespace Afterglow.M01.EditorTools
                     var lever = go.AddComponent<M01EventLever>(); lever.eventId = (string)m["event"]; lever.message = (string)m["message"] ?? lever.message;
                     var arm = Piece("EventArm_" + (string)m["id"]); if (arm) { var pivot = new GameObject("Pivote de la palanca").transform; pivot.SetParent(go.transform, false); pivot.position = V(m["pos"]) + Vector3.up * .55f; arm.SetParent(pivot, true); lever.arm = pivot; }
                     lever.prompt = Label((string)m["label"] + "  [E]", V(m["pos"]) + Vector3.up * 2.0f).gameObject;
+                }
+                else if (type == "crystalGroup")
+                {
+                    // 14 nov (N4 v3): cristal por palanca (S03, S04, ruta a pie de S05).
+                    var go = new GameObject("Cristal · " + (string)m["id"]); go.transform.SetParent(stage.transform, false);
+                    var g = go.AddComponent<M01CrystalGroup>(); g.groupId = (string)m["id"]; g.timer = (float)m["timer"]; g.blinkFrom = (float)m["blink"];
+                    BuildTiles(go.transform, (JArray)m["tiles"], "CrystalOn", out g.colliders, out g.bodies);
+                }
+                else if (type == "crystalLever")
+                {
+                    var go = new GameObject((string)m["label"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pos"]);
+                    var lever = go.AddComponent<M01CrystalLever>(); lever.groups = m["groups"].Select(x => (string)x).ToArray();
+                    var bse = GameObject.CreatePrimitive(PrimitiveType.Cube); bse.name = "Base de la palanca"; bse.transform.SetParent(go.transform, false); bse.transform.localPosition = new Vector3(0, .3f, 0); bse.transform.localScale = new Vector3(.7f, .6f, .7f); bse.GetComponent<MeshRenderer>().sharedMaterial = Material("Iron");
+                    var pivot = new GameObject("Pivote").transform; pivot.SetParent(go.transform, false); pivot.localPosition = new Vector3(0, .6f, 0);
+                    var arm = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(arm.GetComponent<Collider>()); arm.name = "Brazo"; arm.transform.SetParent(pivot, false); arm.transform.localPosition = new Vector3(0, .4f, 0); arm.transform.localScale = new Vector3(.12f, .8f, .12f); arm.GetComponent<MeshRenderer>().sharedMaterial = Material("CrystalOn");
+                    lever.arm = pivot;
+                    Label((string)m["label"] + "  [E]", V(m["pos"]) + Vector3.up * 2.0f);
+                }
+                else if (type == "turntable")
+                {
+                    var go = new GameObject("Giro · " + (string)m["id"]); go.transform.SetParent(stage.transform, false); go.transform.position = V(m["pivot"]);
+                    var tt = go.AddComponent<M01Turntable>(); tt.turnTime = (float)m["turn"]; tt.pauseTime = (float)m["pause"]; tt.clockwise = (bool)m["clockwise"];
+                    float hub = (float)m["hub"];
+                    void Plank(string n, Vector3 local, Vector3 size, float yaw, string mat)
+                    {
+                        var piece = GameObject.CreatePrimitive(PrimitiveType.Cube); piece.name = n; piece.transform.SetParent(go.transform, false);
+                        piece.transform.localRotation = Quaternion.Euler(0, yaw, 0); piece.transform.localPosition = Quaternion.Euler(0, yaw, 0) * local; piece.transform.localScale = size; piece.GetComponent<MeshRenderer>().sharedMaterial = Material(mat);
+                    }
+                    Plank("Eje", new Vector3(0, -.3f, 0), new Vector3(hub, .6f, hub), 0, "Slate");
+                    foreach (var arm in m["arms"])
+                    {
+                        float deg = (float)arm[0], len = (float)arm[1], w = (float)arm[2], yaw = -deg + 90; // plano: E = 0, N = 90 → giro de Unity alrededor de Y (Z adelante = N)
+                        Plank("Brazo", new Vector3(0, -.2f, hub / 2 + (len - hub / 2) / 2), new Vector3(w, .4f, len - hub / 2), yaw, "Oak");
+                    }
+                }
+                else if (type == "cartCrystal")
+                {
+                    var go = new GameObject("Riel de cristal · " + (string)m["id"]); go.transform.SetParent(stage.transform, false);
+                    var cc = go.AddComponent<M01CartCrystal>(); cc.radius = (float)m["radius"]; cc.cart = carts.TryGetValue((string)m["cart"], out var owner) ? owner : null;
+                    BuildTiles(go.transform, (JArray)m["tiles"], "CrystalOn", out cc.colliders, out cc.bodies);
+                }
+                else if (type == "rhythm")
+                {
+                    var go = new GameObject("Cristales al ritmo"); go.transform.SetParent(stage.transform, false);
+                    var rh = go.AddComponent<M01RhythmCrystals>(); rh.phase = (float)m["phase"]; rh.blinkFrom = (float)m["blink"]; rh.bpm = (float)m["bpm"]; rh.warnAt = m["warn"].Select(x => (float)x).ToArray();
+                    var sunGroup = new GameObject("Grupo 1 · Sol").transform; sunGroup.SetParent(go.transform, false); var moonGroup = new GameObject("Grupo 2 · Luna").transform; moonGroup.SetParent(go.transform, false);
+                    BuildTiles(sunGroup, (JArray)m["groups"]["S1"], "SunCrystal", out rh.sunColliders, out rh.sunBodies, "1 · SOL");
+                    BuildTiles(moonGroup, (JArray)m["groups"]["S2"], "MoonCrystal", out rh.moonColliders, out rh.moonBodies, "2 · LUNA");
                 }
                 else if (type == "squad") { }
                 else if (type == "eventVisible")
@@ -313,6 +373,14 @@ namespace Afterglow.M01.EditorTools
                     if (bars) bars.SetParent(root.transform, true);
                     var blocker = new GameObject("Bloqueo de la reja").AddComponent<BoxCollider>(); blocker.transform.SetParent(root.transform, false); blocker.transform.position = p + Vector3.up * size.y / 2; blocker.size = size + new Vector3(.2f, 0, 0);
                     var gate = root.AddComponent<M01Gate>(); gate.eventId = (string)m["event"]; gate.bars = bars; gate.blocker = blocker; gate.lockedMessage = (string)m["locked"];
+                    if (!bars)
+                    {
+                        // 14 nov (N4 v3): barrotes de hierro creados aquí si el FBX no los trae.
+                        var holder = new GameObject("Barrotes").transform; holder.SetParent(root.transform, false); holder.position = p; gate.bars = holder;
+                        bool alongZ = size.z >= size.x; float span = Mathf.Max(size.x, size.z); int n = Mathf.Max(3, Mathf.RoundToInt(span / .35f));
+                        for (int k = 0; k <= n; k++) { var bar = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(bar.GetComponent<Collider>()); bar.name = "Barrote"; bar.transform.SetParent(holder, false); float o = -span / 2 + span * k / n; bar.transform.localPosition = alongZ ? new Vector3(0, size.y / 2, o) : new Vector3(o, size.y / 2, 0); bar.transform.localScale = new Vector3(.09f, size.y, .09f); bar.GetComponent<MeshRenderer>().sharedMaterial = Material("Iron"); }
+                    }
+                    if ((bool?)m["presentation"] ?? false) { var pr = root.AddComponent<M01EventPresentation>(); pr.eventId = gate.eventId; pr.target = p + Vector3.up * 1.5f; }
                 }
                 else if (type == "signPlate")
                 {
@@ -381,7 +449,7 @@ namespace Afterglow.M01.EditorTools
                     var figure = go.GetComponentInChildren<M01EnemySprite>(); var body = figure ? figure.body : null; if (figure) Object.DestroyImmediate(figure);
                     var enemy = go.GetComponent<AfterglowEnemy>();
                     if (kind == "Gasplode") { enemy.maxHealth = 1; loot.baseExperience = 2; var g = go.AddComponent<M01Gasplode>(); g.body = body; g.idle = Sprite("Gasplode_0"); g.alert = Sprite("Gasplode_1"); g.blast = Sprite("Gasplode_2"); if (body) body.sprite = g.idle; }
-                    else if (kind == "Lighmet") { enemy.maxHealth = 4; loot.baseExperience = 5; var lm = go.AddComponent<M01Lighmet>(); lm.body = body; lm.idle = Sprite("Lighmet_2"); lm.cast = Sprite("Lighmet_0"); lm.fireball = Sprite("Lighmet_1"); /* E11: arte nuevo; 0 boca abierta, 1 bola, 2 boca cerrada */ if (body) { body.sprite = lm.idle; body.transform.localScale *= .8f; } }
+                    else if (kind == "Lighmet") { enemy.maxHealth = 4; enemy.floating = e["hover"] != null; loot.baseExperience = 5; var lm = go.AddComponent<M01Lighmet>(); lm.body = body; lm.idle = Sprite("Lighmet_2"); lm.cast = Sprite("Lighmet_0"); lm.fireball = Sprite("Lighmet_1"); /* E11: arte nuevo; 0 boca abierta, 1 bola, 2 boca cerrada */ if (body) { body.sprite = lm.idle; body.transform.localScale *= .8f; } }
                     else if (kind == "Drilly")
                     {
                         enemy.maxHealth = 3; loot.baseExperience = 4; var dr = go.AddComponent<M01Drilly>(); dr.body = body;
@@ -524,16 +592,41 @@ namespace Afterglow.M01.EditorTools
             player.transform.position = cart.position + new Vector3(0, .55f, 0);
         }
 
+        /// <summary>14 nov (N4 v3): losas de cristal [x, y, z, ancho, fondo] con collider (cara superior a la cota y) y un contorno tenue que siempre se ve.</summary>
+        static void BuildTiles(Transform parent, JArray tiles, string mat, out Collider[] cols, out Renderer[] bodies, string symbol = null)
+        {
+            var c = new List<Collider>(); var b = new List<Renderer>();
+            foreach (var t in tiles)
+            {
+                float x = (float)t[0], y = (float)t[1], z = (float)t[2], w = (float)t[3], d = (float)t[4];
+                var tile = GameObject.CreatePrimitive(PrimitiveType.Cube); tile.name = "Losa de cristal"; tile.transform.SetParent(parent, false);
+                tile.transform.position = new Vector3(x, y - .2f, z); tile.transform.localScale = new Vector3(w - .06f, .4f, d - .06f); tile.GetComponent<MeshRenderer>().sharedMaterial = Material(mat);
+                c.Add(tile.GetComponent<Collider>()); b.Add(tile.GetComponent<MeshRenderer>());
+                foreach (var (ox, oz, sx, sz) in new[] { (0f, -d / 2, w, .08f), (0f, d / 2, w, .08f), (-w / 2, 0f, .08f, d), (w / 2, 0f, .08f, d) })
+                {
+                    var edge = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(edge.GetComponent<Collider>()); edge.name = "Contorno"; edge.transform.SetParent(parent, false);
+                    edge.transform.position = new Vector3(x + ox, y - .02f, z + oz); edge.transform.localScale = new Vector3(sx, .05f, sz); edge.GetComponent<MeshRenderer>().sharedMaterial = Material("CrystalFrame");
+                }
+                if (symbol != null && w >= 2 && d >= 2)
+                {
+                    var tx = new GameObject("Símbolo").AddComponent<TextMeshPro>(); tx.transform.SetParent(parent, false); tx.transform.position = new Vector3(x, y + .03f, z); tx.transform.rotation = Quaternion.Euler(90, 0, 0);
+                    tx.text = symbol; tx.fontSize = 6; tx.alignment = TextAlignmentOptions.Center; tx.color = new Color(1, 1, 1, .85f); tx.rectTransform.sizeDelta = new Vector2(w, d);
+                }
+            }
+            cols = c.ToArray(); bodies = b.ToArray();
+        }
+
         static Material Material(string name)
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(Modelado + name + ".mat");
             if (mat) return mat;
-            var colors = new Dictionary<string, Color> { { "BridgeDeck", new Color(.52f, .31f, .12f) }, { "LeverArm", new Color(.78f, .46f, .12f) }, { "Counterweight", new Color(.28f, .25f, .31f) }, { "CartBody", new Color(.36f, .22f, .12f) }, { "CartMark", new Color(.95f, .72f, .18f) }, { "Plate", new Color(.62f, .5f, .2f) }, { "GateIron", new Color(.2f, .22f, .25f) }, { "Cracked", new Color(.62f, .55f, .46f) }, { "Vein", new Color(.62f, .30f, .86f) }, { "ButtonOff", new Color(.34f, .31f, .28f) }, { "ButtonOn", new Color(.36f, .9f, .42f) }, { "RedCloth", new Color(.78f, .12f, .1f) } };
+            var colors = new Dictionary<string, Color> { { "CrystalOn", new Color(.55f, .92f, 1f) }, { "CrystalFrame", new Color(.12f, .32f, .4f) }, { "SunCrystal", new Color(1f, .78f, .32f) }, { "MoonCrystal", new Color(.7f, .55f, 1f) }, { "BridgeDeck", new Color(.52f, .31f, .12f) }, { "LeverArm", new Color(.78f, .46f, .12f) }, { "Counterweight", new Color(.28f, .25f, .31f) }, { "CartBody", new Color(.36f, .22f, .12f) }, { "CartMark", new Color(.95f, .72f, .18f) }, { "Plate", new Color(.62f, .5f, .2f) }, { "GateIron", new Color(.2f, .22f, .25f) }, { "Cracked", new Color(.62f, .55f, .46f) }, { "Vein", new Color(.62f, .30f, .86f) }, { "ButtonOff", new Color(.34f, .31f, .28f) }, { "ButtonOn", new Color(.36f, .9f, .42f) }, { "RedCloth", new Color(.78f, .12f, .1f) } };
             var reference = AssetDatabase.LoadAssetAtPath<Material>(Modelado + "Oak.mat");
             mat = reference ? new Material(reference) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
             mat.color = colors.TryGetValue(name, out var c) ? c : new Color(.5f, .5f, .5f);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", mat.color);
             // 14 nov (N3 v4): las vetas y el botón encendido brillan un poco para leerse en la penumbra de la mina.
+            if (name == "CrystalOn" || name == "SunCrystal" || name == "MoonCrystal" || name == "CrystalFrame") { mat.EnableKeyword("_EMISSION"); mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; mat.SetColor("_EmissionColor", mat.color * (name == "CrystalFrame" ? .5f : .9f)); }
             if (name == "Vein" || name == "ButtonOn") { mat.EnableKeyword("_EMISSION"); mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None; mat.SetColor("_EmissionColor", mat.color * (name == "Vein" ? .55f : 1.1f)); }
             AssetDatabase.CreateAsset(mat, Modelado + name + ".mat");
             return mat;

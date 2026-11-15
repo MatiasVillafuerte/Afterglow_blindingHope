@@ -70,6 +70,8 @@ public class AfterglowPlayer : MonoBehaviour {
  /// <summary>Objetivos alcanzados por el último golpe (diagnóstico de pruebas).</summary>
  public int LastStrikeTargets {get;private set;}
  public int StrikeCount {get;private set;}
+ /// <summary>14 nov (N4 v3): invulnerabilidad breve tras una presentación de cámara.</summary>
+ public void GrantInvulnerability(float seconds){invulnerableUntil=Mathf.Max(invulnerableUntil,Time.time+seconds);}
  public bool TakeDamage(int amount){if(Dead||(worldOne&&worldOne.BlocksControl)||Time.time<invulnerableUntil||amount<=0)return false;int before=Health;Health=Mathf.Max(0,Health-amount);AfterglowDamagePopup.Spawn(transform,before-Health);if(worldOne)worldOne.Progress.Active.health=Health;invulnerableUntil=Time.time+1;if(Health==0)Die();return true;}
  public void AddExperience(){if(Dead)return;if(worldOne){worldOne.Progress.AddExperience(1);Experience=worldOne.Progress.experience;Health=worldOne.Progress.Active.health;}else Experience++;}
  public bool ApplyWorldOneFallDamage(int amount){if(!worldOne)return false;Health=Mathf.Max(0,Health-amount);worldOne.Progress.Active.health=Health;if(Health==0)Die();return Health>0;}

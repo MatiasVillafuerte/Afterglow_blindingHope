@@ -447,8 +447,8 @@
     },
     {
       "id": "N4.05",
-      "speaker": "Minero del bloqueo",
-      "text": "Los de la siguiente galería se quedaron sin luz. No tardaremos en abrirte, pero ve con cuidado cuando entres."
+      "speaker": "Platicio",
+      "text": "Cuanto más bajemos, menos lámparas van a funcionar. Hasta la luz de tu casco se irá apagando: aprovecha cada farol que encuentres."
     },
     {
       "id": "N5.01",
@@ -1184,6 +1184,31 @@
       "id": "N3M.05",
       "speaker": "Minero principiante",
       "text": "¿Estás perdido? Yo igual, la persona que sabia el recorrido no aparece, seria muy irónico que se haya perdido."
+    },
+    {
+      "id": "N4.06",
+      "speaker": "Platicio",
+      "text": "Esa palanca enciende el cristal un ratito. Cuando empiece a parpadear, ya deberías estar del otro lado."
+    },
+    {
+      "id": "N4.07",
+      "speaker": "Platicio",
+      "text": "Esa plataforma da vueltas. Súbete cuando se detenga y bájate donde quieras ir; no pises el medio, hay algo raro ahí."
+    },
+    {
+      "id": "N4.08",
+      "speaker": "Platicio",
+      "text": "¿Ves eso? No es un farol... es luz de afuera."
+    },
+    {
+      "id": "N4.09",
+      "speaker": "{npc}",
+      "text": "Esos cristales se turnan al compás. Escucha los pitidos: cuando suenan dos seguidos, cambian."
+    },
+    {
+      "id": "N4.10",
+      "speaker": "{npc}",
+      "text": "Ese carro alumbra el riel por donde pasa. Si te quedas atrás, el cristal se apaga."
     }
   ]
 }

@@ -7,6 +7,8 @@ public class AfterglowEnemy:MonoBehaviour {
  public Transform visual;public Material rewardMaterial;
  // stationary: sin persecución ni mordida (lo mueve otro componente, p. ej. Hangzzer). noReward: refuerzos sin botín.
  public bool stationary,noReward;
+ /// <summary>14 nov (N4 v3): sin gravedad (Lighmet que flota sobre el vacío).</summary>
+ public bool floating;
  public bool Moving {get;private set;}
  public float AttackPhase=>Time.time-attackStart;
  public int Health {get;private set;} public bool Defeated {get;private set;} public int HitsTaken {get;private set;}
@@ -31,7 +33,7 @@ public class AfterglowEnemy:MonoBehaviour {
     // Avanza a brincos: puede bajar desniveles de hasta 1 m, no subirlos.
     if(Physics.Raycast(ahead,Vector3.down,out var ground,1.6f,1<<0)&&ground.point.y-transform.position.y<.35f&&ground.point.y-transform.position.y>-1.05f&&!Physics.Raycast(transform.position+Vector3.up*.7f,dir,.8f,1<<0))movement=dir*speed;}}
   Moving=movement.sqrMagnitude>.01f;
-  if(controller.isGrounded)vertical=-2;else vertical-=25*Time.deltaTime;controller.Move((movement+Vector3.up*vertical)*Time.deltaTime);
+  if(floating)vertical=0;else if(controller.isGrounded)vertical=-2;else vertical-=25*Time.deltaTime;controller.Move((movement+Vector3.up*vertical)*Time.deltaTime);
  }
  void SetFlash(bool on){flashing=on;foreach(var r in renderers){if(!r)continue;if(!on){r.SetPropertyBlock(null);continue;}
    var m=r.sharedMaterial;Color c=m&&m.HasProperty("_BaseColor")?m.GetColor("_BaseColor"):Color.white;r.GetPropertyBlock(block);block.SetColor("_BaseColor",Color.Lerp(c,new Color(1f,.35f,.3f),.65f));block.SetColor("_Color",new Color(1f,.45f,.4f));r.SetPropertyBlock(block);}}
