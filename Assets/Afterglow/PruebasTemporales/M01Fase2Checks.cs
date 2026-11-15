@@ -144,10 +144,9 @@ public sealed class M01Fase2Checks : M01RouteRunner
         }
         Check($"Drilly: {string.Join(" → ", seen)} · horizontal {horizontalTo - horizontalFrom:F2} s", seen.SequenceEqual(new[] { "Arriba", "Horizontal", "Abajo" }) && horizontalTo - horizontalFrom > 1.3f && horizontalTo - horizontalFrom < 1.8f);
 
-        // E11 Lighmet (N04S03): la bola sale con la boca abierta.
+        // E11 Lighmet: la bola sale con la boca abierta. 14 nov (N4 v3): Lighmet de la isla del carro B (N04S05), sobre suelo firme.
         Heal();
-        yield return Go("N04S03", M01LevelEntrances.Entries["N04S03"], 4); if (SceneId != "N04S03") yield break;
-        yield return Walk(-5, -3.8f, false, 10);
+        yield return Go("N04S05", new Vector3(22.4f, .05f, -1f), 4); if (SceneId != "N04S05") yield break;
         var lm = FindObjectsByType<M01Lighmet>().OrderBy(l => Vector3.Distance(l.transform.position, Player.transform.position)).First();
         int shots = lm.Shots;
         for (float until = Now + 8; lm.Shots == shots && Now < until;) yield return null;

@@ -37,7 +37,9 @@ namespace Afterglow.M01.EditorTools
             foreach (var b in layout.boxes)
             {
                 var r = new Rect2 { name = b.name, x0 = b.center[0] - b.size[0] / 2, x1 = b.center[0] + b.size[0] / 2, z0 = b.center[2] - b.size[2] / 2, z1 = b.center[2] + b.size[2] / 2, top = b.center[1] + b.size[1] / 2 };
-                bool walkable = b.size[0] >= 1.2f && b.size[2] >= 1.2f && !NotWalkable.Any(n => b.name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0);
+                // 14 nov (N4 v3): los peldaños de una escalera son suelo aunque midan menos de 1,2 m de huella.
+                bool step = b.name.IndexOf("pelda", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool walkable = (step || (b.size[0] >= 1.2f && b.size[2] >= 1.2f)) && !NotWalkable.Any(n => b.name.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0);
                 (walkable ? walk : solid).Add(r);
             }
             return (walk, solid);
