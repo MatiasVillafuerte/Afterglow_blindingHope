@@ -6,7 +6,11 @@ using Afterglow.M01;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>Recorrido de N6: corredor, rescate, batalla contra PerforAudora, victoria, cierre y Continuará.</summary>
+/// <summary>
+/// Recorrido de N6 v2 (16 nov 2026): corredor narrativo con Platicio que sigue, rescate con mineros que huyen y punta del
+/// taladro, batalla contra PerforAudora × 12 (punta que gira, grupos 5/7/10, arena r 25), cierre con el capitán a tu lado,
+/// el minero de la vagoneta, «¡Mundo completado!», el pasillo que se abre y «Continuará».
+/// </summary>
 public sealed class N6PlayChecks : M01RouteRunner
 {
     protected override string Evidence => "Docs/Implementacion/Niveles/N6_Evidencias";
@@ -16,7 +20,7 @@ public sealed class N6PlayChecks : M01RouteRunner
     /// <summary>C44: contador de arena, entrega de exactamente 5, rechazo con mejora activa, lanzamientos detenidos y perjuicio.</summary>
     public static string MainArena() { ArenaMode = true; var g = new GameObject("N6 arena altar checks"); DontDestroyOnLoad(g); g.AddComponent<N6PlayChecks>(); return "Prueba del altar de la arena iniciada"; }
     static bool ArenaMode;
-    bool holdForDebuff, debuffDelivery;
+    bool holdForDebuff, debuffDelivery, shotTip;
 
     IEnumerator CollectArenaOfferings(M01BossArena arena, int goal, float seconds)
     {
@@ -89,6 +93,25 @@ public sealed class N6PlayChecks : M01RouteRunner
         drill.Begin(1);
     }
 
+    // Orientación y giro de la punta durante la pelea: el modelo debe mirar hacia la marcha y la punta girar al embestir.
+    float maxTipSpeed, worstFacing = 1; int facingSamples;
+    IEnumerator WatchDrill(M01BossDrill dr)
+    {
+        Vector3 last = dr.transform.position;
+        while (dr && dr.gameObject.activeInHierarchy)
+        {
+            if (dr.State == "Embistiendo") maxTipSpeed = Mathf.Max(maxTipSpeed, dr.TipSpeed);
+            var move = dr.transform.position - last; move.y = 0; last = dr.transform.position;
+            if (dr.State == "Embistiendo" && move.magnitude > .02f && dr.tip)
+            {
+                // Dirección real de la punta (eje largo del modelo, desde el pivote hacia la punta) frente al movimiento.
+                var tipDir = dr.tip.position - dr.transform.position; tipDir.y = 0;
+                worstFacing = Mathf.Min(worstFacing, Vector3.Dot(tipDir.normalized, move.normalized)); facingSamples++;
+            }
+            yield return null;
+        }
+    }
+
     IEnumerator Battle(float seconds)
     {
         var arena = FindAnyObjectByType<M01BossArena>(); var drill = arena.drill; float end = Now + seconds;
@@ -138,11 +161,23 @@ public sealed class N6PlayChecks : M01RouteRunner
             float along = Vector3.Dot(toPlayer, fwd); float lateral = Vector3.Dot(toPlayer, drill.transform.right);
             // Desde la fase 2 el taladro sigue al jugador durante el aviso: moverse de lado entonces no sirve. Mientras
             // apunta o avisa, el jugador se aleja hacia el lado opuesto de la arena para que la embestida empiece lejos.
-            if (drill.State == "Apuntando" || drill.State == "Aviso" || drill.State == "Retrocediendo")
+            if (Player.Health <= 4 && drill.State != "Embistiendo" && drill.State != "Aviso") { Keys(); yield return HealIfLow(); }
+            // N6 v2: durante el aviso la dirección queda fija (franja roja): basta con salir de lado de la franja.
+            if (drill.State == "Aviso")
+            {
+                if (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + 2.2f)
+                {
+                    var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0;
+                    var side = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp);
+                    MoveTowards(p + side * 3f); yield return null; continue;
+                }
+                Keys(); yield return null; continue;
+            }
+            if (drill.State == "Apuntando" || drill.State == "Retrocediendo")
             {
                 dodge = Vector3.zero;
                 var away = toPlayer.sqrMagnitude > .01f ? toPlayer.normalized : (p - arena.center).normalized;
-                var spot = drill.transform.position + away * 30; var fromCenter = spot - arena.center; fromCenter.y = 0;
+                var spot = drill.transform.position + away * 60; var fromCenter = spot - arena.center; fromCenter.y = 0;
                 spot = arena.center + Vector3.ClampMagnitude(fromCenter, arena.radius - 2.2f);
                 // El altar de la arena es un obstáculo: no elegir como refugio un punto pegado a él.
                 var altarFlat = new Vector3(arena.altar.position.x, spot.y, arena.altar.position.z);
@@ -152,22 +187,25 @@ public sealed class N6PlayChecks : M01RouteRunner
             }
             bool threat = drill.State == "Embistiendo";
             if (!threat) dodge = Vector3.zero;
-            if (threat && (dodge != Vector3.zero || (along > -1 && Mathf.Abs(lateral) < 2.6f)))
+            if (threat && (dodge != Vector3.zero || (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + 1.4f)))
             {
                 // Una sola dirección por embestida: perpendicular al taladro y hacia el centro de la arena.
                 if (dodge == Vector3.zero) { var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0; dodge = Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp; }
-                if (Mathf.Abs(lateral) < 3.2f) { MoveTowards(p + dodge * 2f); yield return null; continue; }
+                if (Mathf.Abs(lateral) < drill.halfWidth + 2.2f) { MoveTowards(p + dodge * 2f); yield return null; continue; }
                 Keys(); yield return null; continue;
             }
+            // Durante la embestida no se recoge nada: quedarse fuera de su camino.
+            if (threat) { Keys(); yield return null; continue; }
             // Recoger ofrendas de arena cercanas.
             var offering = FindObjectsByType<M01ArenaOffering>(FindObjectsSortMode.None).OrderBy(o => Vector3.Distance(o.transform.position, p)).FirstOrDefault();
-            if (offering && Vector3.Distance(offering.to, p) < 6) { MoveTowards(offering.to); yield return null; continue; }
+            if (offering && Vector3.Distance(offering.to, p) < 8) { MoveTowards(offering.to); yield return null; continue; }
             Keys(); yield return null;
         }
         Keys();
         Check("El taladro se atascó y bajaron resistencias", sawStuck);
         Note("Entrega en el altar de la arena observada: " + sawDelivery + " · fase alcanzada: " + arena.Phase + " · efecto: " + arena.Effect);
     }
+
 
     void MoveTowards(Vector3 target)
     {
@@ -201,15 +239,40 @@ public sealed class N6PlayChecks : M01RouteRunner
     {
         CompleteBefore(6);
         yield return EnterFromMap(6); if (SceneId != "N06S01") yield break;
+        yield return Converse();
+        var follower = FindAnyObjectByType<M01Follower>();
+        Check("Platicio está en la entrada del corredor y dio su instrucción (N6A.00)", follower && Data.events.Contains("N6.INTRO"));
         yield return Capture("01_Corredor");
         yield return Walk(10.6f, -1.2f, false, 16);
         Check("Voces de los atrapados como subtítulos sin detener al jugador", !Dialogue.IsOpen);
-        yield return Tap(Key.E); yield return SpeakUntil("N06S02");
+        float gap = follower ? Vector3.Distance(follower.transform.position, Player.transform.position) : 99;
+        Check($"Platicio te sigue por el corredor (a {gap:F1} m al llegar a la puerta)", gap < 3.2f);
+        var door = FindAnyObjectByType<M01RescueDoor>();
+        Check("Tres mineros esperan detrás de la puerta, fuera de la vista", door && door.miners.Length == 3 && door.miners.All(m => m.position.z > 1.2f));
+        yield return Tap(Key.E);
+        bool minersOut = false, tipSeen = false, minersGone = false; float rescueEnd = Now + 60;
+        while (SceneId == "N06S01" && Now < rescueEnd)
+        {
+            if (door) { minersOut |= door.miners.All(m => !m || m.position.z < 0); tipSeen |= door.drillTip && door.drillTip.gameObject.activeSelf; minersGone |= door.miners.All(m => !m || !m.gameObject.activeSelf); }
+            if (tipSeen && !shotTip) { shotTip = true; StartCoroutine(Capture("01b_Irrupcion")); }
+            if (Dialogue && Dialogue.IsOpen) yield return Tap(Key.E); else yield return null;
+        }
+        Check("Rescate: los mineros salen de la puerta (E30)", minersOut);
+        Check("La punta del taladro atraviesa la pared del corredor", tipSeen);
+        Check("Los mineros huyen y desaparecen al salir de cuadro (E30)", minersGone);
         yield return Arrival("N06S02"); if (SceneId != "N06S02") yield break;
         yield return Speak();
         Check("Presentación y explicaciones N6A.13–15", !Dialogue.IsOpen && FindAnyObjectByType<M01BossArena>().Phase == 1);
         Check("Guardado bloqueado durante el jefe", !M01Save.Allowed);
         yield return Capture("02_Arena_fase1");
+        {
+            var ar = FindAnyObjectByType<M01BossArena>(); var dr = ar.drill;
+            Check($"Arena de radio 25 y grupos 5, 7 y 10 (radio de juego {ar.radius:F1}; grupos {string.Join(", ", ar.groupSizes)})", ar.radius > 23.5f && ar.groupSizes.SequenceEqual(new[] { 5, 7, 10 }));
+            Check($"PerforAudora × 12: {dr.frontReach + dr.backReach:F1} m de largo y {dr.halfWidth * 2:F1} m de ancho", dr.frontReach + dr.backReach > 13 && dr.halfWidth * 2 > 4.4f);
+            Check("La punta del taladro es una pieza propia que puede girar", dr.tip);
+            Check("El pasillo de la vagoneta está cerrado durante la pelea", !FindAnyObjectByType<M01Ending>().PassageOpen && !FindAnyObjectByType<M01Ending>().cart.activeSelf);
+            StartCoroutine(WatchDrill(dr));
+        }
         if (ArenaMode) yield return AltarChecks();
         yield return Battle(420);
         if (ArenaMode) Check("Perjuicio observado y eliminado con una entrega", !holdForDebuff && !debuffDelivery);
@@ -222,6 +285,8 @@ public sealed class N6PlayChecks : M01RouteRunner
             yield break;
         }
         Check("Victoria contra PerforAudora tras tres grupos", arena.Won && Data.events.Contains("N6.VICTORIA"));
+        Check($"La punta gira al embestir (máximo {maxTipSpeed:F1} vueltas/s)", maxTipSpeed > 5f);
+        Check($"El modelo mira hacia donde avanza durante toda la pelea, también tras golpes y atascos (peor coseno {worstFacing:F2} en {facingSamples} muestras)", facingSamples > 50 && worstFacing > .95f);
         yield return Capture("03_Victoria");
         // Won se marca al inicio de la explosión; la pieza se coloca 1,2 s después (M01Ending.Begin). Esperar a que exista.
         var ending = FindAnyObjectByType<M01Ending>();
@@ -230,15 +295,27 @@ public sealed class N6PlayChecks : M01RouteRunner
         yield return Walk(ending.piece.transform.position.x, ending.piece.transform.position.z - 1.2f);
         yield return Tap(Key.E); yield return Speak(); yield return Speak();
         Check("Pieza dorada registrada como objeto clave una sola vez", Data.events.Contains("KEY.PIEZA"));
-        float t = Now + 20; while (ending.Step != "Vagoneta" && Now < t) { yield return Speak(); yield return null; }
-        Check("Capitán, Platicio se une al equipo y la vagoneta aparece", Data.members[1].unlocked && Data.events.Contains("FIN.CONVERSACION") && ending.cart.activeSelf);
+        float t = Now + 60; bool sawWorld = false; float captainGap = 99;
+        while (ending.Step != "Vagoneta" && Now < t)
+        {
+            if (ending.captain.activeSelf && captainGap > 50) captainGap = Vector3.Distance(ending.captain.transform.position, Player.transform.position);
+            if (M01KeyItemCelebration.Playing) { sawWorld |= Data.events.Contains("FIN.CONVERSACION"); yield return new WaitForSecondsRealtime(1.2f); yield return Tap(Key.E); continue; }
+            if (Dialogue.IsOpen) { yield return Tap(Key.E); continue; }
+            yield return null;
+        }
+        Check($"Tras el corte a negro el capitán aparece al lado del jugador (a {captainGap:F1} m)", captainGap < 3f);
+        Check("Platicio se une al equipo tras el minero de la vagoneta (FIN.17B)", Data.members[1].unlocked && Data.events.Contains("FIN.CONVERSACION"));
+        Check("Celebración «¡Mundo completado!»", sawWorld);
+        Check("Se abre el pasillo de la vagoneta: pared retirada, luces y vagoneta visible", ending.PassageOpen && ending.cart.activeSelf && ending.passageWall.All(w => !w || !w.activeSelf) && Data.events.Contains("N6.PASILLO"));
         yield return Capture("04_Cierre_capitan");
         yield return Tap(Key.Escape); yield return new WaitForSecondsRealtime(.3f);
         for (int i = 0; i < 3; i++) yield return Tap(Key.DownArrow);
         yield return Tap(Key.E); yield return new WaitForSecondsRealtime(.5f);
         Check("Cambiar personaje desde el menú: Platicio activo", Data.activeMember == 1);
-        yield return Walk(ending.cart.transform.position.x - 1.2f, ending.cart.transform.position.z);
-        yield return Tap(Key.E); yield return WaitTyped(); yield return Tap(Key.E);
+        yield return Walk(22, ending.cart.transform.position.z);
+        yield return Walk(ending.cart.transform.position.x - 1.4f, ending.cart.transform.position.z);
+        yield return Capture("04b_Pasillo_vagoneta");
+        yield return Tap(Key.E);
         t = Now + 12; while (ending.Step != "Continúa" && Now < t) yield return null;
         Check("Viaje en vagoneta y pantalla Continuará", ending.Step == "Continúa" && Data.worldClosed);
         yield return Capture("05_Continuara");

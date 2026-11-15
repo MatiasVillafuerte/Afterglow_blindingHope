@@ -41,6 +41,9 @@ namespace Afterglow.M01
         const string LevelToken = "#NIVEL_COMPLETADO";
         /// <summary>E06: «Nivel completado». Pose de victoria del personaje activo con los rayos de objeto clave; queda congelado hasta pulsar E.</summary>
         public static void LevelComplete() { if (!instance) Install(); instance.pending.Enqueue(LevelToken); if (!Playing) instance.StartCoroutine(instance.Run()); Playing = true; }
+        const string WorldToken = "#MUNDO_COMPLETADO";
+        /// <summary>N6 v2 (16 nov): la misma celebración al terminar el Mundo 1, con el texto «¡Mundo completado!».</summary>
+        public static void WorldComplete() { if (!instance) Install(); instance.pending.Enqueue(WorldToken); if (!Playing) instance.StartCoroutine(instance.Run()); Playing = true; }
         public static int LevelsShown { get; private set; }
 
         IEnumerator Run()
@@ -81,9 +84,9 @@ namespace Afterglow.M01
             var focus = player.transform.position + Vector3.up * (headTop + .1f);
             var closePosition = focus - startRotation * Vector3.forward * 6.2f;
 
-            bool level = name == LevelToken; float size = level ? 3.4f : 1;
+            bool level = name == LevelToken || name == WorldToken; float size = level ? 3.4f : 1;
             var item = BuildItem(player, name, headTop);
-            var banner = BuildBanner(level ? null : name);
+            var banner = BuildBanner(level ? (name == WorldToken ? WorldToken : null) : name);
             if (level)
             {
                 // Rayos grandes detrás del personaje en lugar de un icono sobre la cabeza.
@@ -181,8 +184,8 @@ namespace Afterglow.M01
             var label = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI));
             label.transform.SetParent(panel.transform, false);
             var text = label.GetComponent<TextMeshProUGUI>();
-            bool level = name == null;
-            text.text = level ? "<color=#FFC94F><b>¡Nivel completado!</b></color>\n<size=55%>[E] Continuar</size>" : "Conseguiste <color=#FFC94F><b>" + name + "</b></color>"; text.fontSize = level ? 66 : 46; text.alignment = TextAlignmentOptions.Center; text.color = new Color(.97f, .95f, .9f);
+            bool level = name == null || name == WorldToken;
+            text.text = level ? "<color=#FFC94F><b>" + (name == WorldToken ? "¡Mundo completado!" : "¡Nivel completado!") + "</b></color>\n<size=55%>[E] Continuar</size>" : "Conseguiste <color=#FFC94F><b>" + name + "</b></color>"; text.fontSize = level ? 66 : 46; text.alignment = TextAlignmentOptions.Center; text.color = new Color(.97f, .95f, .9f);
             text.textWrappingMode = TextWrappingModes.NoWrap; text.raycastTarget = false;
             var l = (RectTransform)label.transform; l.anchorMin = Vector2.zero; l.anchorMax = Vector2.one; l.offsetMin = l.offsetMax = Vector2.zero;
             text.ForceMeshUpdate();

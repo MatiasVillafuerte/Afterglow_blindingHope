@@ -7,7 +7,8 @@ using UnityEngine.InputSystem;
 namespace Afterglow.M01
 {
     /// <summary>
-    /// Batalla contra PerforAudora (GDD 9). Tres grupos de resistencias montadas (2, 3 y 4, con 3 de vida): bajan solo cuando
+    /// Batalla contra PerforAudora (GDD 9; N6 v2, 16 nov: arena r 25 y grupos de 5, 7 y 10). Tres grupos de resistencias
+    /// montadas (con 3 de vida): bajan solo cuando
     /// el taladro se atasca y conservan su daño entre atascos. Eliminar el tercer grupo vence al taladro. Piedras con aviso
     /// durante toda la pelea (más en los atascos). Platicio lanza ofrendas de arena; el altar de la arena procesa 5:
     /// neutral → mejora del Tío 15 s; con perjuicio → lo elimina; con mejora activa → rechaza sin consumir.
@@ -19,12 +20,15 @@ namespace Afterglow.M01
         public static bool SkipIntro;
         public M01Dialogue dialogue; public M01BossDrill drill; public Transform altar, sonLedge; public M01Ending ending;
         public GameObject resistancePrefab; public Material warnMaterial, rockMaterial, offeringMaterial, lootMaterial;
-        public Vector3 center; public float radius = 9.4f;
+        public Vector3 center; public float radius = 24.6f;
+        /// <summary>N6 v2 (E32): resistencias por fase.</summary>
+        public int[] groupSizes = { 5, 7, 10 };
+        /// <summary>Con la arena de radio 25, piedras y ofrendas caen cerca del jugador (no en cualquier punto de la arena).</summary>
+        public float nearPlayer = 10f;
         public int Phase { get; private set; }
         public int ArenaOfferings { get; private set; }
         public string Effect { get; private set; } = "Neutral";
         public bool Won { get; private set; }
-        static readonly int[] GroupSize = { 2, 3, 4 };
         readonly List<int> group = new List<int>(); readonly List<AfterglowEnemy> exposed = new List<AfterglowEnemy>();
         readonly HashSet<string> said = new HashSet<string>();
         float nextRock, nextThrow, buffUntil, deadline; bool fighting, clockActive, deathMarked; string buffKind;
@@ -68,7 +72,7 @@ namespace Afterglow.M01
 
         void StartPhase(int phase)
         {
-            Phase = phase; group.Clear(); for (int i = 0; i < GroupSize[phase - 1]; i++) group.Add(3);
+            Phase = phase; group.Clear(); for (int i = 0; i < groupSizes[phase - 1]; i++) group.Add(3);
             fighting = true; drill.Begin(phase); RefreshMounted();
             clockActive = phase >= 2; deadline = Time.time + 40;
             nextRock = Time.time + 2; nextThrow = Time.time + 1.5f;
@@ -83,7 +87,10 @@ namespace Afterglow.M01
             {
                 if (group[i] <= 0) continue;
                 float s = Phase == 3 ? (i % 2 == 0 ? 1 : -1) : side;
-                var pos = drill.transform.position + right * s * 1.7f + drill.transform.forward * (-.8f + i * .7f); pos.y = center.y + .05f;
+                // A los lados del cuerpo (medio ancho + 1,3 m), repartidas a lo largo del lomo.
+                int slot = Phase == 3 ? i / 2 : i, slots = Phase == 3 ? (group.Count + 1) / 2 : group.Count;
+                float along = Mathf.Lerp(-drill.backReach + 1.5f, drill.frontReach - 3.5f, slots > 1 ? slot / (slots - 1f) : .5f);
+                var pos = drill.transform.position + right * s * (drill.halfWidth + 1.3f) + drill.transform.forward * along; pos.y = center.y + .05f;
                 var go = Instantiate(resistancePrefab, pos, Quaternion.identity); go.name = "N6.RESISTENCIA." + Phase + "." + i;
                 var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.stationary = true; e.noReward = true;
                 StartCoroutine(SetHealth(e, group[i])); exposed.Add(e);
@@ -127,7 +134,7 @@ namespace Afterglow.M01
                 bool stuck = drill.State == "Atascado"; nextRock = Time.time + (stuck ? Random.Range(.9f, 1.4f) : Random.Range(2.4f, 3.8f));
                 for (int tries = 0; tries < 8; tries++)
                 {
-                    var p = center + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(0, radius - 1.5f);
+                    var p = NearPlayer(radius - 1.5f);
                     if (Vector3.Distance(Flat(p), Flat(altar.position)) < 2.6f) continue;
                     M01FallingRock.Spawn(new Vector3(p.x, center.y, p.z), Random.value < .3f, warnMaterial, rockMaterial); break;
                 }
@@ -141,7 +148,7 @@ namespace Afterglow.M01
                     var go = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(go.GetComponent<Collider>()); go.name = "Ofrenda de arena"; go.transform.localScale = Vector3.one * .34f;
                     go.GetComponent<MeshRenderer>().sharedMaterial = offeringMaterial;
                     var o = go.AddComponent<M01ArenaOffering>(); o.arena = this; o.from = sonLedge.position; M01Offerings.Dress(go, M01Offerings.RandomKind(), .5f);
-                    var target = center + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(1.5f, radius - 2f); target.y = center.y + .35f; o.to = target;
+                    var target = NearPlayer(radius - 2f); target.y = center.y + .35f; o.to = target;
                 }
             }
             // Mejora con duración; plazo del Tío en fases 2 y 3 (no visible en el HUD).
@@ -151,6 +158,14 @@ namespace Afterglow.M01
         }
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+
+        /// <summary>Punto al azar a menos de «nearPlayer» m del jugador, dentro del radio indicado de la arena.</summary>
+        Vector3 NearPlayer(float limit)
+        {
+            var p = Flat(player.transform.position) + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(1f, nearPlayer);
+            var d = p - Flat(center); if (d.magnitude > limit) p = Flat(center) + d.normalized * limit;
+            p.y = center.y; return p;
+        }
 
         public void CollectOffering() { ArenaOfferings++; M01Toast.Message("Ofrenda de arena · " + ArenaOfferings, 1.6f); }
 

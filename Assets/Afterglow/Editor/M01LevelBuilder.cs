@@ -105,7 +105,7 @@ namespace Afterglow.M01.EditorTools
             // Cámara aprobada: solo se ajustan los límites de encuadre a la sala.
             var cam = Object.FindAnyObjectByType<AfterglowCamera>(); var c = room["camera"];
             if ((bool?)c["side"] ?? false) { cam.followDepth = false; cam.minX = (float)c["minX"]; cam.maxX = (float)c["maxX"]; if (c["offset"] != null) cam.offset = V(c["offset"]); }
-            else { cam.followDepth = true; cam.focusX = new Vector2((float)c["focusX"][0], (float)c["focusX"][1]); cam.focusZ = new Vector2((float)c["focusZ"][0], (float)c["focusZ"][1]); cam.depthBlend = new Vector2((float)c["depthBlend"][0], (float)c["depthBlend"][1]); }
+            else { cam.followDepth = true; if (c["distance"] != null) cam.distance = new Vector2((float)c["distance"][0], (float)c["distance"][1]); if (c["pitch"] != null) cam.pitch = new Vector2((float)c["pitch"][0], (float)c["pitch"][1]); cam.focusX = new Vector2((float)c["focusX"][0], (float)c["focusX"][1]); cam.focusZ = new Vector2((float)c["focusZ"][0], (float)c["focusZ"][1]); cam.depthBlend = new Vector2((float)c["depthBlend"][0], (float)c["depthBlend"][1]); }
 
             // Jugador y entradas seguras.
             var entry = V(room["entry"]); player.transform.position = entry;
@@ -481,6 +481,7 @@ namespace Afterglow.M01.EditorTools
                     var sp = go.AddComponent<M01StoryPoint>(); sp.dialogue = dialogue; sp.eventId = (string)n["event"]; sp.lineIds = lines; sp.automatic = (bool?)n["automatic"] ?? false; sp.radius = (float?)n["radius"] ?? 2.4f; sp.giftLevel = (string)n["gift"];
                     // E19 (10 nov): las instrucciones de Platicio empiezan al entrar en la sala, sin esperar a que el jugador se acerque.
                     if ((string)n["id"] == "PLATICIO" && sp.automatic) sp.radius = 80;
+                    if ((bool?)n["follow"] ?? false) go.AddComponent<M01Follower>(); // N6 v2 (E31): te sigue por el corredor
                     // E25: un punto oculto (marca del equipo) solo habla la primera vez; no se repite con E.
                     if (!((bool?)n["hidden"] ?? false)) { var talk = go.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { lines.Last() }; talk.radius = 2.2f; }
                 }
@@ -511,13 +512,51 @@ namespace Afterglow.M01.EditorTools
             }
 
             if ((bool?)room["ride"] ?? false) BuildRideLanes(room, stage.transform, player, Piece); // 15 nov (N5 v3): el recorrido de una sola vía se retiró
-            if (room["arena"] != null) BuildBoss(room, stage.transform, player, dialogue, enemyPrefab, lootMat);
+            if (room["arena"] != null) BuildBoss(room, stage.transform, player, dialogue, enemyPrefab, lootMat, Piece);
             if (room["props"]?["rescueDoor"] != null) { var rd = new GameObject("Puerta de los atrapados").AddComponent<M01RescueDoor>(); rd.transform.SetParent(stage.transform, false); rd.transform.position = V(room["props"]["rescueDoor"]) + new Vector3(0, 0, -.8f); rd.dialogue = dialogue; Label("Puerta de los atrapados  [E]", V(room["props"]["rescueDoor"]) + Vector3.up * 3.2f); }
+            if (room["props"]?["rescueMiners"] != null)
+            {
+                // N6 v2 (E30): mineros detrás de la puerta (fuera de la vista) que salen al abrirla y huyen; punta del taladro en la pared.
+                var rd2 = Object.FindAnyObjectByType<M01RescueDoor>(); var pr = room["props"];
+                var ms = new List<Transform>(); var outs = new List<Vector3>();
+                foreach (var mm in pr["rescueMiners"]) { var go = new GameObject((string)mm[3]).AddComponent<SpriteRenderer>(); go.transform.SetParent(stage.transform, false); go.transform.position = new Vector3((float)mm[0], (float)mm[1], (float)mm[2]); go.sprite = Actor("Actor_Minero"); ms.Add(go.transform); }
+                foreach (var oo in pr["rescueOut"]) outs.Add(V(oo));
+                rd2.miners = ms.ToArray(); rd2.minersOut = outs.ToArray(); rd2.breach = V(pr["breach"]);
+                var tipHolder = new GameObject("Punta del taladro en la pared").transform; tipHolder.SetParent(stage.transform, false); tipHolder.rotation = Quaternion.LookRotation(Vector3.back);
+                var tipModel = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Bosses/Mundo 1 - PerforAudora/PerforAudora_Corregido.fbx")); tipModel.transform.SetParent(tipHolder, false);
+                PrefabUtility.UnpackPrefabInstance(tipModel, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                tipModel.transform.localScale = Vector3.one * 4; tipModel.transform.localRotation = Quaternion.Euler(0, -90, 0); // eje largo X del FBX → +Z del soporte (hacia la cámara)
+                var tb = tipModel.GetComponentInChildren<MeshRenderer>().bounds; tipModel.transform.position += tipHolder.position - tb.center;
+                var dm = AssetDatabase.LoadAssetAtPath<Material>(Modelado + "PerforAudora.mat"); foreach (var r in tipModel.GetComponentsInChildren<MeshRenderer>()) if (dm) r.sharedMaterial = dm;
+                rd2.drillTip = tipHolder;
+            }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             return id + ": montado (" + layout["boxes"].Count() + " colliders, " + (room["doors"]?.Count() ?? 0) + " puertas, " + (room["enemies"]?.Count() ?? 0) + " enemigos, " + (room["npcs"]?.Count() ?? 0) + " personajes).";
         }
 
-        static void BuildBoss(JObject room, Transform stage, AfterglowPlayer player, M01Dialogue dialogue, GameObject enemyPrefab, Material lootMat)
+        /// <summary>N6 v2: separa la malla del taladro en cuerpo y punta (triángulos con los tres vértices en x ≥ corte).</summary>
+        static void SplitMesh(Mesh src, float cut, out Mesh body, out Mesh tip)
+        {
+            var v = src.vertices; var t = src.triangles; var bt = new List<int>(); var tt = new List<int>();
+            for (int i = 0; i < t.Length; i += 3) (v[t[i]].x >= cut && v[t[i + 1]].x >= cut && v[t[i + 2]].x >= cut ? tt : bt).AddRange(new[] { t[i], t[i + 1], t[i + 2] });
+            body = Sub(src, bt, src.name + "_Cuerpo"); tip = Sub(src, tt, src.name + "_Punta");
+        }
+        static Mesh Sub(Mesh src, List<int> tris, string name)
+        {
+            var map = new Dictionary<int, int>(); var v = src.vertices; var n = src.normals; var uv = src.uv; var tg = src.tangents; var col = src.colors;
+            var nv = new List<Vector3>(); var nn = new List<Vector3>(); var nuv = new List<Vector2>(); var ntg = new List<Vector4>(); var ncol = new List<Color>(); var nt = new int[tris.Count];
+            for (int i = 0; i < tris.Count; i++)
+            {
+                int o = tris[i];
+                if (!map.TryGetValue(o, out int k)) { k = nv.Count; map[o] = k; nv.Add(v[o]); if (n.Length > 0) nn.Add(n[o]); if (uv.Length > 0) nuv.Add(uv[o]); if (tg.Length > 0) ntg.Add(tg[o]); if (col.Length > 0) ncol.Add(col[o]); }
+                nt[i] = k;
+            }
+            var m = new Mesh { name = name, indexFormat = nv.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
+            m.SetVertices(nv); if (nn.Count > 0) m.SetNormals(nn); if (nuv.Count > 0) m.SetUVs(0, nuv); if (ntg.Count > 0) m.SetTangents(ntg); if (ncol.Count > 0) m.SetColors(ncol);
+            m.SetTriangles(nt, 0); m.RecalculateBounds(); return m;
+        }
+
+        static void BuildBoss(JObject room, Transform stage, AfterglowPlayer player, M01Dialogue dialogue, GameObject enemyPrefab, Material lootMat, Func<string, Transform> exportPiece)
         {
             var a = room["arena"]; var center = V(a["center"]); float radius = (float)a["radius"];
             TextMeshPro Label(string text, Vector3 p)
@@ -527,16 +566,38 @@ namespace Afterglow.M01.EditorTools
                 t.rectTransform.sizeDelta = new Vector2(8, 1.2f); t.gameObject.AddComponent<M01WorldHint>(); return t;
             }
             // Suelo y pared circular continua (colliders); el visual viene del FBX de la arena.
+            // N6 v2 (16 nov): radio 25; el tramo de pared del pasillo de la vagoneta (este) se retira al abrirlo en el cierre.
             var floor = new GameObject("Suelo de la arena").AddComponent<BoxCollider>(); floor.transform.SetParent(stage, false); floor.transform.position = center + Vector3.down * 1.5f; floor.size = new Vector3(radius * 2 + 4, 3, radius * 2 + 4);
-            for (int i = 0; i < 40; i++)
+            var pa = a["passage"]; float pz0 = pa != null ? (float)pa["z"][0] : 0, pz1 = pa != null ? (float)pa["z"][1] : 0;
+            var passageWall = new List<GameObject>();
+            int wallCount = Mathf.Max(40, Mathf.CeilToInt(2 * Mathf.PI * radius / 1.6f));
+            for (int i = 0; i < wallCount; i++)
             {
-                float ang = i / 40f * Mathf.PI * 2; var w = new GameObject("Pared " + i).AddComponent<BoxCollider>(); w.transform.SetParent(stage, false);
+                float ang = i / (float)wallCount * Mathf.PI * 2; var w = new GameObject("Pared " + i).AddComponent<BoxCollider>(); w.transform.SetParent(stage, false);
                 w.transform.position = center + new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang)) * (radius + .3f) + Vector3.up * 2; w.transform.rotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(ang), 0, Mathf.Sin(ang))); w.size = new Vector3(1.8f, 4.5f, .6f);
+                float wz = Mathf.Sin(ang) * radius; if (pa != null && Mathf.Cos(ang) > 0 && wz >= pz0 - .8f && wz <= pz1 + .8f) { w.name = "Pared del pasillo " + i; passageWall.Add(w.gameObject); }
             }
-            // PerforAudora: FBX corregido, escala ×4, punta hacia +Z del pivote.
+            GameObject passageLights = null;
+            if (pa != null)
+            {
+                float px0 = (float)pa["x"][0], px1 = (float)pa["x"][1];
+                var pass = new GameObject("Pasillo de la vagoneta").transform; pass.SetParent(stage, false);
+                void Box(string n, Vector3 c, Vector3 s) { var b = new GameObject(n).AddComponent<BoxCollider>(); b.transform.SetParent(pass, false); b.transform.position = c; b.size = s; }
+                Box("Suelo del pasillo", new Vector3((px0 - 1.5f + px1) / 2, -1.5f, (pz0 + pz1) / 2), new Vector3(px1 - px0 + 1.5f, 3, pz1 - pz0));
+                Box("Pared norte del pasillo", new Vector3((px0 + px1) / 2, 2.2f, pz1 + .5f), new Vector3(px1 - px0 + 2, 4.5f, 1));
+                Box("Pared sur del pasillo", new Vector3((px0 + px1) / 2, 2.2f, pz0 - .5f), new Vector3(px1 - px0 + 2, 4.5f, 1));
+                Box("Fondo del pasillo", new Vector3(px1 + .6f, 2.2f, (pz0 + pz1) / 2), new Vector3(1.2f, 4.5f, pz1 - pz0 + 2));
+                passageLights = new GameObject("Luces del pasillo"); passageLights.transform.SetParent(pass, false);
+                foreach (float lx in new[] { px0 + 3, px0 + 8, px1 - 2 })
+                { var l = new GameObject("Luz del pasillo").AddComponent<Light>(); l.transform.SetParent(passageLights.transform, false); l.transform.position = new Vector3(lx, 3.2f, (pz0 + pz1) / 2); l.type = LightType.Point; l.range = 9; l.intensity = 2.2f; l.color = new Color(1f, .78f, .5f); }
+                var visualWall = exportPiece("PasilloPared"); if (visualWall) passageWall.Add(visualWall.gameObject);
+            }
+            // PerforAudora (N6 v2): × 12 del FBX corregido (13,9 × 5,1 × 5,4 m), punta separada que gira sobre el eje largo.
+            float drillScale = (float?)a["drillScale"] ?? 4f, tipCut = (float?)a["tipCut"] ?? .29f;
             var drillRoot = new GameObject("PerforAudora"); drillRoot.transform.SetParent(stage, false); drillRoot.transform.position = V(a["drill"]);
             var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Bosses/Mundo 1 - PerforAudora/PerforAudora_Corregido.fbx");
             var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset); model.transform.SetParent(drillRoot.transform, false);
+            PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
             var mf = model.GetComponentInChildren<MeshFilter>(); var verts = mf.sharedMesh.vertices; var b = mf.sharedMesh.bounds;
             // La punta es el extremo del eje largo con menor sección.
             int axis = b.size.x >= b.size.y && b.size.x >= b.size.z ? 0 : b.size.y >= b.size.z ? 1 : 2;
@@ -544,18 +605,43 @@ namespace Afterglow.M01.EditorTools
             float spreadLo = 0, spreadHi = 0; foreach (var v in verts) { var o = v - b.center; o[axis] = 0; if (v[axis] < lo + (hi - lo) * .08f) spreadLo = Mathf.Max(spreadLo, o.magnitude); if (v[axis] > hi - (hi - lo) * .08f) spreadHi = Mathf.Max(spreadHi, o.magnitude); }
             var tipLocal = Vector3.zero; tipLocal[axis] = spreadLo < spreadHi ? -1 : 1;
             var tipWorld = mf.transform.TransformDirection(tipLocal); tipWorld.y = 0;
-            model.transform.localScale = Vector3.one * 4f;
+            model.transform.localScale = Vector3.one * drillScale;
             model.transform.localRotation = Quaternion.FromToRotation(tipWorld.normalized, Vector3.forward) * model.transform.localRotation;
-            var bounds = model.GetComponentInChildren<MeshRenderer>().bounds; model.transform.position += new Vector3(drillRoot.transform.position.x - bounds.center.x, drillRoot.transform.position.y - bounds.min.y + .1f, drillRoot.transform.position.z - bounds.center.z);
+            // Punta separada: triángulos con los tres vértices más allá del corte (espacio de la malla, eje largo X).
+            Transform tipPivot = null;
+            if (axis == 0 && tipLocal.x > 0)
+            {
+                SplitMesh(mf.sharedMesh, tipCut, out var bodyMesh, out var tipMesh);
+                string dir = Modelado + "Nivel6/"; Directory.CreateDirectory(dir);
+                foreach (var (m, n) in new[] { (bodyMesh, "PerforAudora_Cuerpo"), (tipMesh, "PerforAudora_Punta") }) { AssetDatabase.DeleteAsset(dir + n + ".asset"); AssetDatabase.CreateAsset(m, dir + n + ".asset"); }
+                mf.sharedMesh = bodyMesh;
+                tipPivot = new GameObject("Punta (gira)").transform; tipPivot.SetParent(mf.transform, false); tipPivot.localPosition = new Vector3(tipCut, b.center.y, b.center.z);
+                var tipGo = new GameObject("Malla de la punta", typeof(MeshFilter), typeof(MeshRenderer)); tipGo.transform.SetParent(tipPivot, false); tipGo.transform.localPosition = -tipPivot.localPosition;
+                tipGo.GetComponent<MeshFilter>().sharedMesh = tipMesh;
+            }
+            Bounds All() { var rs = model.GetComponentsInChildren<MeshRenderer>(); var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); return bb; }
+            var bounds = All(); model.transform.position += new Vector3(drillRoot.transform.position.x - bounds.center.x, drillRoot.transform.position.y - bounds.min.y + .1f, drillRoot.transform.position.z - bounds.center.z);
+            bounds = All();
             var tex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Bosses/Mundo 1 - PerforAudora/PerforAudora_Corregido_Color.png");
             var drillMat = AssetDatabase.LoadAssetAtPath<Material>(Modelado + "PerforAudora.mat");
             if (!drillMat) { drillMat = new Material(Shader.Find("Universal Render Pipeline/Lit")); drillMat.SetTexture("_BaseMap", tex); drillMat.SetFloat("_Smoothness", .55f); drillMat.SetFloat("_Metallic", .5f); AssetDatabase.CreateAsset(drillMat, Modelado + "PerforAudora.mat"); }
             foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial = drillMat;
-            var warning = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.DestroyImmediate(warning.GetComponent<Collider>()); warning.name = "Aviso de embestida"; warning.transform.SetParent(drillRoot.transform, false);
-            warning.transform.localPosition = new Vector3(0, .02f, 4); warning.transform.localScale = new Vector3(1.6f, .01f, 6f); warning.GetComponent<MeshRenderer>().sharedMaterial = Material("Rose");
+            float front = bounds.max.z - drillRoot.transform.position.z, back = drillRoot.transform.position.z - bounds.min.z, half = bounds.extents.x, top = bounds.max.y - drillRoot.transform.position.y;
+            var body = drillRoot.AddComponent<BoxCollider>(); body.center = new Vector3(0, top * .45f, (front - back) / 2); body.size = new Vector3(half * 2 * .92f, top * .9f, (front + back) * .9f);
+            var warning = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.DestroyImmediate(warning.GetComponent<Collider>()); warning.name = "Aviso de embestida"; warning.transform.SetParent(drillRoot.transform, false);
+            warning.transform.localPosition = new Vector3(0, .03f, front + 3); warning.transform.localScale = new Vector3(half * 2, .02f, 6f); warning.GetComponent<MeshRenderer>().sharedMaterial = Material("Rose");
+            // Resistencias montadas apoyadas sobre el lomo: dos filas a lo largo del cuerpo (5, 7 y 10 por fase).
             var mounted = new GameObject("Resistencias montadas").transform; mounted.SetParent(drillRoot.transform, false);
-            for (int i = 0; i < 4; i++) { var s = new GameObject("Resistencia " + i).AddComponent<SpriteRenderer>(); s.transform.SetParent(mounted, false); s.transform.localPosition = new Vector3(-.9f + i * .6f, 2.0f, -.6f); s.sprite = Sprite("Resisworm_1"); s.transform.localScale = Vector3.one * .7f; }
-            var drill = drillRoot.AddComponent<M01BossDrill>(); drill.model = model.transform; drill.warning = warning.transform; drill.arenaCenter = center; drill.arenaRadius = radius - .4f;
+            int maxGroup = a["groups"] != null ? a["groups"].Max(x => (int)x) : 4; float bodyTop = top - .15f;
+            for (int i = 0; i < maxGroup; i++)
+            {
+                var s = new GameObject("Resistencia " + i).AddComponent<SpriteRenderer>(); s.transform.SetParent(mounted, false);
+                int col = i / 2, cols = (maxGroup + 1) / 2; float zz = Mathf.Lerp(-back + 1.6f, front - (drillScale >= 8 ? 5.2f : 1.4f), cols > 1 ? col / (float)(cols - 1) : .5f);
+                s.transform.localPosition = new Vector3(i % 2 == 0 ? -.8f : .8f, bodyTop, zz); s.sprite = Sprite("Resisworm_1"); s.transform.localScale = Vector3.one * (drillScale >= 8 ? 1.0f : .7f);
+            }
+            var toEntry = V(room["entry"]) - V(a["drill"]); toEntry.y = 0; drillRoot.transform.rotation = Quaternion.LookRotation(toEntry.normalized, Vector3.up);
+            var drill = drillRoot.AddComponent<M01BossDrill>(); drill.model = model.transform; drill.tip = tipPivot; drill.tipAxis = Vector3.right; drill.warning = warning.transform; drill.arenaCenter = center; drill.arenaRadius = radius - .4f;
+            drill.frontReach = front; drill.backReach = back; drill.halfWidth = half;
             // Altar de batalla, cornisa de Platicio y cierre.
             var altar = new GameObject("Altar de la arena").transform; altar.SetParent(stage, false); altar.position = V(a["altar"]);
             var altarCol = altar.gameObject.AddComponent<BoxCollider>(); altarCol.center = new Vector3(0, .5f, 0); altarCol.size = new Vector3(1.4f, 1f, 1.4f);
@@ -578,8 +664,11 @@ namespace Afterglow.M01.EditorTools
             var cartLabel = Label("Vagoneta  [E]", V(a["cart"]) + Vector3.up * 2.4f); cartLabel.transform.SetParent(cart, true); ending.cart = cart.gameObject;
             var end = new GameObject("Destino de la vagoneta").transform; end.SetParent(stage, false); end.position = V(a["cartEnd"]); ending.cartPath = end;
             var miner = new GameObject("Minero de la lona").AddComponent<SpriteRenderer>(); miner.transform.SetParent(stage, false); miner.transform.position = V(a["cartMiner"]); miner.sprite = Actor("Actor_Minero");
-            var talk = miner.gameObject.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { "FIN.17" }; var minerLabel = Label("Minero  [E]", V(a["cartMiner"]) + Vector3.up * 2.6f); minerLabel.transform.SetParent(miner.transform, true); ending.cartMiner = miner.gameObject;
+            var talk = miner.gameObject.AddComponent<M01DialoguePoint>(); talk.dialogue = dialogue; talk.lineIds = new[] { "FIN.17B" }; var minerLabel = Label("Minero  [E]", V(a["cartMiner"]) + Vector3.up * 2.6f); minerLabel.transform.SetParent(miner.transform, true); ending.cartMiner = miner.gameObject;
+            // N6 v2: pasillo de la vagoneta, Platicio de la cornisa (baja junto al jugador en el cierre) y grupos 5, 7 y 10.
+            ending.passageWall = passageWall.ToArray(); ending.passageLights = passageLights; ending.platicio = ledge.transform;
             var arena = stage.gameObject.AddComponent<M01BossArena>(); arena.dialogue = dialogue; arena.drill = drill; arena.altar = altar; arena.sonLedge = ledge.transform; arena.ending = ending;
+            if (a["groups"] != null) arena.groupSizes = a["groups"].Select(x => (int)x).ToArray();
             arena.resistancePrefab = enemyPrefab; arena.warnMaterial = Material("Rose"); arena.rockMaterial = Material("Slate"); arena.offeringMaterial = Material("LeafLight"); arena.lootMaterial = lootMat; arena.center = center; arena.radius = radius - 1;
             player.GetComponent<M01PlayerRules>().sonSprite = Actor("Actor_Hijo");
         }
