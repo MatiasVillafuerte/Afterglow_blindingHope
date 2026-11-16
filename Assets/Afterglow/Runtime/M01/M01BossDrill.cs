@@ -26,8 +26,12 @@ namespace Afterglow.M01
         public float TipSpeed { get; private set; }
         public System.Action OnStuck, OnFreed;
         static readonly float[] Speeds = { 6, 7, 8 }, Turn = { 0, 15, 25 };
-        /// <summary>N6 v2: atasco 12, 12 y 13 s (antes 7, 7 y 8): en la arena de radio 25 el taladro se atasca hasta a 25 m del jugador y la mayor parte del atasco se iba en llegar.</summary>
-        public float[] stuckTimes = { 12, 12, 13 };
+        /// <summary>Atasco 7, 7 y 8 s (el diseñador, 16 nov: se mantienen los del GDD).</summary>
+        public float[] stuckTimes = { 7, 7, 8 };
+        /// <summary>16 nov: al liberarse vuelve rodando al centro de la arena y desde ahí apunta (cada embestida empieza en el centro).</summary>
+        public float returnSpeed = 5f;
+        /// <summary>Aviso de la arena: se llama cuando el taladro se libera de un atasco (para los Drillys de las fases 2 y 3).</summary>
+        public System.Action OnReleased;
         public float aimTime = .8f, telegraph = 1.5f, warnSpin = 2.5f, chargeSpin = 6f;
         /// <summary>N6 v2: en la arena grande la embestida dura 4,5–6 s; solo corrige el rumbo los primeros «steerTime» s y luego va recta.
         /// Solo hace daño la parte delantera (punta y anillo, «hurtLength» m desde la punta); los lados del cuerpo solo bloquean.</summary>
@@ -84,7 +88,15 @@ namespace Afterglow.M01
                     break;
                 case "Atascado":
                     Pose(new Vector3(Mathf.Sin(Time.time * 35) * .06f, 0, 0), 0);
-                    if (StateTime > stuckTimes[i]) { Pose(Vector3.zero, 0); OnFreed?.Invoke(); transform.position -= heading * 1.5f; Set("Apuntando"); }
+                    if (StateTime > stuckTimes[i]) { Pose(Vector3.zero, 0); OnFreed?.Invoke(); transform.position -= heading * 1.5f; OnReleased?.Invoke(); Set("Volviendo"); }
+                    break;
+                case "Volviendo":
+                    // Gira hacia el centro y rueda hasta él; después vuelve a apuntar al jugador.
+                    var toCenter = arenaCenter - transform.position; toCenter.y = 0;
+                    if (toCenter.magnitude < .8f || StateTime > 12) { Set("Apuntando"); break; }
+                    heading = Vector3.RotateTowards(heading, toCenter.normalized, 2.5f * Time.deltaTime, 0); Face();
+                    if (Vector3.Angle(heading, toCenter) < 35) transform.position += heading * Mathf.Min(returnSpeed * Time.deltaTime, toCenter.magnitude);
+                    // Al volver no hace daño: solo bloquea con su cuerpo.
                     break;
             }
         }
@@ -107,7 +119,7 @@ namespace Afterglow.M01
 
         void SpinTip()
         {
-            float target = State == "Aviso" ? warnSpin * Mathf.Clamp01(StateTime / telegraph) : State == "Embistiendo" ? chargeSpin : 0;
+            float target = State == "Aviso" ? warnSpin * Mathf.Clamp01(StateTime / telegraph) : State == "Embistiendo" ? chargeSpin : State == "Volviendo" ? 1f : 0;
             float rate = target > TipSpeed ? 3f : 2.5f; // vueltas/s por segundo
             TipSpeed = Mathf.MoveTowards(TipSpeed, target, rate * Time.deltaTime);
             if (!tip) return;

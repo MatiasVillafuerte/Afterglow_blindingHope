@@ -23,8 +23,18 @@ namespace Afterglow.M01
         public Vector3 center; public float radius = 24.6f;
         /// <summary>N6 v2 (E32): resistencias por fase.</summary>
         public int[] groupSizes = { 5, 7, 10 };
-        /// <summary>Con la arena de radio 25, piedras y ofrendas caen cerca del jugador (no en cualquier punto de la arena).</summary>
+        /// <summary>Con la arena grande, piedras y ofrendas caen cerca del jugador (no en cualquier punto de la arena).</summary>
         public float nearPlayer = 10f;
+        /// <summary>16 nov (diseñador): intervalo entre piedras por fase (sin atasco / con atasco) y piedras por tanda.</summary>
+        public Vector2[] rockGap = { new Vector2(2.4f, 3.8f), new Vector2(1.3f, 2.0f), new Vector2(.6f, 1.0f) };
+        public Vector2[] rockGapStuck = { new Vector2(.9f, 1.4f), new Vector2(.7f, 1.1f), new Vector2(.45f, .75f) };
+        public int[] rocksPerWave = { 1, 1, 2 };
+        /// <summary>16 nov (diseñador): Drillys al liberarse el taladro: 0, 2 y 3 por fase, como mucho 6 a la vez.</summary>
+        public int[] drillysOnRelease = { 0, 2, 3 }; public int maxDrillys = 6;
+        public Sprite drillySprite; public Material moundMaterial;
+        readonly List<AfterglowEnemy> drillys = new List<AfterglowEnemy>(); int drillyCount;
+        public int DrillysAlive => drillys.Count(d => d && !d.Defeated);
+        public int DrillysSpawned => drillyCount;
         public int Phase { get; private set; }
         public int ArenaOfferings { get; private set; }
         public string Effect { get; private set; } = "Neutral";
@@ -44,7 +54,7 @@ namespace Afterglow.M01
             M01PlayerRules.ResetTemporary();
             if (Data.events.Contains("N6.VICTORIA")) { drill.gameObject.SetActive(false); ending.Resume(); yield break; }
             M01PlayerRules.SaveBlocked = true;
-            drill.OnStuck = Dismount; drill.OnFreed = Remount;
+            drill.OnStuck = Dismount; drill.OnFreed = Remount; drill.OnReleased = SpawnDrillys;
             yield return null; while (M01Expedition.Transitioning) yield return null;
             if (!SkipIntro)
             {
@@ -91,11 +101,27 @@ namespace Afterglow.M01
                 int slot = Phase == 3 ? i / 2 : i, slots = Phase == 3 ? (group.Count + 1) / 2 : group.Count;
                 float along = Mathf.Lerp(-drill.backReach + 1.5f, drill.frontReach - 3.5f, slots > 1 ? slot / (slots - 1f) : .5f);
                 var pos = drill.transform.position + right * s * (drill.halfWidth + 1.3f) + drill.transform.forward * along; pos.y = center.y + .05f;
+                // 16 nov: con la arena de radio 22 el taladro puede atascarse junto al altar; una resistencia dentro del altar
+                // o de la pared no se puede golpear y la fase no termina. Probar el otro lado y, si no, sacarla del altar.
+                if (!Reachable(pos)) { var other = pos - right * s * 2 * (drill.halfWidth + 1.3f); other.y = pos.y; if (Reachable(other)) pos = other; }
+                pos = Placeable(pos);
                 var go = Instantiate(resistancePrefab, pos, Quaternion.identity); go.name = "N6.RESISTENCIA." + Phase + "." + i;
                 var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.stationary = true; e.noReward = true;
                 StartCoroutine(SetHealth(e, group[i])); exposed.Add(e);
             }
             RefreshMounted();
+        }
+
+        /// <summary>Punto de la arena donde se puede golpear una resistencia: lejos del altar y de la pared.</summary>
+        bool Reachable(Vector3 p) => Vector3.Distance(Flat(p), Flat(altar.position)) > 2.6f && Vector3.Distance(Flat(p), Flat(center)) < radius - 1.2f;
+
+        Vector3 Placeable(Vector3 p)
+        {
+            var off = Flat(p) - Flat(altar.position);
+            if (off.magnitude < 2.6f) { if (off.sqrMagnitude < .01f) off = Flat(center) - Flat(altar.position); p = altar.position + off.normalized * 2.8f; }
+            var fromCenter = Flat(p) - Flat(center);
+            if (fromCenter.magnitude > radius - 1.2f) p = center + fromCenter.normalized * (radius - 1.4f);
+            p.y = center.y + .05f; return p;
         }
 
         IEnumerator SetHealth(AfterglowEnemy e, int hp) { yield return null; int lost = e.maxHealth - hp; if (lost > 0) { var col = e.GetComponent<CharacterController>(); e.RestoreWorldOneState(hp, e.transform.position); } }
@@ -131,13 +157,14 @@ namespace Afterglow.M01
             // Piedras: más frecuentes durante el atasco; lejos del altar.
             if (Time.time >= nextRock)
             {
-                bool stuck = drill.State == "Atascado"; nextRock = Time.time + (stuck ? Random.Range(.9f, 1.4f) : Random.Range(2.4f, 3.8f));
-                for (int tries = 0; tries < 8; tries++)
-                {
-                    var p = NearPlayer(radius - 1.5f);
-                    if (Vector3.Distance(Flat(p), Flat(altar.position)) < 2.6f) continue;
-                    M01FallingRock.Spawn(new Vector3(p.x, center.y, p.z), Random.value < .3f, warnMaterial, rockMaterial); break;
-                }
+                bool stuck = drill.State == "Atascado"; var gap = (stuck ? rockGapStuck : rockGap)[Phase - 1]; nextRock = Time.time + Random.Range(gap.x, gap.y);
+                for (int wave = 0; wave < rocksPerWave[Phase - 1]; wave++)
+                    for (int tries = 0; tries < 8; tries++)
+                    {
+                        var p = NearPlayer(radius - 1.5f);
+                        if (Vector3.Distance(Flat(p), Flat(altar.position)) < 2.6f) continue;
+                        M01FallingRock.Spawn(new Vector3(p.x, center.y, p.z), Random.value < .3f, warnMaterial, rockMaterial); break;
+                    }
             }
             // Ofrendas de arena: cada 2–5 s, máximo 7 en suelo, salvo con mejora activa.
             if (Time.time >= nextThrow)
@@ -191,9 +218,34 @@ namespace Afterglow.M01
 
         void ClearEffect() { Effect = "Neutral"; M01PlayerRules.DamageBonus = 0; M01PlayerRules.SpeedMultiplier = M01PlayerRules.IntervalMultiplier = 1; }
 
+        /// <summary>Fases 2 y 3: al liberarse el taladro salen Drillys lejos del taladro y del jugador (máximo 6 a la vez).</summary>
+        void SpawnDrillys()
+        {
+            int want = drillysOnRelease[Phase - 1]; drillys.RemoveAll(d => !d || d.Defeated);
+            for (int k = 0; k < want && drillys.Count < maxDrillys; k++)
+            {
+                Vector3 p = center;
+                for (int tries = 0; tries < 20; tries++)
+                {
+                    p = center + Quaternion.Euler(0, Random.Range(0, 360f), 0) * Vector3.forward * Random.Range(5f, radius - 3f); p.y = center.y + .05f;
+                    if (Vector3.Distance(Flat(p), Flat(player.transform.position)) > 5f && !drill.Touches(p, 2f) && Vector3.Distance(Flat(p), Flat(altar.position)) > 3f) break;
+                }
+                var go = Instantiate(resistancePrefab, p, Quaternion.identity); go.name = "N6.DRILLY." + (drillyCount++);
+                var figure = go.GetComponentInChildren<M01EnemySprite>(); var body = figure ? figure.body : null; if (figure) Destroy(figure);
+                var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.noReward = true;
+                var dr = go.AddComponent<M01Drilly>(); dr.body = body;
+                if (body) { body.sprite = drillySprite; body.transform.localScale *= .5f; }
+                var mound = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(mound.GetComponent<Collider>()); mound.name = "Montículo"; mound.transform.SetParent(go.transform, false);
+                mound.transform.localPosition = new Vector3(0, .05f, 0); mound.transform.localScale = new Vector3(1.1f, .35f, .9f); if (moundMaterial) mound.GetComponent<MeshRenderer>().sharedMaterial = moundMaterial; dr.mound = mound.transform;
+                drillys.Add(e);
+            }
+            if (want > 0) M01Toast.Message("¡Salen Drillys del suelo!", 2f);
+        }
+
         IEnumerator NextGroup()
         {
             fighting = false; drill.Halt();
+            foreach (var d in drillys) if (d) Destroy(d.gameObject); drillys.Clear();
             foreach (var r in FindObjectsByType<M01FallingRock>(FindObjectsSortMode.None)) Destroy(r.gameObject);
             if (Phase == 3) { yield return Victory(); yield break; }
             M01Toast.Message("Nuevas resistencias suben al taladro", 2.6f);

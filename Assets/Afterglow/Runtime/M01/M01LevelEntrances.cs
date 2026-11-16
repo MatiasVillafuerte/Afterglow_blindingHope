@@ -45,7 +45,7 @@ namespace Afterglow.M01
             { "N05S07", new Vector3(2f, 0.6f, 0f) },
             { "N05S08", new Vector3(-14.988f, 0.05f, 5.128f) },
             { "N06S01", new Vector3(-10f, 0.05f, -2f) },
-            { "N06S02", new Vector3(0f, 0.05f, -18.75f) },
+            { "N06S02", new Vector3(0f, 0.05f, -16.5f) },
         };
     }
 }

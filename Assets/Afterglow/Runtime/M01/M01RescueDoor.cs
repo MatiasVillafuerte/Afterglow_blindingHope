@@ -12,7 +12,7 @@ namespace Afterglow.M01
     /// </summary>
     public sealed class M01RescueDoor : MonoBehaviour
     {
-        public M01Dialogue dialogue; public string arenaScene = "N06S02"; public Vector3 arenaArrival = new Vector3(0, .05f, -18.75f);
+        public M01Dialogue dialogue; public string arenaScene = "N06S02"; public Vector3 arenaArrival = new Vector3(0, .05f, -16.5f);
         public float[] voiceX = { -6, -2, 3 }; public string[] voiceLines = { "N6A.02", "N6A.03", "N6A.04" };
         public Transform[] miners; public Vector3[] minersOut; public Transform drillTip; public Vector3 breach; public float exitX = -14f;
         InputAction interact, skip; bool requested, running; int voice; float skipHeld; AfterglowPlayer player; GameObject skipHint;

@@ -514,6 +514,7 @@ namespace Afterglow.M01.EditorTools
             if ((bool?)room["ride"] ?? false) BuildRideLanes(room, stage.transform, player, Piece); // 15 nov (N5 v3): el recorrido de una sola vía se retiró
             if (room["arena"] != null) BuildBoss(room, stage.transform, player, dialogue, enemyPrefab, lootMat, Piece);
             if (room["props"]?["rescueDoor"] != null) { var rd = new GameObject("Puerta de los atrapados").AddComponent<M01RescueDoor>(); rd.transform.SetParent(stage.transform, false); rd.transform.position = V(room["props"]["rescueDoor"]) + new Vector3(0, 0, -.8f); rd.dialogue = dialogue; Label("Puerta de los atrapados  [E]", V(room["props"]["rescueDoor"]) + Vector3.up * 3.2f); }
+            if (room["props"]?["rescueDoor"] != null) { var arenaRoom = plan["rooms"].FirstOrDefault(r => r["arena"] != null); var rdoor = Object.FindAnyObjectByType<M01RescueDoor>(); if (arenaRoom != null && rdoor) rdoor.arenaArrival = V(arenaRoom["entry"]); }
             if (room["props"]?["rescueMiners"] != null)
             {
                 // N6 v2 (E30): mineros detrás de la puerta (fuera de la vista) que salen al abrirla y huyen; punta del taladro en la pared.
@@ -641,7 +642,7 @@ namespace Afterglow.M01.EditorTools
             }
             var toEntry = V(room["entry"]) - V(a["drill"]); toEntry.y = 0; drillRoot.transform.rotation = Quaternion.LookRotation(toEntry.normalized, Vector3.up);
             var drill = drillRoot.AddComponent<M01BossDrill>(); drill.model = model.transform; drill.tip = tipPivot; drill.tipAxis = Vector3.right; drill.warning = warning.transform; drill.arenaCenter = center; drill.arenaRadius = radius - .4f;
-            drill.frontReach = front; drill.backReach = back; drill.halfWidth = half;
+            drill.frontReach = front; drill.backReach = back; drill.halfWidth = half; drill.hurtLength = (front + back) * .4f; // punta y anillo
             // Altar de batalla, cornisa de Platicio y cierre.
             var altar = new GameObject("Altar de la arena").transform; altar.SetParent(stage, false); altar.position = V(a["altar"]);
             var altarCol = altar.gameObject.AddComponent<BoxCollider>(); altarCol.center = new Vector3(0, .5f, 0); altarCol.size = new Vector3(1.4f, 1f, 1.4f);
@@ -669,6 +670,7 @@ namespace Afterglow.M01.EditorTools
             ending.passageWall = passageWall.ToArray(); ending.passageLights = passageLights; ending.platicio = ledge.transform;
             var arena = stage.gameObject.AddComponent<M01BossArena>(); arena.dialogue = dialogue; arena.drill = drill; arena.altar = altar; arena.sonLedge = ledge.transform; arena.ending = ending;
             if (a["groups"] != null) arena.groupSizes = a["groups"].Select(x => (int)x).ToArray();
+            arena.drillySprite = Sprite("Drilly_0"); arena.moundMaterial = Material("Earth"); // 16 nov: Drillys en las fases 2 y 3
             arena.resistancePrefab = enemyPrefab; arena.warnMaterial = Material("Rose"); arena.rockMaterial = Material("Slate"); arena.offeringMaterial = Material("LeafLight"); arena.lootMaterial = lootMat; arena.center = center; arena.radius = radius - 1;
             player.GetComponent<M01PlayerRules>().sonSprite = Actor("Actor_Hijo");
         }
