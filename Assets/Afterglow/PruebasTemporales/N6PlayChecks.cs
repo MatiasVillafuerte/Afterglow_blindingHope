@@ -205,7 +205,7 @@ public sealed class N6PlayChecks : M01RouteRunner
             // N6 v2: durante el aviso la dirección queda fija (franja roja): basta con salir de lado de la franja.
             if (drill.State == "Aviso")
             {
-                if (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + 5f)
+                if (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + Margin(arena))
                 {
                     var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0;
                     var side = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp);
@@ -239,12 +239,12 @@ public sealed class N6PlayChecks : M01RouteRunner
             }
             bool threat = drill.State == "Embistiendo";
             if (!threat) dodge = Vector3.zero;
-            if (threat && (dodge != Vector3.zero || (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + 4.5f)))
+            if (threat && (dodge != Vector3.zero || (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + Margin(arena) - .5f)))
             {
                 // Una sola dirección por embestida: perpendicular al taladro y hacia el centro de la arena.
                 if (dodge == Vector3.zero) { var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0; dodge = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp); dodge = AwayFromAltar(arena, p, dodge, lateral, drill.halfWidth); }
                 // Seguir apartándose mientras el taladro aún puede corregir el rumbo (primeros 2 s) o esté cerca.
-                if (Mathf.Abs(lateral) < drill.halfWidth + 5f || (drill.StateTime < 2.2f && along > 0)) { MoveTowards(p + dodge * 2f); yield return null; continue; }
+                if (Mathf.Abs(lateral) < drill.halfWidth + Margin(arena) || (drill.StateTime < 2.2f && along > 0)) { MoveTowards(p + dodge * 2f); yield return null; continue; }
                 Keys(); yield return null; continue;
             }
             // Durante la embestida no se recoge nada: quedarse fuera de su camino.
@@ -261,6 +261,8 @@ public sealed class N6PlayChecks : M01RouteRunner
 
 
     static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
+    /// <summary>Distancia lateral de seguridad al esquivar: 5 m en la arena grande, menos en la de radio 11.</summary>
+    static float Margin(M01BossArena arena) => Mathf.Min(5f, arena.radius * .28f);
 
     /// <summary>16 nov: si el altar está a menos de 4,5 m y el lado elegido va hacia él, esquivar por el otro lado
     /// (salvo que ya esté casi fuera de la franja por ese lado). Antes el bot quedaba atrapado entre el altar y la franja.</summary>
@@ -338,8 +340,8 @@ public sealed class N6PlayChecks : M01RouteRunner
         yield return Capture("02_Arena_fase1");
         {
             var ar = FindAnyObjectByType<M01BossArena>(); var dr = ar.drill;
-            Check($"Arena de radio 22 y grupos 5, 7 y 10 (radio de juego {ar.radius:F1}; grupos {string.Join(", ", ar.groupSizes)})", ar.radius > 20.5f && ar.radius < 22 && ar.groupSizes.SequenceEqual(new[] { 5, 7, 10 }));
-            Check($"PerforAudora de 11 m: {dr.frontReach + dr.backReach:F1} m de largo y {dr.halfWidth * 2:F1} m de ancho", Mathf.Abs(dr.frontReach + dr.backReach - 11) < .3f);
+            Check($"Arena de 22 m de diámetro (radio 11) y grupos 5, 7 y 10 (radio de juego {ar.radius:F1}; grupos {string.Join(", ", ar.groupSizes)})", ar.radius > 9.8f && ar.radius <= 11 && ar.groupSizes.SequenceEqual(new[] { 5, 7, 10 }));
+            Check($"PerforAudora de 7 m: {dr.frontReach + dr.backReach:F1} m de largo y {dr.halfWidth * 2:F1} m de ancho", Mathf.Abs(dr.frontReach + dr.backReach - 7) < .3f);
             Check("La punta del taladro es una pieza propia que puede girar", dr.tip);
             Check("El pasillo de la vagoneta está cerrado durante la pelea", !FindAnyObjectByType<M01Ending>().PassageOpen && !FindAnyObjectByType<M01Ending>().cart.activeSelf);
             StartCoroutine(WatchDrill(dr));
@@ -386,7 +388,7 @@ public sealed class N6PlayChecks : M01RouteRunner
         for (int i = 0; i < 3; i++) yield return Tap(Key.DownArrow);
         yield return Tap(Key.E); yield return new WaitForSecondsRealtime(.5f);
         Check("Cambiar personaje desde el menú: Platicio activo", Data.activeMember == 1);
-        yield return Walk(19, ending.cart.transform.position.z);
+        yield return Walk(ending.cart.transform.position.x - 13, ending.cart.transform.position.z);
         yield return Walk(ending.cart.transform.position.x - 1.4f, ending.cart.transform.position.z);
         yield return Capture("04b_Pasillo_vagoneta");
         yield return Tap(Key.E);

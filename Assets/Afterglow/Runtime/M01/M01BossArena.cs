@@ -97,10 +97,13 @@ namespace Afterglow.M01
             {
                 if (group[i] <= 0) continue;
                 float s = Phase == 3 ? (i % 2 == 0 ? 1 : -1) : side;
-                // A los lados del cuerpo (medio ancho + 1,3 m), repartidas a lo largo del lomo.
+                // A los lados del cuerpo (medio ancho + 1,3 m), repartidas a lo largo del lomo. 16 nov: con el taladro de 7 m,
+                // si bajan más de 4 por el mismo lado van en dos filas (la segunda 1,1 m más afuera) para no amontonarse.
                 int slot = Phase == 3 ? i / 2 : i, slots = Phase == 3 ? (group.Count + 1) / 2 : group.Count;
-                float along = Mathf.Lerp(-drill.backReach + 1.5f, drill.frontReach - 3.5f, slots > 1 ? slot / (slots - 1f) : .5f);
-                var pos = drill.transform.position + right * s * (drill.halfWidth + 1.3f) + drill.transform.forward * along; pos.y = center.y + .05f;
+                int rows = slots > 4 ? 2 : 1, row = slot % rows, col = slot / rows, cols = (slots + rows - 1) / rows;
+                float len = drill.frontReach + drill.backReach;
+                float along = Mathf.Lerp(-drill.backReach + .15f * len, drill.frontReach - .3f * len, cols > 1 ? col / (cols - 1f) : .5f);
+                var pos = drill.transform.position + right * s * (drill.halfWidth + 1.3f + row * 1.1f) + drill.transform.forward * along; pos.y = center.y + .05f;
                 // 16 nov: con la arena de radio 22 el taladro puede atascarse junto al altar; una resistencia dentro del altar
                 // o de la pared no se puede golpear y la fase no termina. Probar el otro lado y, si no, sacarla del altar.
                 if (!Reachable(pos)) { var other = pos - right * s * 2 * (drill.halfWidth + 1.3f); other.y = pos.y; if (Reachable(other)) pos = other; }
