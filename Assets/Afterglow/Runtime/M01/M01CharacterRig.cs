@@ -27,19 +27,36 @@ namespace Afterglow.M01
         public Transform faceTarget;
         public string State { get; private set; } = "Idle";
         /// <summary>Raíz que se mueve al pasear: el objeto del personaje con sus componentes y su colisión.</summary>
-        Transform mover; Vector3 home, lastPos; float target = 1, pausedUntil, movingUntil; string playing;
+        Transform mover; Vector3 home, lastPos; float target = 1, pausedUntil, movingUntil; string playing; bool waiting;
         Transform player; M01Dialogue dialogue;
 
         void Start()
         {
             mover = transform.parent ? transform.parent : transform; home = lastPos = mover.position;
             player = FindAnyObjectByType<AfterglowPlayer>()?.transform; dialogue = FindAnyObjectByType<M01Dialogue>();
+            if (pace) paceAxis = FreeAxis();
             Play("Idle");
         }
 
         void Play(string s) { State = s; if (!animator || playing == s) return; playing = s; animator.CrossFadeInFixedTime(s, .12f, 0); }
 
-        public bool Talking => dialogue && dialogue.IsOpen && dialogue.CurrentSpeaker == displayName && NearestNamed() == this;
+        public bool Talking => dialogue && dialogue.IsOpen && SpeakerRig(dialogue.CurrentSpeaker, player ? player.position : mover.position) == this;
+
+        /// <summary>
+        /// Figura que habla para un nombre de hablante: la del mismo nombre más cercana al jugador. 17 nov (diseñador): si
+        /// ninguna se llama así y el hablante es un minero o capataz («Capataz Huanca», «Minero principiante» con una figura de
+        /// otro tipo), habla la figura de minero más cercana al jugador (a menos de 5 m). Antes no gesticulaban (N04S03).
+        /// </summary>
+        public static M01CharacterRig SpeakerRig(string speaker, Vector3 near)
+        {
+            if (string.IsNullOrEmpty(speaker)) return null;
+            var all = FindObjectsByType<M01CharacterRig>().Where(r => r && r.isActiveAndEnabled && !r.GetComponentInParent<AfterglowPlayer>()).ToArray();
+            var named = all.Where(r => r.displayName == speaker).OrderBy(r => Vector3.Distance(r.transform.position, near)).FirstOrDefault();
+            if (named) return named;
+            if (!(speaker.StartsWith("Minero") || speaker.StartsWith("Minera") || speaker.StartsWith("Capataz"))) return null;
+            return all.Where(r => r.displayName != null && r.displayName.StartsWith("Minero") && Vector3.Distance(Flat(r.transform.position), Flat(near)) < 5f)
+                .OrderBy(r => Vector3.Distance(r.transform.position, near)).FirstOrDefault();
+        }
 
         M01CharacterRig NearestNamed()
         {
@@ -67,22 +84,32 @@ namespace Afterglow.M01
             if (!pace && moved.magnitude > .004f) { if (Mathf.Abs(moved.x) > .002f) Face(moved.x); movingUntil = Time.time + .15f; }
             if (!pace && Time.time < movingUntil) { Play("Walk"); return; }
             // Si el jugador se acerca, el minero vuelve a su sitio y espera ahí: siempre se le encuentra en el mismo lugar.
-            if (pace && toPlayer <= 4f)
+            // 17 nov: con margen (se queda a menos de 4 m, vuelve a pasear a más de 5,5 m). Antes, justo a 4 m alternaba
+            // cada fotograma entre volver y pasear y se quedaba trabado repitiendo el mismo paso (vídeo del diseñador).
+            if (pace && (toPlayer <= 4f || (waiting && toPlayer <= 5.5f)))
             {
-                var back = Vector3.MoveTowards(mover.position, home, paceSpeed * 1.4f * Time.deltaTime);
-                if (Vector3.Distance(back, mover.position) > .001f) { Face(home.x - mover.position.x); mover.position = back; lastPos = back; Play("Walk"); return; }
+                waiting = true;
+                var flatHome = new Vector3(home.x, mover.position.y, home.z);
+                if (Vector3.Distance(flatHome, mover.position) > .03f)
+                {
+                    var moved1 = M01NpcWalk.Step(mover, home, paceSpeed * 1.4f * Time.deltaTime);
+                    if (moved1.sqrMagnitude > 1e-8f) { Face(home.x - mover.position.x); lastPos = mover.position; Play("Walk"); return; }
+                }
                 if (player) Face(player.position.x - mover.position.x);
                 Play("Idle"); return;
             }
+            waiting = false;
             if (pace && Time.time >= pausedUntil)
             {
                 var goal = home + paceAxis.normalized * paceDistance * target;
-                var step = Vector3.MoveTowards(mover.position, goal, paceSpeed * Time.deltaTime);
-                // No pasea hacia un borde sin suelo.
-                if (!Physics.Raycast(step + Vector3.up * .6f, Vector3.down, 1.4f, ~0, QueryTriggerInteraction.Ignore)) { target = -target; pausedUntil = Time.time + pauseAtEnds; Play("Idle"); return; }
+                // 17 nov: el paso respeta paredes, faroles, plataformas y personajes, y no baja de bordes (vídeo del diseñador:
+                // un minero atravesaba la pared). Si no puede avanzar, se da la vuelta y espera.
+                var moved2 = M01NpcWalk.Step(mover, goal, paceSpeed * Time.deltaTime);
+                if (moved2.sqrMagnitude < 1e-8f) { target = -target; pausedUntil = Time.time + pauseAtEnds; Play("Idle"); return; }
                 Face(goal.x - mover.position.x);
-                mover.position = step; lastPos = step; Play("Walk");
-                if (Vector3.Distance(mover.position, goal) < .02f) { target = -target; pausedUntil = Time.time + pauseAtEnds; Play("Idle"); }
+                lastPos = mover.position; Play("Walk");
+                var flatGoal = new Vector3(goal.x, mover.position.y, goal.z);
+                if (Vector3.Distance(mover.position, flatGoal) < .02f) { target = -target; pausedUntil = Time.time + pauseAtEnds; Play("Idle"); }
                 return;
             }
             if (faceTarget) Face(faceTarget.position.x - mover.position.x);
@@ -92,6 +119,38 @@ namespace Afterglow.M01
 
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
+        /// <summary>
+        /// 17 nov: eje de paseo con sitio libre. Se prueba el eje asignado y los otros (izquierda-derecha, fondo-frente y las
+        /// diagonales) y se queda con el que tiene más recorrido sin paredes ni bordes a los dos lados de su sitio.
+        /// </summary>
+        Vector3 FreeAxis()
+        {
+            var axes = new[] { paceAxis.normalized, Vector3.right, Vector3.forward, new Vector3(1, 0, 1).normalized, new Vector3(1, 0, -1).normalized };
+            Vector3 best = paceAxis.normalized; float bestRoom = -1;
+            foreach (var a in axes)
+            {
+                float room = Mathf.Min(Room(a), Room(-a));
+                if (room > bestRoom + .05f) { bestRoom = room; best = a; }
+                if (room >= paceDistance) break;
+            }
+            if (bestRoom < .3f) pace = false; // sin sitio para pasear: se queda quieto en su lugar
+            else paceDistance = Mathf.Min(paceDistance, bestRoom);
+            return best;
+        }
+
+        float Room(Vector3 dir)
+        {
+            float free = 0;
+            for (float d = .2f; d <= paceDistance + .01f; d += .2f)
+            {
+                var at = home + dir * d;
+                if (M01NpcWalk.Blocked(mover, home, dir, d)) break;
+                if (Mathf.Abs(M01NpcWalk.GroundY(mover, at) - home.y) > .3f) break;
+                free = d;
+            }
+            return free;
+        }
+
         // ---------- Sustitución de las figuras planas antiguas ----------
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -99,6 +158,10 @@ namespace Afterglow.M01
         static void OnLoaded(Scene s, LoadSceneMode m) => Swap();
 
         public static int Swapped { get; private set; }
+
+        /// <summary>17 nov: figuras planas ya sustituidas; nadie debe volver a encenderlas.</summary>
+        static readonly System.Collections.Generic.HashSet<Renderer> hiddenFlat = new System.Collections.Generic.HashSet<Renderer>();
+        public static bool IsHiddenFlat(Renderer r) => r && hiddenFlat.Contains(r);
 
         /// <summary>Tipo de minero estable por nombre del objeto (E17: solo cansado, veterano o principiante).</summary>
         public static string MinerFor(string name)
@@ -139,7 +202,7 @@ namespace Afterglow.M01
                 // La figura nueva ocupa el lugar de la plana: pies en el mismo punto y altura parecida a la bolivianita.
                 var parentScale = sr.transform.lossyScale; figure.transform.localScale = new Vector3(1 / Mathf.Max(.01f, parentScale.x), 1 / Mathf.Max(.01f, parentScale.y), 1 / Mathf.Max(.01f, parentScale.z)) * (who == "CapitanPlata" ? 1.08f : 1f);
                 figure.transform.position = new Vector3(sr.transform.position.x, sr.bounds.min.y, sr.transform.position.z);
-                sr.enabled = false;
+                sr.enabled = false; hiddenFlat.RemoveWhere(x => !x); hiddenFlat.Add(sr);
                 var rig = figure.GetComponent<M01CharacterRig>();
                 // Paseo solo para mineros que únicamente conversan o encargan: no para Platicio ni el capitán, ni para escoltas o la vagoneta.
                 bool miner = who.StartsWith("Minero");

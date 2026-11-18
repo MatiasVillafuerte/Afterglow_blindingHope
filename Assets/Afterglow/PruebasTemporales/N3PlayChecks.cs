@@ -152,7 +152,7 @@ public sealed class N3PlayChecks : M01RouteRunner
         Check("★ encendido (4 de 5)", trial.Progress == 4);
         yield return Walk(6f, 3.6f); yield return Walk(6f, 2.6f); yield return Walk(6f, 1.5f);
         Note($"  · recorrido de los cinco botones con el orden conocido: {Now - t0:F1} s (cronómetro {trial.seconds:F0} s, quedaban {trial.Remaining:F1} s)");
-        Check("Éxito: cinco botones, N3.BOTONES registrado y reja abierta", Data.events.Contains("N3.BOTONES") && trial.Current == M01ButtonTrial.State.Done);
+        Check("Éxito: cinco botones, N3.BOTONES registrado, reja abierta y el reloj sigue hasta cruzar la puerta (17 nov)", Data.events.Contains("N3.BOTONES") && trial.Current == M01ButtonTrial.State.Escaping);
         yield return Capture("06_Derrumbe_superado");
         yield return GatherOfferings();
         yield return Walk(10f, 0f); yield return Walk(11.8f, 0f, true); yield return Walk(13.5f, 0f, true); yield return Walk(15f, 0f, true); yield return Walk(15f, 2f, true); yield return Walk(15.2f, 4f);
@@ -179,10 +179,13 @@ public sealed class N3PlayChecks : M01RouteRunner
         yield return Walk(-8.7f, -4f, true); yield return Walk(-10f, -4f, true); yield return Walk(-11.3f, -4f, true); yield return Walk(-12.6f, -3.6f, true);
         Check("Desde la vagoneta se sube al bloque de la entrada (+2,60)", Player.transform.position.y > 2.4f);
         yield return Capture("11_Junto_al_pico");
-        yield return Walk(-14.5f, -2.2f);
-        for (float end = Now + 6; SceneId == "N03S11" && !M01Expedition.Transitioning && Now < end;) { Keys(Key.UpArrow); yield return null; }
+        // 17 nov (diseñador): la pared atravesable está en la cara este de la plataforma gigante, a ras de suelo; detrás un
+        // pasadizo recorre el bloque y al final se entra solo a S07.
+        yield return Walk(-11.0f, -2.0f); yield return Walk(0.6f, -2.0f); yield return Walk(0.6f, 4.2f);
+        Check("Delante de la pared atravesable está el pico con el trapo rojo", Player.transform.position.y < .5f);
+        for (float end = Now + 10; SceneId == "N03S11" && !M01Expedition.Transitioning && Now < end;) { Keys(Key.LeftArrow); yield return null; }
         Keys(); yield return Arrive("N03S07");
-        Check("La pared atravesable lleva a S07 sin pulsar nada (paso seguro, sin daño)", SceneId == "N03S07");
+        Check("La pared atravesable de la cara este lleva por el pasadizo a S07 sin pulsar nada (paso seguro, sin daño)", SceneId == "N03S07");
 
         // ---------------------------------------------------------------- muerte por puerta falsa con 1 de vida
         var back = FindObjectsByType<M01RouteDoor>(FindObjectsSortMode.None).First(d => d.destination == "N03S11");
@@ -206,7 +209,7 @@ public sealed class N3PlayChecks : M01RouteRunner
         // Final: investigación y altar.
         M01Expedition.Travel("N03S07", new Vector3(6.6f, .05f, -1f)); yield return Arrival("N03S07");
         yield return GatherOfferings();
-        yield return Walk(1f, 1.5f); yield return Walk(0f, 3.8f, true); yield return Tap(Key.E); yield return Speak();
+        yield return Walk(-1.6f, 1.5f); yield return Walk(-2.6f, 3.8f, true); yield return Tap(Key.E); yield return Speak(); // 17 nov: minero en x −3,1 (lo movió el diseñador)
         Check("Investigación de N3 registrada", Data.investigated[2]);
         Note($"\nRuta N3 v4 automatizada hasta investigar: {Now - started:F1} s (incluye el fallo por tiempo, la escolta y la muerte de prueba).");
         yield return PayAndOpen(2, M01Progress.Quotas[2]);

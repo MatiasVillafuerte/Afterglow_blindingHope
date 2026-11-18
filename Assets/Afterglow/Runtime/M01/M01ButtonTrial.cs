@@ -22,7 +22,9 @@ namespace Afterglow.M01
         public float seconds = 60;
         public string eventId = "N3.BOTONES", introLine = "N3.11", failLine = "N3.12";
         public string respawnScene = "N03S10"; public Vector3 respawnPoint;
-        public enum State { Idle, Intro, Running, Failing, Done }
+        public enum State { Idle, Intro, Running, Escaping, Failing, Done }
+        /// <summary>17 nov (diseñador): tras los cinco botones el reloj sigue y caen más piedras hasta cruzar la puerta.</summary>
+        public float escapeInterval = .6f;
         public State Current { get; private set; }
         public float Remaining { get; private set; }
         public int Progress { get; private set; }
@@ -66,12 +68,12 @@ namespace Afterglow.M01
 
         void Update()
         {
-            if (Current != State.Running) return;
+            if (Current != State.Running && Current != State.Escaping) return;
             if (Time.timeScale == 0) return;
             var player = FindAnyObjectByType<AfterglowPlayer>();
-            if (player && player.Dead) { ShowHud(false); Current = State.Idle; return; }
+            if (player && player.Dead) { ShowHud(false); if (Current == State.Escaping) Unlock(); Current = State.Idle; return; }
             Remaining -= Time.deltaTime;
-            if (hud) { int s = Mathf.Max(0, Mathf.CeilToInt(Remaining)); hud.text = "Tiempo " + s / 60 + ":" + (s % 60).ToString("00"); hud.color = s <= 10 ? new Color(1f, .45f, .4f) : new Color(1f, .86f, .45f); }
+            if (hud) { int s = Mathf.Max(0, Mathf.CeilToInt(Remaining)); hud.text = (Current == State.Escaping ? "¡Sal por la puerta! " : "Tiempo ") + s / 60 + ":" + (s % 60).ToString("00"); hud.color = s <= 10 ? new Color(1f, .45f, .4f) : new Color(1f, .86f, .45f); }
             if (Remaining <= 0) StartCoroutine(Fail());
         }
 
@@ -82,7 +84,7 @@ namespace Afterglow.M01
             {
                 b.SetLit(true); Progress++;
                 M01Toast.Message("Botón " + Progress + " de " + buttons.Length, 1.1f);
-                if (Progress == buttons.Length) Finish(false);
+                if (Progress == buttons.Length) Escape();
             }
             else
             {
@@ -92,8 +94,25 @@ namespace Afterglow.M01
             }
         }
 
+        /// <summary>
+        /// 17 nov (diseñador): con los cinco botones se abre la reja, pero el reloj de 1 min sigue corriendo y caen más piedras
+        /// hasta que el jugador cruza la puerta (al salir de la escena el reto queda superado). Si el tiempo se acaba antes,
+        /// falla como siempre y los botones vuelven a apagarse.
+        /// </summary>
+        void Escape()
+        {
+            Current = State.Escaping;
+            var data = M01Session.Instance.data; if (!data.events.Contains(eventId)) data.events.Add(eventId);
+            if (entryRock) entryRock.SetActive(false); if (entryDoor) entryDoor.enabled = true;
+            SetTraps(true, escapeInterval); M01CameraShake.Shake(.18f, 1.2f);
+            M01Toast.Message("¡La reja se abrió! Sal antes de que se acabe el tiempo", 2.4f);
+        }
+
+        void Unlock() { M01Session.Instance.data.events.Remove(eventId); }
+
         IEnumerator Fail()
         {
+            if (Current == State.Escaping) Unlock();
             Current = State.Failing; ShowHud(false);
             M01CameraShake.Shake(.6f, 2.2f); SetTraps(true, .3f, true); // más piedras, sin daño: el castigo es repetir
             if (traps != null) foreach (var t in traps) if (t) foreach (var r in t.GetComponentsInChildren<M01FallingRock>()) r.damage = 0;
@@ -127,7 +146,7 @@ namespace Afterglow.M01
             if (hud) hud.transform.parent.gameObject.SetActive(on);
         }
 
-        void OnDestroy() { if (hud) Destroy(hud.transform.parent.gameObject); }
+        void OnDestroy() { if (hud) Destroy(hud.transform.parent.gameObject); if (Current == State.Escaping) Current = State.Done; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Hook() { SceneManager.sceneLoaded -= Loaded; SceneManager.sceneLoaded += Loaded; }

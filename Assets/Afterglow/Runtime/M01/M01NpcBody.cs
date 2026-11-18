@@ -12,7 +12,13 @@ namespace Afterglow.M01
     public static class M01NpcBody
     {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Install() { SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded; Apply(); }
+        static void Install()
+        {
+            SceneManager.sceneLoaded -= OnLoaded; SceneManager.sceneLoaded += OnLoaded; Apply();
+            // 17 nov (diseñador): personajes que se activan a mitad de escena (minero rescatado, Platicio tras los botones)
+            // salían con el dibujo 2D antiguo porque la sustitución solo se hacía al cargar. Ahora se repite cada 0,75 s.
+            if (!Object.FindAnyObjectByType<M01NpcRefresher>()) { var go = new GameObject("Personajes por piezas"); go.hideFlags = HideFlags.HideInHierarchy; Object.DontDestroyOnLoad(go); go.AddComponent<M01NpcRefresher>(); }
+        }
         static void OnLoaded(Scene scene, LoadSceneMode mode) => Apply();
 
         public static int Applied { get; private set; }
@@ -43,5 +49,12 @@ namespace Afterglow.M01
             var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false;
             Applied++;
         }
+    }
+
+    /// <summary>Repite la sustitución de figuras y el cuerpo sólido para personajes que aparecen después de cargar.</summary>
+    public sealed class M01NpcRefresher : MonoBehaviour
+    {
+        float next;
+        void Update() { if (Time.unscaledTime < next) return; next = Time.unscaledTime + .75f; M01NpcBody.Apply(); }
     }
 }

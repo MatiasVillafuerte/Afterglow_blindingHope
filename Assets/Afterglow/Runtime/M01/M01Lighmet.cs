@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace Afterglow.M01
@@ -15,6 +16,8 @@ namespace Afterglow.M01
         public float wander = 2.5f, hover = 1.1f, detect = 7f, interval = 2.4f, shotSpeed = 5f, windup = .45f, mouthOpen = .35f; public int shotDamage = 1;
         /// <summary>Boca en el dibujo de boca abierta, como fracción de su tamaño desde el centro (x, cara a la derecha) y desde abajo (y).</summary>
         public Vector2 mouth = new Vector2(.14f, .2f);
+        /// <summary>Altura del centro del dibujo sobre el suelo (justo por encima de la cabeza del jugador, 1,9 m).</summary>
+        public float headHeight = 2.35f;
         public int Shots { get; private set; }
         public bool MouthOpenAtLastShot { get; private set; }
         /// <summary>Punto de salida del último disparo y su distancia a la figura, para pruebas.</summary>
@@ -25,7 +28,18 @@ namespace Afterglow.M01
         void Awake() { enemy = GetComponent<AfterglowEnemy>(); enemy.stationary = true; }
         void Start()
         {
-            player = FindAnyObjectByType<AfterglowPlayer>()?.transform; home = transform.position; target = home;
+            player = FindAnyObjectByType<AfterglowPlayer>()?.transform;
+            // 17 nov (diseñador): «no tan arriba, a la altura del jugador (de su cabeza más arriba) y que se queden en esa
+            // altura». El plano los dejaba flotando 2,6–4 m sobre el suelo más el desfase del dibujo; ahora el centro del
+            // dibujo queda a «headHeight» sobre el suelo que tienen debajo (si no hay suelo cerca, sobre un hueco, no cambia).
+            var start = transform.position;
+            foreach (var hit in Physics.RaycastAll(start + Vector3.up * .2f, Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+            {
+                if (hit.collider.transform.IsChildOf(transform) || hit.collider.GetComponentInParent<AfterglowPlayer>() || hit.collider.GetComponentInParent<AfterglowEnemy>()) continue;
+                if (start.y - hit.point.y > 4.6f) break; // fondo de un hueco: se queda donde estaba
+                transform.position = new Vector3(start.x, hit.point.y + headHeight - hover, start.z); Physics.SyncTransforms(); break;
+            }
+            home = transform.position; target = home;
             glow = new GameObject("Luz del Lighmet").AddComponent<Light>(); glow.transform.SetParent(transform, false); glow.transform.localPosition = Vector3.up * (hover + .5f);
             glow.type = LightType.Point; glow.color = new Color(.75f, 1f, .35f); glow.range = 6; glow.intensity = 2.2f; glow.shadows = LightShadows.None;
             if (body) { body.transform.localPosition = Vector3.up * hover; body.sprite = idle; }

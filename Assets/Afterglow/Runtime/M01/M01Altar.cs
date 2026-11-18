@@ -96,18 +96,30 @@ namespace Afterglow.M01
             var player = FindAnyObjectByType<AfterglowPlayer>();
             var rules = player ? player.GetComponent<M01PlayerRules>() : null; var fade = rules ? rules.fade : null;
             if (rules) rules.scriptedControl = true;
+            // 17 nov (diseñador): un solo corte a negro. El minero aparece junto al jugador y las dos conversaciones (ALT.17
+            // y ALT.19 de Platicio) van seguidas en la misma toma; después el aviso de nivel desbloqueado y el minero se va
+            // caminando, sin un segundo corte.
             yield return Fade(fade, 1);
             var miner = SpawnMiner(player);
             yield return Fade(fade, 0);
-            yield return Talk("ALT.17");
-            yield return Fade(fade, 1);
-            if (miner) Destroy(miner);
-            yield return Fade(fade, 0);
-            yield return Talk("ALT.19");
+            yield return Talk("ALT.17", "ALT.19");
             if (rules) rules.scriptedControl = false;
             M01KeyItemCelebration.LevelComplete();
             yield return null; while (M01KeyItemCelebration.Playing) yield return null;
+            if (miner) StartCoroutine(WalkAway(miner));
             Unlocking = false; opening = false;
+        }
+        /// <summary>El minero del aviso se aleja caminando y desaparece (sin corte a negro).</summary>
+        IEnumerator WalkAway(GameObject miner)
+        {
+            var rig = miner.GetComponentInChildren<M01CharacterRig>(); if (rig) rig.faceTarget = null;
+            for (float t = 0; t < 2.2f && miner; t += Time.deltaTime)
+            {
+                M01NpcWalk.Step(miner.transform, miner.transform.position + Vector3.right * 3f, 2.2f * Time.deltaTime, 1f);
+                if (t > 1.6f) foreach (var r in miner.GetComponentsInChildren<Renderer>()) { if (r is SpriteRenderer sr) { var c = sr.color; c.a = Mathf.Clamp01((2.2f - t) / .6f); sr.color = c; } }
+                yield return null;
+            }
+            if (miner) Destroy(miner);
         }
         /// <summary>11 nov: el minero del aviso es la figura por piezas del Minero veterano, de pie sobre el suelo junto al jugador.</summary>
         GameObject SpawnMiner(AfterglowPlayer player)

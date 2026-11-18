@@ -197,10 +197,24 @@ namespace Afterglow.M01.EditorTools
                     var cart = root.AddComponent<M01RailCart>(); cart.cartId = (string)m["id"]; cart.eventId = (string)m["event"];
                     if (m["custom"] != null)
                     {
-                        // 13 nov (N3 v4): vagoneta escalonada (caja, borde alto y estribo) que sirve de escalera; se ve su propio modelo.
-                        var cu = m["custom"]; float w = (float)cu["size"][0], dz = (float)cu["size"][1], top = (float)cu["top"];
+                        // 13 nov (N3 v4): vagoneta escalonada que sirve de escalera.
+                        // 17 nov (diseñador): se ve la vagoneta con piedras que ya teníamos (VagonetaLlena) en vez de la caja
+                        // escalonada. La colisión sigue al modelo: el cuerpo llega a lo alto de las piedras y el estribo es un
+                        // cajón de madera visible (se sube en dos saltos: cajón y vagoneta).
+                        var cu = m["custom"]; float w = (float)cu["size"][0], dz = (float)cu["size"][1];
+                        if (holder) M01Models.HideProvisional(holder);
+                        var full = M01Models.Place("VagonetaLlena", root.transform, root.transform.position, w);
+                        float top = (float)cu["top"];
+                        if (full) { var fb = new Bounds(full.transform.position, Vector3.zero); foreach (var fr in full.GetComponentsInChildren<Renderer>()) fb.Encapsulate(fr.bounds); top = fb.max.y - root.transform.position.y; }
                         var body = root.AddComponent<BoxCollider>(); body.center = new Vector3(0, (top + .15f) / 2, 0); body.size = new Vector3(w, top - .15f, dz);
-                        foreach (var part in cu["parts"]) { var pc = root.AddComponent<BoxCollider>(); float a = (float)part[0], b = (float)part[1], e = (float)part[2], f = (float)part[3], t = (float)part[4]; pc.center = new Vector3((a + e) / 2, (t + .15f) / 2, (b + f) / 2); pc.size = new Vector3(e - a, t - .15f, f - b); }
+                        var step = cu["parts"].OrderBy(pp => (float)pp[4]).FirstOrDefault();
+                        if (step != null)
+                        {
+                            float a = (float)step[0], b = (float)step[1], e = (float)step[2], f = (float)step[3], t = (float)step[4];
+                            var crate = GameObject.CreatePrimitive(PrimitiveType.Cube); crate.name = "Cajón (estribo)"; crate.transform.SetParent(root.transform, false);
+                            crate.transform.localPosition = new Vector3((a + e) / 2, t / 2, (b + f) / 2); crate.transform.localScale = new Vector3(e - a, t, f - b);
+                            crate.GetComponent<MeshRenderer>().sharedMaterial = Material("Oak");
+                        }
                         cart.halfLength = (float?)m["halfLength"] ?? cart.halfLength;
                     }
                     else
@@ -507,7 +521,9 @@ namespace Afterglow.M01.EditorTools
                 }
                 if ((bool?)n["hidden"] ?? false) { sr.enabled = false; continue; }
                 var npcLabel = Label((string)n["label"] + (kind == "story" && ((bool?)n["automatic"] ?? false) ? "" : "  [E]"), V(n["pos"]) + Vector3.up * 2.6f);
-                if (n["visibleEvent"] != null) { var vis = go.AddComponent<M01EventVisible>(); vis.eventId = (string)n["visibleEvent"]; vis.extra = new[] { npcLabel.gameObject }; }
+                if (n["visibleEvent"] != null) { var vis = go.AddComponent<M01EventVisible>(); vis.eventId = (string)n["visibleEvent"]; vis.extra = new[] { npcLabel.gameObject }; vis.colliders = true; }
+                // 17 nov (diseñador): personaje que desaparece cuando ocurre un evento (Platicio de N03S01 tras los botones).
+                if (n["hideEvent"] != null) { var hid = go.AddComponent<M01EventVisible>(); hid.eventId = (string)n["hideEvent"]; hid.hideWhenEvent = true; hid.extra = new[] { npcLabel.gameObject }; hid.colliders = true; }
                 if (kind == "escort") go.GetComponent<M01EscortNPC>().label = npcLabel.gameObject;
             }
 

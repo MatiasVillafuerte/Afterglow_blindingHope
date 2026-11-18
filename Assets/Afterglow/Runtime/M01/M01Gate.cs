@@ -12,6 +12,9 @@ namespace Afterglow.M01
         /// <summary>13 nov: aviso al tocar la reja cerrada (p. ej. «Derrótalos a todos para avanzar»), para no dejar al jugador sin pista.</summary>
         public string lockedMessage;
         float t; Vector3 closed; float warnedAt = -10; AfterglowPlayer player;
+        /// <summary>17 nov (diseñador): evento cuya reja espera a que la cámara llegue para subir (N04S04).</summary>
+        public static string Waiting;
+        public bool Open => t >= 1;
 
         void Start()
         {
@@ -30,7 +33,7 @@ namespace Afterglow.M01
                     if (Vector3.Distance(c, p) < .75f && Time.time - warnedAt > 4) { warnedAt = Time.time; M01Toast.Message(lockedMessage, 2.6f); }
                 }
             }
-            if (t >= 1 || !M01Session.Instance.data.events.Contains(eventId)) return;
+            if (t >= 1 || !M01Session.Instance.data.events.Contains(eventId) || Waiting == eventId) return;
             t = Mathf.Min(1, t + Time.deltaTime / duration);
             Apply();
             if (t >= 1) M01Toast.Message("La reja se abrió", 2.2f);

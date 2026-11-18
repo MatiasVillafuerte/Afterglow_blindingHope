@@ -26,6 +26,18 @@ namespace Afterglow
         public float rideLift = 1.7f;
         /// <summary>Fracción de la distancia normal cuando se encuadra un diálogo.</summary>
         public float dialogueZoom = .78f;
+        /// <summary>
+        /// 17 nov (diseñador): puntos que deben verse durante un diálogo (pies y cabeza del jugador y de quien habla). Antes se
+        /// apuntaba al punto medio con un acercamiento fijo y, si uno estaba más cerca de la cámara o lejos del otro, quedaba
+        /// cortado o fuera de cuadro (Platicio en N2, la bolivianita en otros diálogos). Ahora la cámara busca la distancia
+        /// más corta en la que todos caben debajo del bocadillo.
+        /// </summary>
+        public static Vector3[] FramePoints;
+        /// <summary>Zona de pantalla libre para los personajes (el bocadillo ocupa la parte de arriba).</summary>
+        public static Rect FreeViewport = new Rect(.07f, .05f, .86f, .56f);
+        /// <summary>17 nov: inclinación extra durante una presentación de evento (ver la reja de N04S04 por encima de los bloques).</summary>
+        public static float PitchBoost;
+        Camera cam;
 
         void Start() => Snap();
 
@@ -58,14 +70,45 @@ namespace Afterglow
             position = focus - rotation * Vector3.forward * (Mathf.Lerp(distance.x, distance.y, depth) + elevation * .7f);
         }
 
+        /// <summary>Posición de cámara (con rotación r) más cercana en la que todos los FramePoints quedan dentro de FreeViewport.</summary>
+        bool Frame(Quaternion r, float baseDist, out Vector3 pos)
+        {
+            pos = transform.position;
+            if (!cam) cam = GetComponent<Camera>(); if (!cam || FramePoints.Length == 0) return false;
+            Vector3 right = r * Vector3.right, up = r * Vector3.up, fwd = r * Vector3.forward, c = Vector3.zero;
+            foreach (var p in FramePoints) c += p; c /= FramePoints.Length;
+            float tanV = Mathf.Tan(cam.fieldOfView * .5f * Mathf.Deg2Rad), tanH = tanV * cam.aspect;
+            var band = FreeViewport;
+            for (float d = baseDist * dialogueZoom; d <= baseDist * 2.6f; d += baseDist * .08f)
+            {
+                var p0 = c - fwd * d; float minX = 9, maxX = -9, minY = 9, maxY = -9; bool behind = false;
+                foreach (var pt in FramePoints)
+                {
+                    var l = pt - p0; float z = Vector3.Dot(l, fwd); if (z < 1f) { behind = true; break; }
+                    float vx = Vector3.Dot(l, right) / (z * tanH) * .5f + .5f, vy = Vector3.Dot(l, up) / (z * tanV) * .5f + .5f;
+                    minX = Mathf.Min(minX, vx); maxX = Mathf.Max(maxX, vx); minY = Mathf.Min(minY, vy); maxY = Mathf.Max(maxY, vy);
+                }
+                if (behind || maxX - minX > band.width || maxY - minY > band.height) continue;
+                // Centrar el grupo en la zona libre moviendo la cámara de lado y en altura (a la profundidad media del grupo).
+                float sx = band.center.x - (minX + maxX) * .5f, sy = band.center.y - (minY + maxY) * .5f, zc = Mathf.Max(1f, Vector3.Dot(c - p0, fwd));
+                pos = p0 - right * (sx * 2 * zc * tanH) - up * (sy * 2 * zc * tanV);
+                return true;
+            }
+            return false;
+        }
+
         void LateUpdate()
         {
             if (!player) return;
             // Durante el diálogo el tiempo está pausado: la cámara se mueve con tiempo real hacia el encuadre del hablante.
-            if (FocusOverride.HasValue && followDepth)
+            if ((FocusOverride.HasValue || FramePoints != null) && followDepth)
             {
                 Target(out var _, out var r);
-                var goal = FocusOverride.Value - r * Vector3.forward * (Mathf.Lerp(distance.x, distance.y, .5f) * dialogueZoom);
+                if (PitchBoost != 0) r = Quaternion.Euler(r.eulerAngles.x + PitchBoost, r.eulerAngles.y, 0);
+                float baseDist = Mathf.Lerp(distance.x, distance.y, .5f);
+                Vector3 goal;
+                if (FramePoints == null || !Frame(r, baseDist, out goal))
+                    goal = (FocusOverride ?? transform.position) - r * Vector3.forward * (baseDist * dialogueZoom);
                 float k = 1 - Mathf.Exp(-Time.unscaledDeltaTime * 4);
                 transform.position = Vector3.Lerp(transform.position, goal, k);
                 transform.rotation = Quaternion.Slerp(transform.rotation, r, k);

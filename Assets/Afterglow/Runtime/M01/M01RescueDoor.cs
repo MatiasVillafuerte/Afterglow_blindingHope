@@ -39,6 +39,9 @@ namespace Afterglow.M01
         {
             running = true;
             var rules = player.GetComponent<M01PlayerRules>(); if (rules) rules.scriptedControl = true;
+            // 17 nov (diseñador): los mineros volvían a la puerta porque su paseo los devolvía a su sitio. Durante el rescate
+            // y la huida no pasean: corren por el pasillo hacia la puerta de inicio (izquierda) y desaparecen al salir de cuadro.
+            foreach (var m in miners) if (m) foreach (var rig in m.GetComponentsInChildren<M01CharacterRig>(true)) rig.pace = false;
             // Salen los mineros de detrás de la puerta.
             for (float t = 0; t < 1f; t += Time.deltaTime)
             {

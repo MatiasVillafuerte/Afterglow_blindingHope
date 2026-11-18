@@ -16,7 +16,40 @@ namespace Afterglow.M01
         public string[] lineIds;
         public GameObject label;
         public static M01EscortNPC Follower { get; private set; }
-        InputAction interact; bool requested; AfterglowPlayer player; Vector3 velocity;
+        InputAction interact; bool requested; AfterglowPlayer player; float pace, stuckFor;
+        /// <summary>Distancia a la que se queda del jugador y velocidades (17 nov: antes iba pegado a 1,3 m y empujaba).</summary>
+        public float keep = 1.7f, walkSpeed = 2.6f, runSpeed = 5.2f;
+
+        /// <summary>
+        /// 17 nov (correcciones del diseñador): sigue caminando por el suelo con aceleración suave, sin atravesar paredes ni
+        /// plataformas (<see cref="M01NpcWalk"/>) y sin empujar al jugador (se detiene a <see cref="keep"/> m). Si se queda
+        /// atascado (por ejemplo, el jugador subió de un salto a una plataforma) o muy lejos, aparece detrás del jugador.
+        /// </summary>
+        void Follow()
+        {
+            var p = player.transform.position; var to = p - transform.position; to.y = 0; float dist = to.magnitude;
+            bool far = dist > 9f || Mathf.Abs(p.y - transform.position.y) > 3.5f;
+            if (far || (stuckFor > 1.6f && dist > 3.5f)) { Reappear(p); return; }
+            float want = Mathf.Lerp(walkSpeed, runSpeed, Mathf.InverseLerp(keep + .5f, 5f, dist));
+            if (dist <= keep) want = 0;
+            pace = Mathf.MoveTowards(pace, want, (want > pace ? 6f : 12f) * Time.deltaTime);
+            if (pace < .01f) { stuckFor = 0; return; }
+            var goal = p - to.normalized * keep;
+            var moved = M01NpcWalk.Step(transform, goal, pace * Time.deltaTime, 3f);
+            stuckFor = moved.sqrMagnitude < 1e-8f ? stuckFor + Time.deltaTime : 0;
+        }
+
+        void Reappear(Vector3 p)
+        {
+            stuckFor = 0; pace = 0;
+            foreach (var off in new[] { -player.Facing * 1.6f, Vector3.left * 1.6f, Vector3.right * 1.6f, Vector3.back * 1.4f, Vector3.forward * 1.4f })
+            {
+                var at = p + off; at.y = M01NpcWalk.GroundY(transform, at + Vector3.up * .5f);
+                if (Mathf.Abs(at.y - p.y) > 1.2f) continue;
+                if (Physics.CheckCapsule(at + Vector3.up * .5f, at + Vector3.up * 1.4f, .3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                transform.position = at; return;
+            }
+        }
         M01Progress Data => M01Session.Instance.data;
 
         void OnEnable() { interact = new InputAction("Escort", InputActionType.Button, "<Keyboard>/e"); interact.performed += _ => { if (dialogue && !dialogue.IsOpen) requested = true; }; interact.Enable(); SceneManager.sceneLoaded += Arrived; }
@@ -48,12 +81,7 @@ namespace Afterglow.M01
             if (Follower == this)
             {
                 if (!Data.escortActive || (player && player.Dead)) { Data.escortActive = false; Follower = null; Destroy(gameObject); return; }
-                if (player && !M01Expedition.Transitioning)
-                {
-                    var target = player.transform.position - player.Facing * 1.3f;
-                    if (Vector3.Distance(transform.position, player.transform.position) > 6) transform.position = target;
-                    transform.position = Vector3.SmoothDamp(transform.position, target, ref velocity, .35f);
-                }
+                if (player && !M01Expedition.Transitioning && Time.timeScale > 0) Follow();
                 return;
             }
             if (!requested) return; requested = false;

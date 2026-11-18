@@ -18,12 +18,17 @@ namespace Afterglow.M01
         {
             if (!following || !player || Time.timeScale == 0 || (dialogue && dialogue.IsOpen)) return;
             var to = player.position - transform.position; to.y = 0; float d = to.magnitude;
-            if (d > catchUp) { transform.position = player.position - to.normalized * distance; return; }
-            if (d <= distance) return;
-            var step = to.normalized * Mathf.Min(speed * Time.deltaTime, d - distance);
-            var p = transform.position + step; p.y = player.position.y > transform.position.y + .5f ? transform.position.y : player.position.y;
-            transform.position = p;
-            var sr = GetComponent<SpriteRenderer>(); if (sr && Mathf.Abs(step.x) > .001f) sr.flipX = step.x < 0;
+            if (d > catchUp) { var at = player.position - to.normalized * distance; at.y = M01NpcWalk.GroundY(transform, at + Vector3.up * .5f); transform.position = at; return; }
+            // 17 nov (diseñador): antes copiaba la altura del jugador y, si este saltaba, Platicio se quedaba en el aire.
+            // Ahora camina siempre sobre el suelo y respeta paredes y personajes.
+            if (d <= distance)
+            {
+                var gy = M01NpcWalk.GroundY(transform, transform.position + Vector3.up * .3f);
+                if (Mathf.Abs(gy - transform.position.y) > .01f) { var q = transform.position; q.y = gy; transform.position = q; }
+                return;
+            }
+            var moved = M01NpcWalk.Step(transform, player.position - to.normalized * distance, Mathf.Min(speed * Time.deltaTime, d - distance), 3f);
+            var sr = GetComponent<SpriteRenderer>(); if (sr && Mathf.Abs(moved.x) > .001f) sr.flipX = moved.x < 0;
         }
     }
 }

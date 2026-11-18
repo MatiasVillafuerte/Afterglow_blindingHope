@@ -13,7 +13,7 @@ namespace Afterglow.M01
     public sealed class M01SpeechBubble : MonoBehaviour
     {
         M01Dialogue dialogue; RectTransform panel, tail; Image tailImage; Camera cam; AfterglowPlayer player;
-        bool placed; string speaker; Transform speakerTarget;
+        bool placed, framing; string speaker; Transform speakerTarget;
         Vector2 fullSize, fullTextMax; RectTransform text; TMPro.TMP_Text body; (Vector2, Vector2)[] choiceOriginal;
         /// <summary>13 nov: altura del bocadillo para 3 líneas y el botón «Siguiente» (antes 320, tapaba la parte de arriba).</summary>
         public const float CompactHeight = 220, CompactTextTop = 40;
@@ -66,11 +66,19 @@ namespace Afterglow.M01
             if (string.IsNullOrEmpty(name)) return null;
             if (!player) player = FindAnyObjectByType<AfterglowPlayer>();
             var p = player ? player.transform.position : Vector3.zero;
-            var rig = FindObjectsByType<M01CharacterRig>().Where(r => r.isActiveAndEnabled && r.displayName == name && (!player || !r.transform.IsChildOf(player.transform)))
-                .OrderBy(r => Vector3.Distance(r.transform.position, p)).FirstOrDefault();
+            var rig = M01CharacterRig.SpeakerRig(name, p);
             if (rig) return rig.transform;
             if (name == "Altar del Tío") { var altar = FindObjectsByType<M01Altar>().OrderBy(a => Vector3.Distance(a.transform.position, p)).FirstOrDefault(); if (altar) return altar.transform; }
             return null;
+        }
+
+        /// <summary>Puntos repartidos por el cuerpo (dos lados y tres alturas) para saber qué tapa a un personaje.</summary>
+        static Vector3[] Body(Camera cam, Vector3 feet, float height)
+        {
+            var side = cam.transform.right; side.y = 0; side = side.normalized * .32f;
+            var pts = new System.Collections.Generic.List<Vector3>();
+            foreach (float h in new[] { .25f, .55f, .9f }) foreach (float s in new[] { -1f, 0, 1f }) pts.Add(feet + Vector3.up * (height * h) + side * s);
+            return pts.ToArray();
         }
 
         static Vector3 Head(Transform t)
@@ -91,22 +99,52 @@ namespace Afterglow.M01
             var choiceRects = panel.Cast<Transform>().Where(c => c.name.StartsWith("Choice")).Select(c => (RectTransform)c).ToArray();
             if (choiceOriginal == null) choiceOriginal = choiceRects.Select(c => (c.anchoredPosition, c.sizeDelta)).ToArray();
             int active = choiceRects.Count(c => c.gameObject.activeSelf); bool full = active > 2;
-            panel.sizeDelta = new Vector2(fullSize.x, full ? fullSize.y : CompactHeight);
-            if (text) text.offsetMax = new Vector2(fullTextMax.x, full ? fullTextMax.y : -CompactTextTop);
             for (int i = 0; i < choiceRects.Length && i < choiceOriginal.Length; i++)
             {
                 if (full) { choiceRects[i].anchoredPosition = choiceOriginal[i].Item1; choiceRects[i].sizeDelta = choiceOriginal[i].Item2; }
                 else { choiceRects[i].anchoredPosition = new Vector2(choiceOriginal[i].Item1.x, -46 - i * 56); choiceRects[i].sizeDelta = new Vector2(choiceOriginal[i].Item2.x, 50); }
             }
+            // 17 nov (diseñador): con opciones a la derecha (teléfono, altar), el texto termina antes de los botones y salta
+            // de línea; antes pasaba por debajo de ellos.
+            float right = fullTextMax.x;
+            if (text && active > 0 && text.anchorMax.x > .99f)
+            {
+                float choiceLeft = float.MaxValue; var corners = new Vector3[4];
+                foreach (var c in choiceRects) { if (!c.gameObject.activeSelf) continue; c.GetWorldCorners(corners); choiceLeft = Mathf.Min(choiceLeft, panel.InverseTransformPoint(corners[0]).x); }
+                if (choiceLeft < float.MaxValue) right = Mathf.Min(fullTextMax.x, -(panel.rect.xMax - choiceLeft) - 24);
+            }
+            // 17 nov (diseñador): el bocadillo crece si el texto no cabe (la carta de los padres se cortaba por arriba).
+            float height = full ? fullSize.y : CompactHeight;
+            if (text && body && !full)
+            {
+                float width = panel.rect.width + right - text.offsetMin.x;
+                float need = body.GetPreferredValues(body.text, Mathf.Max(200, width), 0).y + CompactTextTop + 96;
+                height = Mathf.Clamp(need, CompactHeight, 560);
+            }
+            panel.sizeDelta = new Vector2(fullSize.x, height);
+            if (text) text.offsetMax = new Vector2(right, full ? fullTextMax.y : -CompactTextTop);
+            // La zona libre para encuadrar personajes termina justo debajo del bocadillo.
+            if (open)
+            {
+                var pc = new Vector3[4]; panel.GetWorldCorners(pc); var cv = panel.GetComponentInParent<Canvas>();
+                var bottom = RectTransformUtility.WorldToScreenPoint(cv && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null, pc[0]).y / Mathf.Max(1, Screen.height);
+                float top = Mathf.Clamp(bottom - .05f, .35f, .9f);
+                AfterglowCamera.FreeViewport = new Rect(.07f, .05f, .86f, top - .05f);
+            }
             string now = open ? dialogue.CurrentSpeaker : null;
             if (now != speaker) { speaker = now; speakerTarget = FindSpeaker(now); FocusedSpeaker = speakerTarget ? now : null; }
-            if (!open || !speakerTarget) { tail.gameObject.SetActive(false); AfterglowCamera.FocusOverride = null; return; }
+            if (!open || !speakerTarget) { tail.gameObject.SetActive(false); if (framing) { AfterglowCamera.FocusOverride = null; AfterglowCamera.FramePoints = null; framing = false; } M01Occluders.Clear(); return; }
             if (!cam) cam = Camera.main;
             var head = Head(speakerTarget);
-            // Cámara: punto medio entre el jugador y quien habla, a la altura de las cabezas.
             if (!player) player = FindAnyObjectByType<AfterglowPlayer>();
             var mid = player ? Vector3.Lerp(player.transform.position + Vector3.up * 1.6f, head, .5f) : head;
             AfterglowCamera.FocusOverride = mid;
+            // 17 nov (diseñador): encuadre que mete a los dos enteros (pies y cabeza) debajo del bocadillo.
+            var feet = new Vector3(head.x, speakerTarget.position.y, head.z);
+            AfterglowCamera.FramePoints = player ? new[] { player.transform.position, player.transform.position + Vector3.up * 1.95f, feet, head + Vector3.up * .15f } : new[] { feet, head };
+            framing = true;
+            // 17 nov (diseñador): lo que tape a los personajes durante el diálogo (marcos de puerta, bloques) se oculta.
+            if (cam && player) M01Occluders.Hide(cam, Body(cam, player.transform.position, 1.9f).Concat(Body(cam, feet, Mathf.Max(1.2f, head.y - feet.y))).ToArray());
             // Cola: apunta a la cabeza del hablante en pantalla, dentro del ancho del bocadillo.
             if (cam)
             {
@@ -119,6 +157,6 @@ namespace Afterglow.M01
             }
         }
 
-        void OnDisable() { AfterglowCamera.FocusOverride = null; }
+        void OnDisable() { AfterglowCamera.FocusOverride = null; AfterglowCamera.FramePoints = null; M01Occluders.Clear(); }
     }
 }

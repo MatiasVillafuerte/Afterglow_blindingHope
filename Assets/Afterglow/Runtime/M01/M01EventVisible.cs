@@ -16,7 +16,8 @@ namespace Afterglow.M01
         void Refresh()
         {
             bool on = M01Session.Instance.data.events.Contains(eventId) != hideWhenEvent;
-            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = on;
+            // 17 nov: no volver a encender la figura plana antigua que la figura por piezas sustituyó (salía el dibujo 2D).
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.enabled = on && !M01CharacterRig.IsHiddenFlat(r);
             if (colliders) foreach (var c in GetComponentsInChildren<Collider>(true)) c.enabled = on;
             foreach (var b in GetComponents<Behaviour>()) if (b != this) b.enabled = on;
             if (extra != null) foreach (var g in extra) if (g) g.SetActive(on);

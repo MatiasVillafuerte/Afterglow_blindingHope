@@ -35,8 +35,14 @@ public class AfterglowEnemy:MonoBehaviour {
   Moving=movement.sqrMagnitude>.01f;
   if(floating)vertical=0;else if(controller.isGrounded)vertical=-2;else vertical-=25*Time.deltaTime;controller.Move((movement+Vector3.up*vertical)*Time.deltaTime);
  }
- void SetFlash(bool on){flashing=on;foreach(var r in renderers){if(!r)continue;if(!on){r.SetPropertyBlock(null);continue;}
-   var m=r.sharedMaterial;Color c=m&&m.HasProperty("_BaseColor")?m.GetColor("_BaseColor"):Color.white;r.GetPropertyBlock(block);block.SetColor("_BaseColor",Color.Lerp(c,new Color(1f,.35f,.3f),.65f));block.SetColor("_Color",new Color(1f,.45f,.4f));r.SetPropertyBlock(block);}}
+ // 17 nov (diseñador): el destello rojo cubre todo lo que dibuja al enemigo (Hangzzer cuelga su figura por piezas del propio
+ // enemigo, fuera de «visual», y no parpadeaba) y tiñe también el color de los sprites.
+ readonly System.Collections.Generic.Dictionary<SpriteRenderer,Color> tints=new System.Collections.Generic.Dictionary<SpriteRenderer,Color>();
+ void SetFlash(bool on){flashing=on;if(on)renderers=System.Array.FindAll(GetComponentsInChildren<Renderer>(),x=>x&&x.enabled&&!x.GetComponent<TMPro.TMP_Text>()&&!(x is ParticleSystemRenderer));
+  foreach(var r in renderers){if(!r)continue;var sr=r as SpriteRenderer;if(!on){r.SetPropertyBlock(null);if(sr&&tints.TryGetValue(sr,out var o))sr.color=o;continue;}
+   if(sr){if(!tints.ContainsKey(sr))tints[sr]=sr.color;var o2=tints[sr];sr.color=new Color(1f,.42f,.36f,o2.a);}
+   var m=r.sharedMaterial;Color c=m&&m.HasProperty("_BaseColor")?m.GetColor("_BaseColor"):Color.white;r.GetPropertyBlock(block);block.SetColor("_BaseColor",Color.Lerp(c,new Color(1f,.35f,.3f),.65f));block.SetColor("_Color",new Color(1f,.45f,.4f));r.SetPropertyBlock(block);}
+  if(!on)tints.Clear();}
  /// <summary>Aplica daño una vez; devuelve true si restó vida. Muestra la cifra efectiva aunque el objetivo caiga.</summary>
  public bool TakeDamage(int amount){if(Defeated||amount<=0)return false;HitsTaken++;int before=Health;Health=Mathf.Max(0,Health-amount);AfterglowDamagePopup.Spawn(transform,before-Health);
   if(Health>0){SetFlash(true);flashUntil=Time.time+.14f;return true;}

@@ -1059,7 +1059,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3788,7 +3788,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -5164,6 +5164,7 @@ MonoBehaviour:
   fallHeight: -8
   fade: {fileID: 1844127321}
   scriptedControl: 0
+  sonSprite: {fileID: 0}
 --- !u!143 &1516929640
 CharacterController:
   m_ObjectHideFlags: 0
@@ -5699,6 +5700,8 @@ MonoBehaviour:
   yaw: {x: 0, y: -10}
   distance: {x: 11, y: 13}
   focusHeight: 1.25
+  rideLift: 1.7
+  dialogueZoom: 0.78
 --- !u!81 &1657250547
 AudioListener:
   m_ObjectHideFlags: 0
@@ -6773,7 +6776,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
