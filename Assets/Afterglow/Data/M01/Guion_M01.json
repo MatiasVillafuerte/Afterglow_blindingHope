@@ -1259,6 +1259,11 @@
       "id": "FIN.17B",
       "speaker": "{npc}",
       "text": "Hay una vagoneta abandonada que lleva a las cataratas. Seguramente debe estar por alguna parte."
+    },
+    {
+      "id": "N6A.00B",
+      "speaker": "Platicio",
+      "text": "Los mineros siguen atrapados al fondo del corredor. ¡No te detengas, vamos a sacarlos de ahí!"
     }
   ]
 }

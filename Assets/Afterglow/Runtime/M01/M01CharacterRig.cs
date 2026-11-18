@@ -172,6 +172,22 @@ namespace Afterglow.M01
             unchecked { int h = 23; foreach (char c in name) h = h * 31 + c; return new[] { "MineroCansado", "MineroVeterano", "MineroPrincipiante" }[(h & 0x7fffffff) % 3]; }
         }
 
+        /// <summary>
+        /// 18 nov (diseñador): la figura del minero es del tipo que dice su línea (si su conversación la dice el «Minero
+        /// principiante», la figura es la del principiante). Antes el tipo salía del nombre del objeto y no coincidía.
+        /// </summary>
+        static string TypeFromLines(GameObject go)
+        {
+            var dialogue = FindAnyObjectByType<M01Dialogue>(); if (!dialogue) return null;
+            foreach (var dp in go.GetComponents<M01DialoguePoint>())
+                foreach (var id in dp.lineIds ?? new string[0])
+                {
+                    var sp = dialogue.LookupSpeaker(id); if (string.IsNullOrEmpty(sp)) continue;
+                    if (sp == "Minero cansado") return "MineroCansado"; if (sp == "Minero veterano") return "MineroVeterano"; if (sp == "Minero principiante") return "MineroPrincipiante";
+                }
+            return null;
+        }
+
         static void Rename(GameObject go, string oldName, string display)
         {
             foreach (var t in FindObjectsByType<TMPro.TextMeshPro>())
@@ -195,7 +211,7 @@ namespace Afterglow.M01
                 string key = sprite.Replace("Actor_", "");
                 if (key == "Hijo") who = "Platicio_NPC";
                 else if (key == "Capitan" || (key == "Minero" && (n.Contains("Capitán") || n.Contains("Capitan")))) who = "CapitanPlata";
-                else if (key == "Minero") who = MinerFor(n);
+                else if (key == "Minero") who = TypeFromLines(sr.gameObject) ?? MinerFor(n);
                 if (who == null) continue;
                 var prefab = Resources.Load<GameObject>("Personajes/" + who); if (!prefab) continue;
                 var figure = Instantiate(prefab, sr.transform, false); figure.name = "Figura " + who;
@@ -213,7 +229,8 @@ namespace Afterglow.M01
                 // E17: solo «Minero cansado/veterano/principiante» y «Capitán Plata» en carteles y títulos (no nombres propios ni de función).
                 if (who != "Platicio_NPC") Rename(sr.gameObject, n, rig.displayName);
                 // 11 nov: si Platicio no tiene nada nuevo que contar, repite su frase por defecto (PLAT.DEFAULT).
-                if (who == "Platicio_NPC") foreach (var dp in sr.GetComponents<M01DialoguePoint>()) dp.lineIds = new[] { "PLAT.DEFAULT" };
+                // 18 nov (diseñador): en el corredor de N6, mientras te sigue, habla del rescate (N6A.00B), no la frase por defecto.
+                if (who == "Platicio_NPC") foreach (var dp in sr.GetComponents<M01DialoguePoint>()) dp.lineIds = new[] { sr.GetComponent<M01Follower>() ? "N6A.00B" : "PLAT.DEFAULT" };
                 Swapped++;
             }
         }

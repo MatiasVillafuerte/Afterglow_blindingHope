@@ -43,6 +43,8 @@ namespace Afterglow.M01
         /// <summary>Nombre del hablante de la línea visible, o null si no hay diálogo (E14: anima a quien habla).</summary>
         public string CurrentSpeaker => IsOpen && speakerLabel ? speakerLabel.text : null;
         public string LookupText(string id) => Array.Find(catalog.lines, line => line.id == id).text;
+        /// <summary>18 nov: quién dice la línea (para que la figura del minero sea del mismo tipo que habla).</summary>
+        public string LookupSpeaker(string id) { if (catalog == null && script) catalog = JsonUtility.FromJson<M01Script>(script.text); var l = catalog != null ? Array.Find(catalog.lines, line => line.id == id) : null; return l != null ? l.speaker : null; }
         public void BeginChoice(string text, string[] options, Action<int> onChosen, string title = "Teléfono de minas")
         {
             if (IsOpen) return;
