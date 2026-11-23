@@ -28,6 +28,15 @@ namespace Afterglow.M01
         public Vector2 NodePosition(int i) => ToCanvas(Plates[i]);
         static Vector2 ToCanvas(Vector2 p) => new Vector2(p.x / SourceW * ImageW - ImageW / 2, ImageH / 2 - p.y / SourceH * ImageH);
         public bool Visible => root && root.activeSelf;
+        readonly RectTransform[] plates = new RectTransform[6];
+        /// <summary>23 nov (diseñador): nivel bajo el puntero (círculo o rótulo), o -1.</summary>
+        public int NodeAt(Vector2 screen)
+        {
+            if (!Visible) return -1;
+            for (int i = 0; i < 6; i++)
+                if ((rings[i] && RectTransformUtility.RectangleContainsScreenPoint(rings[i].rectTransform, screen, null)) || (plates[i] && RectTransformUtility.RectangleContainsScreenPoint(plates[i], screen, null))) return i;
+            return -1;
+        }
 
         public void Build()
         {
@@ -67,7 +76,7 @@ namespace Afterglow.M01
                 numbers[i] = Text("Número", ring, Vector2.zero, new Vector2(70, 70), 36, Color.white, (i + 1).ToString(), FontStyles.Bold);
                 var lk = Panel("Candado", ring, new Vector2(30, 30), new Vector2(30, 34), Color.white); lk.GetComponent<Image>().sprite = Padlock(); locks[i] = lk.GetComponent<Image>();
                 var ck = Panel("Investigado", ring, new Vector2(30, 30), new Vector2(34, 34), Color.white); ck.GetComponent<Image>().sprite = Check(); checks[i] = ck.GetComponent<Image>();
-                var plate = Panel("Rótulo", image, p + new Vector2(0, -62), new Vector2(210, 34), new Color(.14f, .09f, .05f, .82f));
+                var plate = Panel("Rótulo", image, p + new Vector2(0, -62), new Vector2(210, 34), new Color(.14f, .09f, .05f, .82f)); plates[i] = plate;
                 labels[i] = Text("Texto", plate, Vector2.zero, new Vector2(206, 34), 19, new Color(.98f, .93f, .8f), M01RouteMap.Names[i], FontStyles.Bold);
             }
             cursor = Panel("Cursor", image, Vector2.zero, new Vector2(36, 30), new Color(1f, .78f, .25f));
@@ -79,7 +88,7 @@ namespace Afterglow.M01
             title = Text("Nivel", info, new Vector2(-180, 50), new Vector2(1040, 46), 34, new Color(.22f, .13f, .07f), "", FontStyles.Bold, TextAlignmentOptions.MidlineLeft);
             state = Text("Estado", info, new Vector2(-180, 8), new Vector2(1040, 36), 25, new Color(.3f, .22f, .15f), "", FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
             requirement = Text("Requisito", info, new Vector2(-180, -32), new Vector2(1040, 36), 25, new Color(.3f, .22f, .15f), "", FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
-            instructions = Text("Controles", info, new Vector2(520, -50), new Vector2(380, 60), 22, new Color(.42f, .32f, .22f), "", FontStyles.Normal, TextAlignmentOptions.MidlineRight);
+            instructions = Text("Controles", info, new Vector2(520, -42), new Vector2(380, 84), 19, new Color(.42f, .32f, .22f), "", FontStyles.Normal, TextAlignmentOptions.MidlineRight);
             var legend = Text("Leyenda", info, new Vector2(520, 30), new Vector2(380, 70), 19, new Color(.42f, .32f, .22f),
                 "<color=#E9B43C>●</color> Elegido   <color=#3E9E6E>●</color> Disponible\n<color=#2F7D57>✓</color> Investigado   <color=#7A7470>●</color> Cerrado", FontStyles.Normal, TextAlignmentOptions.MidlineRight);
             legend.richText = true;
@@ -123,7 +132,7 @@ namespace Afterglow.M01
                     : "Para abrir: " + Mark(data.investigated[p]) + " investigar el final de N" + focus + "   " + Mark(data.contributions[p] >= M01Progress.Quotas[p]) + " aporte de N" + focus + " en el altar";
             }
             if (!string.IsNullOrEmpty(message)) requirement.text = message;
-            instructions.text = "Flechas · elegir     [E] entrar" + (canReturn ? "\n[Esc] volver al acceso" : "");
+            instructions.text = "Flechas o clic · elegir\n[E] o doble clic · entrar" + (canReturn ? "\n[Esc] volver al acceso" : "");
         }
 
         void Update()

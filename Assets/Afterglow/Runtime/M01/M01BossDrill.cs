@@ -21,6 +21,15 @@ namespace Afterglow.M01
         public Transform model; public Transform tip; public Transform warning; public int phase = 1;
         /// <summary>Eje de giro de la punta en su espacio local (el eje largo del FBX es X).</summary>
         public Vector3 tipAxis = Vector3.right;
+        /// <summary>23 nov (diseñador, modelo nuevo): brocas de los brazos, que giran igual que la punta, cada una sobre su eje local.</summary>
+        public Transform[] armTips; public Vector3[] armAxes;
+        /// <summary>Zona de las brocas de los brazos (metros desde el pivote): a lo largo entre armBack y armFront, de lado entre armInner y armOuter.
+        /// También hacen daño (diseñador: «las tres dañan»). armOuter = 0 si el modelo no tiene brazos.</summary>
+        public float armBack, armFront, armInner, armOuter;
+        /// <summary>Medio ancho total, con brazos: para la franja de aviso y para dejar sitio a los lados.</summary>
+        public float SideWidth => Mathf.Max(halfWidth, armOuter);
+        /// <summary>Vuelta al centro de un salto (diseñador, 23 nov): agachada, salto y caída con sacudida.</summary>
+        public float jumpCrouch = .35f, jumpTime = 1.1f, jumpHeight = 4.5f, jumpLand = .45f;
         public string State { get; private set; } = "Quieto";
         public float StateTime => Time.time - stateAt;
         public float TipSpeed { get; private set; }
@@ -28,7 +37,7 @@ namespace Afterglow.M01
         static readonly float[] Speeds = { 6, 7, 8 }, Turn = { 0, 15, 25 };
         /// <summary>Atasco 7, 7 y 8 s (el diseñador, 16 nov: se mantienen los del GDD).</summary>
         public float[] stuckTimes = { 7, 7, 8 };
-        /// <summary>16 nov: al liberarse vuelve rodando al centro de la arena y desde ahí apunta (cada embestida empieza en el centro).</summary>
+        /// <summary>Al liberarse vuelve al centro de la arena (23 nov: de un salto) y desde ahí apunta (cada embestida empieza en el centro).</summary>
         public float returnSpeed = 5f;
         /// <summary>Aviso de la arena: se llama cuando el taladro se libera de un atasco (para los Drillys de las fases 2 y 3).</summary>
         public System.Action OnReleased;
@@ -37,20 +46,49 @@ namespace Afterglow.M01
         /// Solo hace daño la parte delantera (punta y anillo, «hurtLength» m desde la punta); los lados del cuerpo solo bloquean.</summary>
         public float steerTime = 2f, hurtLength = 5.5f;
         Transform player; float stateAt, chargeStart; Vector3 heading = Vector3.forward; bool active;
-        Vector3 modelPos; Quaternion modelRot, tipRot; float tipAngle;
+        Vector3 modelPos, modelScale = Vector3.one; Quaternion modelRot, tipRot; float tipAngle; Quaternion[] armRot; Vector3 jumpFrom, jumpTo; float groundY;
         public bool Exposed => State == "Atascado";
+        /// <summary>Giro de las brocas (vueltas/s) en la presentación, con el taladro aún quieto.</summary>
+        [System.NonSerialized] public float intro;
         public Vector3 Heading => heading;
         public Vector3 TipPosition => transform.position + heading * frontReach;
 
         public void Begin(int newPhase) { phase = Mathf.Clamp(newPhase, 1, 3); active = true; Set("Apuntando"); }
         public void Halt() { active = false; Set("Quieto"); if (warning) warning.gameObject.SetActive(false); }
-        void Awake() { if (model) { modelPos = model.localPosition; modelRot = model.localRotation; } if (tip) tipRot = tip.localRotation; heading = transform.forward; }
+        void Awake() { Capture(); }
+        bool captured;
+        void Capture()
+        {
+            if (captured) return; captured = true;
+            if (model) { modelPos = model.localPosition; modelRot = model.localRotation; modelScale = model.localScale; }
+            if (tip) tipRot = tip.localRotation; heading = transform.forward; groundY = transform.position.y;
+            armRot = new Quaternion[armTips != null ? armTips.Length : 0]; for (int k = 0; k < armRot.Length; k++) if (armTips[k]) armRot[k] = armTips[k].localRotation;
+        }
+        /// <summary>Presentación (<see cref="M01BossIntro"/>): brocas giradas «spinDeg», morro alzado «pitch» grados sobre la cola
+        /// apoyada en el suelo y temblor. Con todo a cero deja la postura de reposo.</summary>
+        public void IntroPose(float spinDeg, float pitch, Vector3 shake)
+        {
+            Capture();
+            tipAngle = spinDeg % 360f;
+            if (tip) tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
+            if (armTips != null) for (int k = 0; k < armTips.Length && k < armRot.Length; k++) if (armTips[k]) armTips[k].localRotation = armRot[k] * Quaternion.AngleAxis(tipAngle, armAxes != null && k < armAxes.Length ? armAxes[k] : Vector3.right);
+            if (!model) return;
+            var hinge = new Vector3(0, .05f, -backReach); var turn = Quaternion.Euler(-pitch, 0, 0);
+            model.localPosition = hinge + turn * (modelPos - hinge) + shake; model.localRotation = turn * modelRot; model.localScale = modelScale;
+        }
+        /// <summary>Verdadero mientras está en el aire durante la vuelta al centro.</summary>
+        public bool Airborne => State == "Volviendo" && StateTime > jumpCrouch && StateTime < jumpCrouch + jumpTime;
         void Start() { player = FindAnyObjectByType<AfterglowPlayer>()?.transform; if (warning) warning.gameObject.SetActive(false); }
-        void Set(string s) { State = s; stateAt = Time.time; }
+        void Set(string s) { State = s; stateAt = Time.time; landed = false; }
+        bool landed;
 
         Vector3 ToPlayer() { var d = player.position - transform.position; d.y = 0; return d.sqrMagnitude > .01f ? d.normalized : heading; }
         /// <summary>Temblor y balanceo encima de la postura guardada del modelo.</summary>
-        void Pose(Vector3 shake, float roll) { if (!model) return; model.localPosition = modelPos + shake; model.localRotation = Quaternion.Euler(0, 0, roll) * modelRot; }
+        void Pose(Vector3 shake, float roll, float pitch = 0, float squash = 1)
+        {
+            if (!model) return; model.localPosition = modelPos + shake; model.localRotation = Quaternion.Euler(-pitch, 0, roll) * modelRot;
+            float w = 1 / Mathf.Sqrt(squash); model.localScale = Vector3.Scale(modelScale, new Vector3(w, squash, w));
+        }
 
         void Update()
         {
@@ -88,15 +126,27 @@ namespace Afterglow.M01
                     break;
                 case "Atascado":
                     Pose(new Vector3(Mathf.Sin(Time.time * 35) * .06f, 0, 0), 0);
-                    if (StateTime > stuckTimes[i]) { Pose(Vector3.zero, 0); OnFreed?.Invoke(); transform.position -= heading * 1.5f; OnReleased?.Invoke(); Set("Volviendo"); }
+                    if (StateTime > stuckTimes[i]) { Pose(Vector3.zero, 0); OnFreed?.Invoke(); transform.position -= heading * 1.5f; OnReleased?.Invoke(); jumpFrom = transform.position; jumpTo = new Vector3(arenaCenter.x, groundY, arenaCenter.z); Set("Volviendo"); }
                     break;
                 case "Volviendo":
-                    // Gira hacia el centro y rueda hasta él; después vuelve a apuntar al jugador.
-                    var toCenter = arenaCenter - transform.position; toCenter.y = 0;
-                    if (toCenter.magnitude < .8f || StateTime > 12) { Set("Apuntando"); break; }
-                    heading = Vector3.RotateTowards(heading, toCenter.normalized, 2.5f * Time.deltaTime, 0); Face();
-                    if (Vector3.Angle(heading, toCenter) < 35) transform.position += heading * Mathf.Min(returnSpeed * Time.deltaTime, toCenter.magnitude);
-                    // Al volver no hace daño: solo bloquea con su cuerpo.
+                    // 23 nov (diseñador): vuelve al centro de un salto, no rodando. Se agacha, salta en arco girando hacia el
+                    // jugador y cae con una sacudida. No hace daño; si el jugador queda debajo, lo aparta al caer.
+                    float tj = StateTime;
+                    if (tj < jumpCrouch) { float k = tj / jumpCrouch; Pose(new Vector3(Mathf.Sin(Time.time * 50) * .05f, 0, 0), 0, -4 * k, 1 - .18f * k); break; }
+                    tj -= jumpCrouch;
+                    if (tj < jumpTime)
+                    {
+                        float k = tj / jumpTime, e = Mathf.SmoothStep(0, 1, k);
+                        var at = Vector3.Lerp(jumpFrom, jumpTo, e); at.y += 4 * jumpHeight * k * (1 - k);
+                        transform.position = at;
+                        heading = Vector3.RotateTowards(heading, ToPlayer(), 3.5f * Time.deltaTime, 0); Face();
+                        Pose(Vector3.zero, 0, 14 * Mathf.Cos(k * Mathf.PI), 1 + .12f * Mathf.Sin(k * Mathf.PI));
+                        break;
+                    }
+                    tj -= jumpTime;
+                    if (!landed) { landed = true; transform.position = jumpTo; Landed?.Invoke(); PushPlayerOut(); }
+                    { float k = Mathf.Clamp01(tj / jumpLand); Pose(new Vector3(0, -.15f * (1 - k), 0), 0, 0, 1 - .2f * (1 - k)); }
+                    if (tj > jumpLand) { Pose(Vector3.zero, 0); Set("Apuntando"); }
                     break;
             }
         }
@@ -106,7 +156,25 @@ namespace Afterglow.M01
         {
             var d = point - transform.position; d.y = 0; var side = new Vector3(-heading.z, 0, heading.x);
             float along = Vector3.Dot(d, heading), lateral = Mathf.Abs(Vector3.Dot(d, side));
-            return along > -backReach - margin && along < frontReach + margin && lateral < halfWidth + margin;
+            return (along > -backReach - margin && along < frontReach + margin && lateral < halfWidth + margin) || InArms(along, lateral, margin);
+        }
+        /// <summary>Broca del brazo como cono: ancho completo en la base (anillos, primer 40 %) y se afina hasta la punta.</summary>
+        bool InArms(float along, float lateral, float margin)
+        {
+            if (armOuter <= 0 || along < armBack - margin || along > armFront + margin) return false;
+            float mid = (armInner + armOuter) / 2, half = (armOuter - armInner) / 2;
+            float k = Mathf.Clamp01((armFront - along) / Mathf.Max(.01f, (armFront - armBack) * .6f));
+            return Mathf.Abs(lateral - mid) < half * k + margin;
+        }
+        /// <summary>Se llama al caer del salto de vuelta al centro.</summary>
+        public System.Action Landed;
+        void PushPlayerOut()
+        {
+            if (!player || !Touches(player.position, .3f)) return;
+            var d = player.position - transform.position; d.y = 0; var side = new Vector3(-heading.z, 0, heading.x);
+            float lat = Vector3.Dot(d, side); if (lat == 0) lat = 1;
+            var goal = transform.position + side * (Mathf.Sign(lat) * (SideWidth + .9f)) + heading * Vector3.Dot(d, heading); goal.y = player.position.y;
+            var cc = player.GetComponent<CharacterController>(); if (cc) cc.enabled = false; player.position = goal; if (cc) cc.enabled = true;
         }
 
         /// <summary>¿El punto está en la parte delantera que hace daño (punta y anillo) más un margen?</summary>
@@ -114,17 +182,20 @@ namespace Afterglow.M01
         {
             var d = point - transform.position; d.y = 0; var side = new Vector3(-heading.z, 0, heading.x);
             float along = Vector3.Dot(d, heading), lateral = Mathf.Abs(Vector3.Dot(d, side));
-            return along > frontReach - hurtLength && along < frontReach + margin && lateral < halfWidth + margin;
+            return (along > frontReach - hurtLength && along < frontReach + margin && lateral < halfWidth + margin) || InArms(along, lateral, margin);
         }
 
         void SpinTip()
         {
-            float target = State == "Aviso" ? warnSpin * Mathf.Clamp01(StateTime / telegraph) : State == "Embistiendo" ? chargeSpin : State == "Volviendo" ? 1f : 0;
+            float target = State == "Aviso" ? warnSpin * Mathf.Clamp01(StateTime / telegraph) : State == "Embistiendo" ? chargeSpin : State == "Volviendo" ? 1f : intro;
             float rate = target > TipSpeed ? 3f : 2.5f; // vueltas/s por segundo
             TipSpeed = Mathf.MoveTowards(TipSpeed, target, rate * Time.deltaTime);
-            if (!tip) return;
             tipAngle = (tipAngle + TipSpeed * 360f * Time.deltaTime) % 360f;
-            tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
+            if (tip) tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
+            // Las brocas de los brazos giran igual que la punta (diseñador, 23 nov).
+            if (armTips != null && armRot != null)
+                for (int k = 0; k < armTips.Length && k < armRot.Length; k++)
+                    if (armTips[k]) armTips[k].localRotation = armRot[k] * Quaternion.AngleAxis(tipAngle, armAxes != null && k < armAxes.Length ? armAxes[k] : Vector3.right);
         }
 
         void ShowWarning(bool on)
@@ -136,7 +207,7 @@ namespace Afterglow.M01
             var start = transform.position + heading * frontReach - arenaCenter; start.y = 0;
             float b = Vector3.Dot(start, heading), c = start.sqrMagnitude - arenaRadius * arenaRadius;
             float len = Mathf.Max(1f, -b + Mathf.Sqrt(Mathf.Max(0, b * b - c)));
-            warning.localPosition = new Vector3(0, .03f, frontReach + len / 2); warning.localScale = new Vector3(halfWidth * 2, .02f, len);
+            warning.localPosition = new Vector3(0, .03f, frontReach + len / 2); warning.localScale = new Vector3(SideWidth * 2, .02f, len);
         }
 
         void Face() { transform.rotation = Quaternion.LookRotation(heading, Vector3.up); }

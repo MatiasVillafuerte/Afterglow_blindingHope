@@ -26,7 +26,11 @@ namespace Afterglow.M01
         [Serializable] public class Pass { public float xIn, duration, every, warn; }
         [Serializable] public class Chase { public float x0, x1, speed, lag; public Transform front; }
         [Serializable] public class Pickup { public int lane; public Transform t; }
-        class Shot { public int pass; public float sx, ix; public int lane = -1; public Transform ball, marker; public Vector3 from; }
+        class Shot { public int pass, who; public float sx, ix; public int lane = -1; public Transform ball, marker; public Vector3 from; }
+        /// <summary>23 nov (diseñador): tres Lighmet por zona; los disparos se reparten entre ellos.</summary>
+        public const int LighmetsPerPass = 3; const float Windup = .35f, MouthOpen = .4f;
+        static readonly Vector3[] LighmetOffset = { new Vector3(4.4f, 1.9f, -.6f), new Vector3(6.8f, 2.6f, -1.6f), new Vector3(9.2f, 2.1f, -2.6f) };
+        float[] spitAt;
 
         public const float Snap = .6f, RockHeight = .9f, RockFallTime = 1f, BoulderRadius = 2.6f;
         public static readonly float[] LaneZ = { 2.2f, 0f, -2.2f };
@@ -101,11 +105,12 @@ namespace Afterglow.M01
             for (int i = 0; i < crumbles.Count; i++) { fallX[i] = crumbles[i].warnX + speed * crumbles[i].delay; if (crumbles[i].piece) crumbles[i].home = crumbles[i].piece.position; }
             killY = float.MaxValue; foreach (var s in segments) killY = Mathf.Min(killY, Mathf.Min(s.y0, s.y1)); killY -= 4;
             for (int p = 0; p < passes.Count; p++)
-                for (int k = 1; passes[p].every * k <= passes[p].duration + 1e-4f; k++) { float sx = passes[p].xIn + speed * passes[p].every * k; shots.Add(new Shot { pass = p, sx = sx, ix = sx + speed * passes[p].warn }); }
-            lighmets = new SpriteRenderer[passes.Count];
-            for (int p = 0; p < passes.Count; p++)
+                for (int k = 1; passes[p].every * k <= passes[p].duration + 1e-4f; k++) { float sx = passes[p].xIn + speed * passes[p].every * k; shots.Add(new Shot { pass = p, who = (k - 1) % LighmetsPerPass, sx = sx, ix = sx + speed * passes[p].warn }); }
+            lighmets = new SpriteRenderer[passes.Count * LighmetsPerPass]; spitAt = new float[lighmets.Length];
+            for (int p = 0; p < lighmets.Length; p++)
             {
-                var g = new GameObject("Lighmet en pasada " + (p + 1)).AddComponent<SpriteRenderer>(); g.transform.SetParent(transform, false); g.sprite = lighmetIdle; g.transform.localScale = Vector3.one * .9f; g.gameObject.SetActive(false); lighmets[p] = g;
+                spitAt[p] = -9;
+                var g = new GameObject("Lighmet " + (p % LighmetsPerPass + 1) + " en pasada " + (p / LighmetsPerPass + 1)).AddComponent<SpriteRenderer>(); g.transform.SetParent(transform, false); g.sprite = lighmetIdle; g.transform.localScale = Vector3.one * .9f; g.gameObject.SetActive(false); lighmets[p] = g;
                 var glow = new GameObject("Luz del Lighmet").AddComponent<Light>(); glow.transform.SetParent(g.transform, false); glow.type = LightType.Point; glow.range = 9; glow.intensity = 3f; glow.color = new Color(1f, .62f, .3f);
             }
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false; sound.spatialBlend = 0; sound.volume = .55f;
@@ -258,26 +263,41 @@ namespace Afterglow.M01
 
         void SpawnShot(Shot s)
         {
-            var p = passes[s.pass]; var lm = lighmets[s.pass];
+            int who = s.pass * LighmetsPerPass + s.who; var lm = lighmets[who];
             var target = new Vector3(s.ix, (Rail(s.lane, s.ix) ?? y) + .5f, LaneZ[s.lane]);
             var mk = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(mk.GetComponent<Collider>()); mk.name = "Marca del disparo"; mk.transform.SetParent(transform, false);
             mk.transform.position = target + Vector3.down * .45f; mk.transform.localScale = new Vector3(1.4f, .03f, 1.2f); if (markerMaterial) mk.GetComponent<MeshRenderer>().sharedMaterial = markerMaterial; s.marker = mk.transform;
             var ball = new GameObject("Bola de fuego").AddComponent<SpriteRenderer>(); ball.transform.SetParent(transform, false); ball.sprite = fireballSprite; ball.transform.localScale = Vector3.one * .6f;
-            s.from = lm ? lm.transform.position : target + new Vector3(4, 4, 0); ball.transform.position = s.from; s.ball = ball.transform;
+            // La bola nace en la boca (lado que mira a la vagoneta) en el fotograma en que la abre.
             if (lm && lighmetCast) lm.sprite = lighmetCast;
+            if (lm) { var b = lm.bounds; s.from = new Vector3(b.center.x + (lm.flipX ? -.38f : .38f) * b.size.x, b.center.y - .12f * b.size.y, b.center.z - .05f); }
+            else s.from = target + new Vector3(4, 4, 0);
+            ball.transform.position = s.from; s.ball = ball.transform; spitAt[who] = Time.time;
         }
 
         void Visuals(float dt)
         {
-            for (int p = 0; p < passes.Count; p++)
+            for (int i = 0; i < lighmets.Length; i++)
             {
-                var pass = passes[p]; var lm = lighmets[p]; float xe = pass.xIn + speed * pass.duration;
+                int p = i / LighmetsPerPass, k = i % LighmetsPerPass;
+                var pass = passes[p]; var lm = lighmets[i]; float xe = pass.xIn + speed * pass.duration;
                 bool on = x >= pass.xIn - 6 && x < xe + 12; if (lm.gameObject.activeSelf != on) lm.gameObject.SetActive(on);
                 if (!on) continue;
-                float enter = Mathf.Clamp01((x - (pass.xIn - 6)) / 6f), leave = Mathf.Clamp01((x - xe) / 12f);
-                var hover = new Vector3(x + 6.5f + Mathf.Sin(Time.time * 2.3f) * .4f, y + 4.2f + Mathf.Sin(Time.time * 3.1f) * .25f + 9f * leave * leave + 6f * (1 - enter), CartZ * .4f);
+                // Entran y salen escalonados para que se lean como un grupo.
+                float enter = Mathf.Clamp01((x - (pass.xIn - 6 + k * 1.5f)) / 6f), leave = Mathf.Clamp01((x - xe - k * 1.5f) / 12f);
+                var o = LighmetOffset[k]; float ph = k * 2.1f;
+                var hover = new Vector3(x + o.x + Mathf.Sin(Time.time * 2.3f + ph) * .4f, y + o.y + Mathf.Sin(Time.time * 3.1f + ph) * .25f + 9f * leave * leave + 6f * (1 - enter), CartZ * .4f + o.z);
+                // Carga: tiembla y se hincha antes de escupir; al escupir abre la boca, se estira y retrocede.
+                float charge = 0;
+                foreach (var sh in shots) if (sh.pass == p && sh.who == k && x < sh.sx && x >= sh.sx - speed * Windup) charge = Mathf.Max(charge, 1 - (sh.sx - x) / (speed * Windup));
+                float since = Time.time - spitAt[i]; bool open = since < MouthOpen;
+                float recoil = open ? Mathf.Sin(Mathf.Clamp01(since / MouthOpen) * Mathf.PI) : 0;
+                hover += new Vector3(Mathf.Sin(Time.time * 70) * .05f * charge + recoil * .45f, recoil * .15f, 0);
                 lm.transform.position = hover;
-                if (lm.sprite == lighmetCast && lighmetIdle && Mathf.Repeat(Time.time, .6f) < .05f) lm.sprite = lighmetIdle;
+                lm.flipX = player ? player.transform.position.x < hover.x : x < hover.x; // mira a la protagonista
+                lm.transform.localScale = 1.05f * new Vector3(1 + .12f * charge + .22f * recoil, 1 + .12f * charge - .14f * recoil, 1);
+                var want = open || charge > .55f ? lighmetCast : lighmetIdle; if (want && lm.sprite != want) lm.sprite = want;
+                var glow = lm.GetComponentInChildren<Light>(); if (glow) glow.intensity = 3f + 3f * charge + 2f * recoil;
             }
             foreach (var s in shots)
             {

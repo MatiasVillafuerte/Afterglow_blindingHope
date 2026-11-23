@@ -139,7 +139,7 @@ public sealed class N2PlayChecks : M01RouteRunner
         yield return Capture("02_Desvio_alto");
         yield return Walk(-5.6f, -3.5f); yield return Walk(-3.8f, -3.5f, true);
         yield return FightId("N02.S04.RESISWORM.1");
-        yield return Walk(-1.5f, -2.4f); yield return Walk(0.2f, -2.2f, true);
+        yield return Walk(-1.6f, -3.25f); yield return Walk(0.2f, -2.2f, true); // 23 nov: «Roca (1)», que añadió el diseñador, tapa el punto anterior (-1,5; -2,4)
         yield return FightHangzzer(FindAnyObjectByType<M01Hangzzer>());
         yield return Walk(1, -0.8f);
         Check("Premio de EXP en la terraza 2", d.collectedStaticIds.Contains("TES.N02S04.EXPERIENCE"));

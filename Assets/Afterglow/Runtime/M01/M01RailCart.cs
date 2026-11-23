@@ -46,7 +46,22 @@ namespace Afterglow.M01
                 if (Shaped && hasPlatePoint && railSwitch) { Project(platePoint, out float off); if (off > .5f) BuildPath(!railSwitch.branchB); }
                 SetS(PlateS); Latched = marked;
             }
-            else SetS(start);
+            else
+            {
+                // 23 nov (diseñador): al morir o volver a la escena, el carro sigue donde se dejó.
+                var saved = data.carts != null ? data.carts.Find(c => c.id == Key) : null;
+                if (saved != null) { if (Shaped) BuildPath(saved.onB); SetS(saved.s); } else SetS(start);
+            }
+        }
+
+        string Key => gameObject.scene.name + "/" + cartId;
+        void Remember()
+        {
+            var data = M01Session.Instance != null ? M01Session.Instance.data : null; if (data == null || string.IsNullOrEmpty(cartId)) return;
+            if (data.carts == null) data.carts = new List<M01CartState>();
+            var saved = data.carts.Find(c => c.id == Key);
+            if (saved == null) data.carts.Add(saved = new M01CartState { id = Key });
+            saved.s = s; saved.onB = onB;
         }
 
         float PlateS => Shaped ? (hasPlatePoint ? Project(platePoint, out _) : plate) : plate;
@@ -96,7 +111,7 @@ namespace Afterglow.M01
             off = best; return bestS;
         }
 
-        public void ResetToStart() { if (Latched) return; s = start; if (Shaped && railSwitch && railSwitch.branchB != onB) BuildPath(); SetS(start); }
+        public void ResetToStart() { if (Latched) return; s = start; if (Shaped && railSwitch && railSwitch.branchB != onB) BuildPath(); SetS(start); Remember(); }
 
         void SetS(float d)
         {
@@ -138,6 +153,7 @@ namespace Afterglow.M01
             // Al volver al tronco, el carro adopta el ramal de la aguja para el siguiente empuje.
             SetS(next);
             if (Shaped && railSwitch && s <= TrunkLength + .01f && railSwitch.branchB != onB) { BuildPath(); SetS(s); }
+            Remember();
             if (OnPlate && !string.IsNullOrEmpty(eventId))
             {
                 var data = M01Session.Instance.data;

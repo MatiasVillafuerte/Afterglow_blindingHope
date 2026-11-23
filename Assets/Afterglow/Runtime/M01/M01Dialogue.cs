@@ -96,6 +96,7 @@ namespace Afterglow.M01
             advance.Enable();
             previousChoice = new InputAction("Previous option", InputActionType.Button, "<Keyboard>/upArrow");
             nextChoice = new InputAction("Next option", InputActionType.Button, "<Keyboard>/downArrow");
+            previousChoice.AddBinding("<Keyboard>/w"); nextChoice.AddBinding("<Keyboard>/s"); // 23 nov: WASD
             previousChoice.performed += _ => { if (IsOpen && choices != null) { choiceIndex = (choiceIndex + choices.Length - 1) % choices.Length; UpdateChoiceHint(); } };
             nextChoice.performed += _ => { if (IsOpen && choices != null) { choiceIndex = (choiceIndex + 1) % choices.Length; UpdateChoiceHint(); } };
             previousChoice.Enable(); nextChoice.Enable();

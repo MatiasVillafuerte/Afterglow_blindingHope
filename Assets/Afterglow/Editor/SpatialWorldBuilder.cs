@@ -114,7 +114,7 @@ namespace Afterglow.Editor
             if(controls)
             {
                 controls.color=Color.white;
-                controls.text=id.StartsWith("PRO_")?"Flechas · Caminar     Espacio · Saltar     E · Interactuar":"Flechas · Caminar     Espacio · Saltar     X · Pico     E · Interactuar";
+                controls.text=id.StartsWith("PRO_")?"Flechas/WASD · Caminar     Espacio · Saltar     E · Interactuar":"Flechas/WASD · Caminar     Espacio · Saltar     X · Pico     E · Interactuar";
             }
             switch(id)
             {

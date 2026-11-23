@@ -97,6 +97,8 @@ public abstract class M01RouteRunner : MonoBehaviour
     protected IEnumerator Fight(AfterglowEnemy enemy, float seconds = 20, bool record = true)
     {
         float end = Now + seconds;
+        // El Drilly solo se puede golpear cuando sale (1,5 s de cada ~4,5 s): con 3 de vida necesita más tiempo.
+        if (enemy && enemy.GetComponent<Afterglow.M01.M01Drilly>()) end += 15;
         while (enemy && !enemy.Defeated && !Player.Dead && Now < end)
         {
             if (Dialogue && Dialogue.IsOpen) { Keys(); yield return Speak(); continue; }

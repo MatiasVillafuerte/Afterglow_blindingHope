@@ -19,7 +19,7 @@ namespace Afterglow.M01
         public bool IsOpen{get;private set;}
         public int Focused{get;private set;}
         InputAction interact,cancel,up,down,left,right;
-        bool confirm,back;Vector2 direction;int openingFrame;
+        bool confirm,back;Vector2 direction;int openingFrame;int lastClicked=-1;float lastClickTime=-9;
         M01Progress Data=>M01Session.Instance.data;
         public static bool Available(M01Progress data,int index)=>!data.worldClosed&&(index==0?data.events.Contains("P02.CAPTAIN")&&data.events.Contains("M01.WORLD_STARTED"):data.opened[index-1]);
         public static string Id(int index)=>"M01N"+(index+1).ToString("00");
@@ -39,11 +39,11 @@ namespace Afterglow.M01
             string b="Aporte de N"+index+": "+(data.contributions[p]>=M01Progress.Quotas[p]?"completo":"pendiente");
             return a+" · "+b+(data.investigated[p]&&data.contributions[p]>=M01Progress.Quotas[p]?" · Espera el anuncio del minero.":"");
         }
-        InputAction Action(string name,string key,System.Action callback){var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+key);a.performed+=_=>callback();a.Enable();return a;}
+        InputAction Action(string name,string key,System.Action callback,string alt=null){var a=new InputAction(name,InputActionType.Button,"<Keyboard>/"+key);if(alt!=null)a.AddBinding("<Keyboard>/"+alt);a.performed+=_=>callback();a.Enable();return a;}
         void OnEnable()
         {
             interact=Action("Map confirm","e",()=>confirm=true);cancel=Action("Map close","escape",()=>back=true);
-            up=Action("Map north","upArrow",()=>direction=Vector2.up);down=Action("Map south","downArrow",()=>direction=Vector2.down);left=Action("Map west","leftArrow",()=>direction=Vector2.left);right=Action("Map east","rightArrow",()=>direction=Vector2.right);
+            up=Action("Map north","upArrow",()=>direction=Vector2.up,"w");down=Action("Map south","downArrow",()=>direction=Vector2.down,"s");left=Action("Map west","leftArrow",()=>direction=Vector2.left,"a");right=Action("Map east","rightArrow",()=>direction=Vector2.right,"d");
         }
         IEnumerator Start()
         {
@@ -57,7 +57,7 @@ namespace Afterglow.M01
         public bool Open()
         {
             if(IsOpen||M01Expedition.Transitioning||Data.worldClosed||Data.escortActive||!Available(Data,0)||!dialogue.AcquireModal())return false;
-            IsOpen=true;Focused=Mathf.Clamp(Data.lastMapNode-1,0,5);openingFrame=Time.frameCount;
+            IsOpen=true;Focused=Mathf.Clamp(Data.lastMapNode-1,0,5);openingFrame=Time.frameCount;lastClicked=-1;Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
             view.SetActive(false);miniature.SetActive(false);Presentation.Show(Data,Focused,CanReturn);Refresh();return true;
         }
         public void Close()
@@ -84,7 +84,7 @@ namespace Afterglow.M01
             title.text=Id(Focused)+" · "+Names[Focused];
             details.text=Reason(Data,Focused)+"\n"+(Focused<5?"Investigación propia: "+(Data.investigated[Focused]?"completa":"pendiente")+"\nAporte propio: "+(Data.opened[Focused]?"completo":"pendiente"):"Este nivel no tiene una cuota posterior.");
             if(Focused>0)details.text+="\nEscena de este nivel pendiente de producción.";
-            instructions.text="Flechas · Elegir ruta     [ E ] Entrar";
+            instructions.text="Flechas o clic · Elegir ruta     [ E ] o doble clic · Entrar";
             if(!standalone||Data.events.Contains("M01.N01_ENTERED"))instructions.text+="     [ Esc ] Volver";
         }
         void Move(Vector2 dir)
@@ -113,6 +113,19 @@ namespace Afterglow.M01
                     return;
                 }
                 if(dir!=Vector2.zero)Move(dir);
+                // 23 nov (diseñador): con el ratón, un clic elige el nivel y muestra su información; doble clic entra.
+                var mouse=Mouse.current;
+                if(mouse!=null&&mouse.leftButton.wasPressedThisFrame)
+                {
+                    int node=Presentation.NodeAt(mouse.position.ReadValue());
+                    if(node>=0)
+                    {
+                        bool twice=node==lastClicked&&Time.unscaledTime-lastClickTime<.4f;
+                        lastClicked=node;lastClickTime=twice?-9:Time.unscaledTime;
+                        if(node!=Focused){Focused=node;Data.lastMapNode=node+1;Refresh();}
+                        if(twice)pressed=true;
+                    }
+                }
                 if(pressed)
                 {
                     if(!Available(Data,Focused)){Refresh();return;}

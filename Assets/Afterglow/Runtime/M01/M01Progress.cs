@@ -24,6 +24,8 @@ namespace Afterglow.M01
         public bool active, paid;
         public int count, attempt;
     }
+    /// <summary>23 nov (diseñador): posición de cada carro sobre su vía (N2), para que quede donde se dejó.</summary>
+    [Serializable] public sealed class M01CartState { public string id; public float s; public bool onB; }
     [Serializable] public sealed class M01Progress
     {
         public int teamLevel = 1, experience, historicGems, money, activeMember;
@@ -50,6 +52,7 @@ namespace Afterglow.M01
         public List<M01QuestState> quests = new List<M01QuestState>();
         public List<string> questItems = new List<string>();
         public List<int> hintsRead = new List<int>();
+        public List<M01CartState> carts = new List<M01CartState>();
         public int fragments, restorers;
         public string preparation;
         public float preparationRemaining;

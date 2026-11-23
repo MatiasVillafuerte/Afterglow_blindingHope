@@ -103,10 +103,10 @@ namespace Afterglow.M01
                 int rows = slots > 4 ? 2 : 1, row = slot % rows, col = slot / rows, cols = (slots + rows - 1) / rows;
                 float len = drill.frontReach + drill.backReach;
                 float along = Mathf.Lerp(-drill.backReach + .15f * len, drill.frontReach - .3f * len, cols > 1 ? col / (cols - 1f) : .5f);
-                var pos = drill.transform.position + right * s * (drill.halfWidth + 1.3f + row * 1.1f) + drill.transform.forward * along; pos.y = center.y + .05f;
+                var pos = drill.transform.position + right * s * (drill.SideWidth + 1.3f + row * 1.1f) + drill.transform.forward * along; pos.y = center.y + .05f;
                 // 16 nov: con la arena de radio 22 el taladro puede atascarse junto al altar; una resistencia dentro del altar
                 // o de la pared no se puede golpear y la fase no termina. Probar el otro lado y, si no, sacarla del altar.
-                if (!Reachable(pos)) { var other = pos - right * s * 2 * (drill.halfWidth + 1.3f); other.y = pos.y; if (Reachable(other)) pos = other; }
+                if (!Reachable(pos)) { var other = pos - right * s * 2 * (drill.SideWidth + 1.3f); other.y = pos.y; if (Reachable(other)) pos = other; }
                 pos = Placeable(pos);
                 var go = Instantiate(resistancePrefab, pos, Quaternion.identity); go.name = "N6.RESISTENCIA." + Phase + "." + i;
                 var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.stationary = true; e.noReward = true;

@@ -29,7 +29,8 @@ public class AfterglowPlayer : MonoBehaviour {
   var k=Keyboard.current; if(k!=null&&k.f9Key.wasPressedThisFrame)AfterglowHitbox.ShowVolumes=!AfterglowHitbox.ShowVolumes;
   Vector2 move=Vector2.zero; bool jump=false,attack=false;
   if(testControl){move=testMove;jump=testJump;attack=testAttack;testJump=testAttack=false;}
-  else if(k!=null){move=new Vector2((k.rightArrowKey.isPressed?1:0)-(k.leftArrowKey.isPressed?1:0),(k.upArrowKey.isPressed?1:0)-(k.downArrowKey.isPressed?1:0));jump=jumpRequested;attack=attackRequested;}
+  // 23 nov (diseñador): WASD además de las flechas.
+  else if(k!=null){move=new Vector2((k.rightArrowKey.isPressed||k.dKey.isPressed?1:0)-(k.leftArrowKey.isPressed||k.aKey.isPressed?1:0),(k.upArrowKey.isPressed||k.wKey.isPressed?1:0)-(k.downArrowKey.isPressed||k.sKey.isPressed?1:0));jump=jumpRequested;attack=attackRequested;}
   jumpRequested=attackRequested=false;
   move=Vector2.ClampMagnitude(move,1); MoveInput=move; Vector3 horizontal=new Vector3(move.x,0,move.y);
   // La dirección pulsada orienta el golpe aunque el ataque detenga el paso en ese mismo fotograma.

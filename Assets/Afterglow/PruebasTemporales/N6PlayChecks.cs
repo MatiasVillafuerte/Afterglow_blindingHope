@@ -161,10 +161,10 @@ public sealed class N6PlayChecks : M01RouteRunner
                     var f = drill.transform.forward; f.y = 0; f.Normalize(); var r = drill.transform.right; r.y = 0; r.Normalize();
                     var dp = Flat(p) - Flat(drill.transform.position); var dt = Flat(target.transform.position) - Flat(drill.transform.position);
                     float lp = Vector3.Dot(dp, r), lt = Vector3.Dot(dt, r), ap = Vector3.Dot(dp, f);
-                    if (Mathf.Sign(lp) != Mathf.Sign(lt) && Mathf.Abs(lt) > drill.halfWidth)
+                    if (Mathf.Sign(lp) != Mathf.Sign(lt) && Mathf.Abs(lt) > drill.SideWidth)
                     {
-                        var tail = drill.transform.position - f * (drill.backReach + 1.4f) + r * Mathf.Sign(lp) * (drill.halfWidth + 1f);
-                        var tailOther = drill.transform.position - f * (drill.backReach + 1.4f) + r * Mathf.Sign(lt) * (drill.halfWidth + 1f);
+                        var tail = drill.transform.position - f * (drill.backReach + 1.4f) + r * Mathf.Sign(lp) * (drill.SideWidth + 1f);
+                        var tailOther = drill.transform.position - f * (drill.backReach + 1.4f) + r * Mathf.Sign(lt) * (drill.SideWidth + 1f);
                         var go = ap > -drill.backReach - .6f ? tail : tailOther;
                         MoveTowards(go); yield return null; continue;
                     }
@@ -205,11 +205,11 @@ public sealed class N6PlayChecks : M01RouteRunner
             // N6 v2: durante el aviso la dirección queda fija (franja roja): basta con salir de lado de la franja.
             if (drill.State == "Aviso")
             {
-                if (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + Margin(arena))
+                if (along > -drill.backReach && Mathf.Abs(lateral) < drill.SideWidth + Margin(arena))
                 {
                     var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0;
                     var side = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp);
-                    side = AwayFromAltar(arena, p, side, lateral, drill.halfWidth);
+                    side = AwayFromAltar(arena, p, side, lateral, drill.SideWidth);
                     MoveTowards(p + side * 3f); yield return null; continue;
                 }
                 Keys(); yield return null; continue;
@@ -239,12 +239,12 @@ public sealed class N6PlayChecks : M01RouteRunner
             }
             bool threat = drill.State == "Embistiendo";
             if (!threat) dodge = Vector3.zero;
-            if (threat && (dodge != Vector3.zero || (along > -drill.backReach && Mathf.Abs(lateral) < drill.halfWidth + Margin(arena) - .5f)))
+            if (threat && (dodge != Vector3.zero || (along > -drill.backReach && Mathf.Abs(lateral) < drill.SideWidth + Margin(arena) - .5f)))
             {
                 // Una sola dirección por embestida: perpendicular al taladro y hacia el centro de la arena.
-                if (dodge == Vector3.zero) { var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0; dodge = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp); dodge = AwayFromAltar(arena, p, dodge, lateral, drill.halfWidth); }
+                if (dodge == Vector3.zero) { var perp = drill.transform.right; var toCenter = arena.center - p; toCenter.y = 0; dodge = Mathf.Abs(lateral) > .5f ? perp * Mathf.Sign(lateral) : (Vector3.Dot(perp, toCenter) >= 0 ? perp : -perp); dodge = AwayFromAltar(arena, p, dodge, lateral, drill.SideWidth); }
                 // Seguir apartándose mientras el taladro aún puede corregir el rumbo (primeros 2 s) o esté cerca.
-                if (Mathf.Abs(lateral) < drill.halfWidth + Margin(arena) || (drill.StateTime < 2.2f && along > 0)) { MoveTowards(p + dodge * 2f); yield return null; continue; }
+                if (Mathf.Abs(lateral) < drill.SideWidth + Margin(arena) || (drill.StateTime < 2.2f && along > 0)) { MoveTowards(p + dodge * 2f); yield return null; continue; }
                 Keys(); yield return null; continue;
             }
             // Durante la embestida no se recoge nada: quedarse fuera de su camino.
@@ -341,7 +341,7 @@ public sealed class N6PlayChecks : M01RouteRunner
         {
             var ar = FindAnyObjectByType<M01BossArena>(); var dr = ar.drill;
             Check($"Arena de 22 m de diámetro (radio 11) y grupos 5, 7 y 10 (radio de juego {ar.radius:F1}; grupos {string.Join(", ", ar.groupSizes)})", ar.radius > 9.8f && ar.radius <= 11 && ar.groupSizes.SequenceEqual(new[] { 5, 7, 10 }));
-            Check($"PerforAudora de 7 m: {dr.frontReach + dr.backReach:F1} m de largo y {dr.halfWidth * 2:F1} m de ancho", Mathf.Abs(dr.frontReach + dr.backReach - 7) < .3f);
+            Check($"PerforAudora de 7 m: {dr.frontReach + dr.backReach:F1} m de largo y {dr.halfWidth * 2:F1} m de ancho de cuerpo y {dr.SideWidth * 2:F1} m con los brazos", Mathf.Abs(dr.frontReach + dr.backReach - 7) < .3f);
             Check("La punta del taladro es una pieza propia que puede girar", dr.tip);
             Check("El pasillo de la vagoneta está cerrado durante la pelea", !FindAnyObjectByType<M01Ending>().PassageOpen && !FindAnyObjectByType<M01Ending>().cart.activeSelf);
             StartCoroutine(WatchDrill(dr));

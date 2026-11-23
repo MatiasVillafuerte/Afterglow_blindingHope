@@ -2293,6 +2293,7 @@ MonoBehaviour:
   - N2.04
   - N2D.01
   - N2D.02
+  - N1D.03
   requiredEvent: 
   pendingText: Primero termina el viaje de la vagoneta con los minerales necesarios.
 --- !u!212 &157196410
@@ -13180,7 +13181,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
     Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}

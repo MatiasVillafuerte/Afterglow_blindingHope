@@ -92,7 +92,7 @@ namespace Afterglow.Editor
         static void Access()
         {
             var son=Actor("Hijo del minero",new Vector3(7,1,1),new Color(.25f,.75f,1));
-            Story(son,"N1A.INTRO",new[]{"N1A.01","N1A.02","N1A.03","N1A.05","N1A.06","N1A.07"},true,4);
+            Story(son,"N1A.INTRO",new[]{"N1A.01","N1A.02","N1A.03","N1A.05","N1A.06","N1A.07","N1A.08"},true,4);
             var phone=Actor("Hijo · teléfono y altar",new Vector3(12,1,1),new Color(.25f,.75f,1));
             var tutorial=Story(phone,"N1C.PHONE",new[]{"N1C.01","N1C.02","N1C.03","N1C.04","N1C.05","N1C.06","N1C.07"},true,3);tutorial.givePhone=true;
             var altar=Box("Altar [E]",new Vector3(16,.5f,-1),new Vector3(1.2f,1,.8f),Role("Altar",new Color(.75f,.55f,.3f))).AddComponent<M01Altar>();altar.dialogue=dialogue;
