@@ -33,6 +33,8 @@ namespace Afterglow.M01
         public string State { get; private set; } = "Quieto";
         public float StateTime => Time.time - stateAt;
         public float TipSpeed { get; private set; }
+        /// <summary>23 nov (diseñador): cada broca gira por su cuenta; las de los brazos, a esta proporción de la punta.</summary>
+        public float[] armSpeedScale = { 1.35f, 1.2f };
         public System.Action OnStuck, OnFreed;
         static readonly float[] Speeds = { 6, 7, 8 }, Turn = { 0, 15, 25 };
         /// <summary>Atasco 7, 7 y 8 s (el diseñador, 16 nov: se mantienen los del GDD).</summary>
@@ -46,7 +48,7 @@ namespace Afterglow.M01
         /// Solo hace daño la parte delantera (punta y anillo, «hurtLength» m desde la punta); los lados del cuerpo solo bloquean.</summary>
         public float steerTime = 2f, hurtLength = 5.5f;
         Transform player; float stateAt, chargeStart; Vector3 heading = Vector3.forward; bool active;
-        Vector3 modelPos, modelScale = Vector3.one; Quaternion modelRot, tipRot; float tipAngle; Quaternion[] armRot; Vector3 jumpFrom, jumpTo; float groundY;
+        Vector3 modelPos, modelScale = Vector3.one; Quaternion modelRot, tipRot; float tipAngle; Quaternion[] armRot; float[] armAngle; Vector3 jumpFrom, jumpTo; float groundY;
         public bool Exposed => State == "Atascado";
         /// <summary>Giro de las brocas (vueltas/s) en la presentación, con el taladro aún quieto.</summary>
         [System.NonSerialized] public float intro;
@@ -62,7 +64,8 @@ namespace Afterglow.M01
             if (captured) return; captured = true;
             if (model) { modelPos = model.localPosition; modelRot = model.localRotation; modelScale = model.localScale; }
             if (tip) tipRot = tip.localRotation; heading = transform.forward; groundY = transform.position.y;
-            armRot = new Quaternion[armTips != null ? armTips.Length : 0]; for (int k = 0; k < armRot.Length; k++) if (armTips[k]) armRot[k] = armTips[k].localRotation;
+            armRot = new Quaternion[armTips != null ? armTips.Length : 0]; armAngle = new float[armRot.Length];
+            for (int k = 0; k < armRot.Length; k++) if (armTips[k]) armRot[k] = armTips[k].localRotation;
         }
         /// <summary>Presentación (<see cref="M01BossIntro"/>): brocas giradas «spinDeg», morro alzado «pitch» grados sobre la cola
         /// apoyada en el suelo y temblor. Con todo a cero deja la postura de reposo.</summary>
@@ -70,8 +73,8 @@ namespace Afterglow.M01
         {
             Capture();
             tipAngle = spinDeg % 360f;
-            if (tip) tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
-            if (armTips != null) for (int k = 0; k < armTips.Length && k < armRot.Length; k++) if (armTips[k]) armTips[k].localRotation = armRot[k] * Quaternion.AngleAxis(tipAngle, armAxes != null && k < armAxes.Length ? armAxes[k] : Vector3.right);
+            for (int k = 0; k < armAngle.Length; k++) armAngle[k] = spinDeg * ArmScale(k) % 360f;
+            ApplySpin();
             if (!model) return;
             var hinge = new Vector3(0, .05f, -backReach); var turn = Quaternion.Euler(-pitch, 0, 0);
             model.localPosition = hinge + turn * (modelPos - hinge) + shake; model.localRotation = turn * modelRot; model.localScale = modelScale;
@@ -87,7 +90,8 @@ namespace Afterglow.M01
         void Pose(Vector3 shake, float roll, float pitch = 0, float squash = 1)
         {
             if (!model) return; model.localPosition = modelPos + shake; model.localRotation = Quaternion.Euler(-pitch, 0, roll) * modelRot;
-            float w = 1 / Mathf.Sqrt(squash); model.localScale = Vector3.Scale(modelScale, new Vector3(w, squash, w));
+            // 23 nov (diseñador): la escala no cambia nunca (las brocas no deben deformarse); «squash» ya no se usa.
+            model.localScale = modelScale;
         }
 
         void Update()
@@ -191,12 +195,20 @@ namespace Afterglow.M01
             float rate = target > TipSpeed ? 3f : 2.5f; // vueltas/s por segundo
             TipSpeed = Mathf.MoveTowards(TipSpeed, target, rate * Time.deltaTime);
             tipAngle = (tipAngle + TipSpeed * 360f * Time.deltaTime) % 360f;
-            if (tip) tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
-            // Las brocas de los brazos giran igual que la punta (diseñador, 23 nov).
-            if (armTips != null && armRot != null)
-                for (int k = 0; k < armTips.Length && k < armRot.Length; k++)
-                    if (armTips[k]) armTips[k].localRotation = armRot[k] * Quaternion.AngleAxis(tipAngle, armAxes != null && k < armAxes.Length ? armAxes[k] : Vector3.right);
+            for (int k = 0; armAngle != null && k < armAngle.Length; k++) armAngle[k] = (armAngle[k] + TipSpeed * ArmScale(k) * 360f * Time.deltaTime) % 360f;
+            ApplySpin();
         }
+        float ArmScale(int k) => armSpeedScale != null && k < armSpeedScale.Length ? armSpeedScale[k] : 1f;
+        /// <summary>Gira cada pivote solo sobre su eje (X del pivote): sin tocar posición ni escala.</summary>
+        void ApplySpin()
+        {
+            if (tip) tip.localRotation = tipRot * Quaternion.AngleAxis(tipAngle, tipAxis);
+            if (armTips != null && armRot != null && armAngle != null)
+                for (int k = 0; k < armTips.Length && k < armRot.Length; k++)
+                    if (armTips[k]) armTips[k].localRotation = armRot[k] * Quaternion.AngleAxis(armAngle[k], armAxes != null && k < armAxes.Length ? armAxes[k] : Vector3.right);
+        }
+        /// <summary>Al terminar la presentación, las brocas siguen a esta velocidad y frenan poco a poco.</summary>
+        public void HandOffSpin(float turnsPerSecond) { TipSpeed = turnsPerSecond; }
 
         void ShowWarning(bool on)
         {

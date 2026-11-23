@@ -157,7 +157,8 @@ namespace Afterglow.M01
         /// <summary>Deja el taladro en su postura y borra el polvo.</summary>
         public void End()
         {
-            drill.IntroPose(0, 0, Vector3.zero);
+            // Las brocas no se detienen de golpe: conservan su giro y frenan solas (M01BossDrill.SpinTip).
+            drill.IntroPose(SpinTurns(Duration) * 360f, 0, Vector3.zero); drill.HandOffSpin(6f);
             foreach (var p in puffs) if (p) Object.DestroyImmediate(p.gameObject);
             puffs.Clear(); plan.Clear();
             if (dust) Object.DestroyImmediate(dust);
