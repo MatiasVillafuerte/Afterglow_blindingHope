@@ -334,6 +334,10 @@ public sealed class N6PlayChecks : M01RouteRunner
         Check("La punta del taladro atraviesa la pared del corredor", tipSeen);
         Check("Los mineros huyen y desaparecen al salir de cuadro (E30)", minersGone);
         yield return Arrival("N06S02"); if (SceneId != "N06S02") yield break;
+        // 23 nov: antes de la explicación hay una presentación de 4,8 s; se espera a que se abra el diálogo.
+        int shown = M01BossArena.PresentationsPlayed;
+        for (float wait = Now + 12; !Dialogue.IsOpen && FindAnyObjectByType<M01BossArena>().Phase == 0 && Now < wait;) yield return null;
+        Check($"Presentación de la PerforAudora antes de la explicación (reproducciones: {M01BossArena.PresentationsPlayed})", M01BossArena.PresentationsPlayed >= 1);
         yield return Speak();
         Check("Presentación y explicaciones N6A.13–15", !Dialogue.IsOpen && FindAnyObjectByType<M01BossArena>().Phase == 1);
         Check("Guardado bloqueado durante el jefe", !M01Save.Allowed);

@@ -156,7 +156,7 @@ namespace Afterglow.M01.EditorTools
             // Primer ajuste solo con la mitad delantera (el cono): los anillos de la base tienen más vértices y lo desviaban.
             float extent = 0; foreach (var q in P) extent = Mathf.Max(extent, Vector3.Dot(apex - q, forward));
             var inlier = new bool[P.Length]; for (int i = 0; i < P.Length; i++) inlier[i] = Vector3.Dot(apex - P[i], forward) < extent * .5f;
-            Vector3 d = -forward; float k = .5f, len = 0; bool collar = false;
+            Vector3 d = -forward; float k = .5f, len = 0, fullLen = 0; bool collar = false;
             float Score(Vector3 dir, out float kk)
             {
                 double rt = 0, tt = 0, rr = 0;
@@ -188,7 +188,7 @@ namespace Afterglow.M01.EditorTools
             {
                 const int nb = 40; var maxR = new float[nb];
                 foreach (var q in P) { var r = q - apex; float t = Vector3.Dot(r, d); if (t < 0 || t > len) continue; int b = Mathf.Min(nb - 1, (int)(t / len * nb)); maxR[b] = Mathf.Max(maxR[b], (r - d * t).magnitude); }
-                var prof = new System.Text.StringBuilder(); for (int b = 0; b < nb; b += 4) prof.Append(((maxR[b] - k * (b + 1f) / nb * len) * 1000).ToString("F0") + " ");
+                fullLen = len; var prof = new System.Text.StringBuilder(); for (int b = 0; b < nb; b += 4) prof.Append(((maxR[b] - k * (b + 1f) / nb * len) * 1000).ToString("F0") + " ");
                 profile = prof.ToString(); float before = len;
                 for (int b = (int)(nb * .3f); b < nb; b++) { float tb = (b + 1f) / nb * len; if (maxR[b] > k * tb + .012f) { len = (float)b / nb * len; break; } }
                 profile += $"· largo {before:F3} → {len:F3}"; collar = len < before;
@@ -198,7 +198,8 @@ namespace Afterglow.M01.EditorTools
             float margin = .012f; var spin = new System.Collections.Generic.List<int>(); var fixedTris = new System.Collections.Generic.List<int>();
             // Gira todo lo que está delante del collar y no sobresale del cono (incluidas las caras interiores y las espirales):
             // si quedaran triángulos del cono fijos, al girar se verían huecos.
-            bool Inside(Vector3 q) { var r = q - apex; float t = Vector3.Dot(r, d); float rad = (r - d * t).magnitude; return t >= -.004f && t <= len + .004f && rad <= k * Mathf.Max(t, 0) + .03f; }
+            // Detrás del inicio del collar, el cono sigue girando hasta su base, pero solo lo que no sobresale de él (el collar no).
+            bool Inside(Vector3 q) { var r = q - apex; float t = Vector3.Dot(r, d); float rad = (r - d * t).magnitude; return t >= -.004f && (t <= len + .004f ? rad <= k * Mathf.Max(t, 0) + .03f : t <= fullLen + .004f && rad <= k * t + .005f); }
             for (int i = 0; i < tris.Length; i += 3)
                 if (!collar || (Inside(P[tris[i]]) && Inside(P[tris[i + 1]]) && Inside(P[tris[i + 2]]))) spin.AddRange(new[] { tris[i], tris[i + 1], tris[i + 2] });
                 else fixedTris.AddRange(new[] { tris[i], tris[i + 1], tris[i + 2] });

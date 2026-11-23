@@ -58,11 +58,39 @@ namespace Afterglow.M01
             yield return null; while (M01Expedition.Transitioning) yield return null;
             if (!SkipIntro)
             {
+                // 23 nov (diseñador, vídeo aprobado): toma de presentación de la PerforAudora antes de la explicación de Platicio.
+                yield return Presentation();
                 M01Toast.Message("Taladro aurífero", 3f);
                 yield return Talk("N6A.13", "N6A.14", "N6A.15");
             }
             SkipIntro = false;
             StartPhase(1);
+        }
+
+        /// <summary>Veces que se ha reproducido la presentación (para pruebas).</summary>
+        public static int PresentationsPlayed { get; private set; }
+
+        /// <summary>
+        /// Presentación de 4,8 s (<see cref="M01BossIntro"/>): la cámara del juego se aparta, la protagonista no se mueve y la
+        /// interfaz de pantalla se oculta; al terminar todo vuelve como estaba y las brocas frenan solas.
+        /// </summary>
+        IEnumerator Presentation()
+        {
+            var cam = Camera.main; if (!cam || !drill || !player) yield break;
+            PresentationsPlayed++;
+            var rules = player.GetComponent<M01PlayerRules>(); if (rules) rules.scriptedControl = true;
+            var follow = cam.GetComponent<AfterglowCamera>(); if (follow) follow.enabled = false;
+            float fov = cam.fieldOfView;
+            var hidden = new List<Canvas>();
+            foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                if (c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) { c.enabled = false; hidden.Add(c); }
+            var intro = new M01BossIntro(drill, player.transform.position);
+            for (float t = 0; t < M01BossIntro.Duration; t += Time.deltaTime) { intro.Apply(t, cam); yield return null; }
+            intro.Apply(M01BossIntro.Duration, cam); intro.End();
+            foreach (var c in hidden) if (c) c.enabled = true;
+            cam.fieldOfView = fov;
+            if (follow) { follow.enabled = true; follow.Snap(); }
+            if (rules) rules.scriptedControl = false;
         }
 
         /// <summary>Espera a que no haya otro diálogo abierto (Begin se ignora si lo hay) y reintenta; así una escena no queda colgada.</summary>

@@ -127,11 +127,13 @@ namespace Afterglow.M01
             var root = drill.transform; Vector3 c = root.position, f = root.forward, r = root.right;
             var rnd = new System.Random(7);
             float R() => (float)rnd.NextDouble();
-            void Burst(float at, Vector3 center, int n, float radius, float speed, float size)
+            void Burst(float at, Vector3 center, int n, float radius, float speed, float size, bool backOnly = false)
             {
                 for (int i = 0; i < n; i++)
                 {
                     float ang = i * Mathf.PI * 2 / n + R() * .5f; var dir = Mathf.Cos(ang) * r + Mathf.Sin(ang) * f;
+                    // En el primer plano la cámara está delante de la punta: ese polvo sale solo hacia los lados y atrás.
+                    if (backOnly && Vector3.Dot(dir, f) > -.2f) dir = (Mathf.Sign(Mathf.Cos(ang)) * r * .6f - f * .8f).normalized;
                     var from = center + dir * radius + Vector3.up * .3f; var vel = dir * speed * (.6f + R() * .6f); float at0 = at + R() * .12f, life = .7f + R() * .4f, sz = size * (.7f + R() * .6f);
                     // Cada nube son tres bolas juntas de tamaños distintos.
                     for (int j = 0; j < 3; j++)
@@ -141,7 +143,7 @@ namespace Afterglow.M01
                     }
                 }
             }
-            Burst(.15f, c + f * (drill.frontReach - 2.4f), 5, 1.6f, 1.2f, .45f);                       // la punta arranca
+            Burst(.15f, c + f * (drill.frontReach - 2.4f), 5, 1.6f, 1.2f, .45f, true);                       // la punta arranca
             Burst(2.75f, c + f * 1.2f, 9, drill.halfWidth + 1.4f, 2.6f, .75f);                        // se alza
             Burst(2.8f, c - f * (drill.backReach - .3f), 5, 1.4f, 2f, .65f);                          // la cola empuja
             Burst(4.15f, c, 12, Mathf.Max(drill.armOuter, drill.halfWidth) + .8f, 3.2f, .85f);         // cae

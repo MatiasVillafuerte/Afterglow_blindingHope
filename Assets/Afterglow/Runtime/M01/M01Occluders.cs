@@ -29,7 +29,9 @@ namespace Afterglow.M01
             {
                 if (!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
                 var b = r.bounds; var size = b.size;
-                if (Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > MaxSize || b.Contains(eye)) continue;
+                // 23 nov: el taladro con brazos mide 7,75 m; es un objeto, no suelo, así que también se aparta si tapa a quien habla.
+                bool boss = r.GetComponentInParent<M01BossDrill>();
+                if ((!boss && Mathf.Max(size.x, Mathf.Max(size.y, size.z)) > MaxSize) || b.Contains(eye)) continue;
                 if (r.GetComponentInParent<AfterglowPlayer>() || r.GetComponentInParent<M01CharacterRig>() || r.GetComponentInParent<Canvas>()) continue;
                 foreach (var t in targets)
                 {
