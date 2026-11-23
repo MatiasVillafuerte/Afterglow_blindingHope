@@ -24,6 +24,8 @@ namespace Afterglow
         /// </summary>
         public static float? RideRailHeight;
         public float rideLift = 1.7f;
+        /// <summary>18 nov: inclinación y distancia de la cámara en el recorrido en vagoneta.</summary>
+        public float ridePitch = 24f, rideDistance = 17.1f;
         /// <summary>Fracción de la distancia normal cuando se encuadra un diálogo.</summary>
         public float dialogueZoom = .78f;
         /// <summary>
@@ -56,8 +58,15 @@ namespace Afterglow
             if (!followDepth)
             {
                 position = new Vector3(Mathf.Clamp(actor.x + lead.x, minX, maxX), Mathf.Max(0, actor.y - 1) * .65f, 0) + offset;
-                if (RideRailHeight.HasValue) position.y = RideRailHeight.Value + rideLift;
                 rotation = Quaternion.Euler(5, 0, 0);
+                if (RideRailHeight.HasValue)
+                {
+                    // 18 nov (diseñador): en todo el recorrido en vagoneta la cámara mira más desde arriba para ver bien las
+                    // tres vías, con el mismo acercamiento (misma distancia) que antes: apunta a la vía del medio.
+                    rotation = Quaternion.Euler(ridePitch, 0, 0);
+                    var rideFocus = new Vector3(position.x, RideRailHeight.Value + .5f, 0);
+                    position = rideFocus - rotation * Vector3.forward * rideDistance;
+                }
                 return;
             }
 
@@ -117,7 +126,7 @@ namespace Afterglow
             if (Time.deltaTime <= 0) return;
             Target(out var position, out var rotation);
             transform.position = Vector3.SmoothDamp(transform.position, position, ref velocity, smoothing);
-            if (followDepth)
+            if (followDepth || RideRailHeight.HasValue)
                 transform.rotation = Quaternion.Slerp(transform.rotation, rotation, 1 - Mathf.Exp(-Time.deltaTime * 6));
         }
     }

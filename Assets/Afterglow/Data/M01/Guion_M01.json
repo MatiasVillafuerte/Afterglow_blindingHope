@@ -58,7 +58,7 @@
     {
       "id": "N1A.03",
       "speaker": "Capitán Plata",
-      "text": "No sirve que solo revises, tenemos que avanzar lo más rápido posible."
+      "text": "No me sirve que solo revises, tenemos que avanzar lo más rápido posible."
     },
     {
       "id": "N1A.05",
@@ -73,7 +73,7 @@
     {
       "id": "N1A.07",
       "speaker": "Platicio",
-      "text": "Te esperaré en las entradas...apoyando desde lejos. Ten cuidado por donde vayas, las galerías usualmente son muy impredecibles. ¿Qué me pasa? Eres hijo de los mineros más famosos de acá, seguramente ya sabes todo esto"
+      "text": "Te esperaré en las entradas...apoyando desde lejos. Ten cuidado por donde vayas, las galerías usualmente son muy impredecibles."
     },
     {
       "id": "N1B.02",
@@ -148,7 +148,7 @@
     {
       "id": "N1D.02",
       "speaker": "{npc}",
-      "text": "Si encontraste alguna ofrenda, dasela al Tío. Desde que paso el derrumbe, lo dejamos muy abandonado"
+      "text": "Si encontraste alguna ofrenda, dásela al Tío. Desde que paso el derrumbe, lo dejamos muy abandonado"
     },
     {
       "id": "N1D.03",
@@ -303,7 +303,7 @@
     {
       "id": "SEC.05",
       "speaker": "{npc}",
-      "text": "Necesito dos cargas marcadas en su sitio, pero ya tengo trabajo acumulado. ¿Me ayudas con eso por favor? No me acuerdo cuales erán las cargas a mover entonces mejor mover todo lo que te encuentres."
+      "text": "Necesito dos vagonetas marcadas en su sitio, pero ya tengo trabajo acumulado. ¿Me ayudas con eso por favor? No me acuerdo cuales erán las cargas a mover entonces mejor mover todo lo que te encuentres."
     },
     {
       "id": "SEC.06",
@@ -328,12 +328,12 @@
     {
       "id": "SEC.10",
       "speaker": "{npc}",
-      "text": "¡La entrada! Muchas gracias, no le digas a nadie."
+      "text": "¡La entrada! Muchas gracias, pero no le digas a nadie."
     },
     {
       "id": "SEC.11",
       "speaker": "{npc}",
-      "text": "Hay tres señales giradas en la galería lateral. No cambian el camino principal, pero ya es como la cuarta persona que se pierde. ¿Las revisas?"
+      "text": "Hay tres señales giradas en la galería lateral. No cambian el camino principal, pero ya es como la cuarta persona que se pierde. ¿Las acomodas?"
     },
     {
       "id": "SEC.12",
@@ -383,7 +383,7 @@
     {
       "id": "N2.01",
       "speaker": "Platicio",
-      "text": "Los carros siguen sobre los rieles, pero no donde deberían. Si los colocas en las marcas del suelo, seguramente abran el camino, a lo que recuerdo están conectadas."
+      "text": "Los carros están sobre los rieles, pero no donde deberían. Si los colocas en las marcas del suelo, seguramente abran el camino, a lo que recuerdo están conectadas."
     },
     {
       "id": "N2.02",
@@ -403,7 +403,7 @@
     {
       "id": "N3.01",
       "speaker": "Platicio",
-      "text": "En las cámaras de cruce hay cuatro puertas. Una es para volver. Para seguir, tendrás que fijarte en la pista de esa habitación."
+      "text": "Está galeria es un desastre, hay distintos caminos que te llevan al mismo lugar, ten cuidado en perderte."
     },
     {
       "id": "N3.02",
@@ -423,12 +423,12 @@
     {
       "id": "N3.05",
       "speaker": "{npc}",
-      "text": "Llegaste. Eso ya es más de lo que consiguió el que puso los carteles."
+      "text": "Lograste encontrar el final. Llegasta antes que el que pone las señales."
     },
     {
       "id": "N4.01",
       "speaker": "Platicio",
-      "text": "Las lámparas fijas siguen indicando parte del camino. Si una zona queda oscura, mira si puedes acercar un carro con luz."
+      "text": "Aqui la iluminación no es la mejor, entonces ten cuidado por donde andas, pegate a un poste de luz si es necesario para poder analizar el camino con calma."
     },
     {
       "id": "N4.02",
@@ -448,7 +448,7 @@
     {
       "id": "N4.05",
       "speaker": "Platicio",
-      "text": "Cuanto más bajemos, menos lámparas van a funcionar. Hasta la luz de tu casco se irá apagando: aprovecha cada farol que encuentres."
+      "text": "Cuanto más bajemos, menos lámparas van a funcionar. Hasta la luz de tu casco no será suficiente."
     },
     {
       "id": "N5.01",
@@ -608,7 +608,7 @@
     {
       "id": "FIN.06",
       "speaker": "Capitán Plata",
-      "text": "Lo logramos. Los salvamos y destruimos a la bestia, bueno en realidad lo hiciste."
+      "text": "Lo logramos. Los salvamos y destruimos a la bestia, bueno en realidad lo hicieron."
     },
     {
       "id": "FIN.08",
@@ -773,7 +773,7 @@
     {
       "id": "N2M.01",
       "speaker": "Minero veterano",
-      "text": "Si escuchas un silbido, no es el capitán. El capataz no sabe silbar."
+      "text": "Si escuchas un silbido, no es el capitán. El capitán no sabe silbar."
     },
     {
       "id": "N2M.02",
@@ -803,12 +803,12 @@
     {
       "id": "N3M.01",
       "speaker": "Minero principiante",
-      "text": "Ese farol lleva tres turnos trabajando. Me pregunto como sigue iluminando."
+      "text": "Me pregunto como funcionan esos faroles siempre los veo prendidos, pero no veo a alguien que los cambien o algo."
     },
     {
       "id": "N3M.02",
       "speaker": "Minero cansado",
-      "text": "Yo cuento los faroles dos veces. Con todo este polvo apenas puedo ver."
+      "text": "Decidi rendirme, ya voy más de un día intentando pasar...la primera cámara."
     },
     {
       "id": "N3M.03",
@@ -833,7 +833,7 @@
     {
       "id": "N4M.02",
       "speaker": "Minero principiante",
-      "text": "Hay una luz verde flotando, la primera vez que la vi, me desmaye."
+      "text": "Hay una luz verde flotando, la primera vez que la vi, pensé que era el espiritu del Tío."
     },
     {
       "id": "N4D.01",
@@ -873,7 +873,7 @@
     {
       "id": "PUE.13",
       "speaker": "Lectora de coca",
-      "text": "Saber cuántas ofrendas faltan"
+      "text": "Saber cuántas ofrendas necesitas"
     },
     {
       "id": "PUE.14",
@@ -1138,22 +1138,22 @@
     {
       "id": "N2A.02",
       "speaker": "Minero principiante",
-      "text": "¿Me pregunto a donde llevará ese portón?."
+      "text": "¿Habrá algo útil detrás de ese portón?."
     },
     {
       "id": "SEC.10~3",
       "speaker": "{npc}",
-      "text": "¡Por fin la bocamina! Gracias por no soltarme ni en los cruces. Te debo una, y creo que puedo pagártela ahora mismo."
+      "text": "Como agradecimiento, te daré una pista de como salir de aqui, seguramente mi amigo también la necesita, pero no quiero perderme otra vez."
     },
     {
       "id": "SEC.10~4",
       "speaker": "{npc}",
-      "text": "Justo tenia que ayudar a alguien casi al final de la galeria para decirle que en la sala de la plataforma gigante, la pared del frente no es toda de roca: subiendo al bloque de la puerta, junto al pico con el trapo rojo, se cruza caminando hacia el fondo, tal vez a ti también te ayude"
+      "text": "Justo tenia que decirle que en la sala de la plataforma gigante, hay una pared que no es toda de roca, hay un pasaje secreto para salir de ahi. Se encuentra en la parte baja del bloque gigante, tienes que intentar ver que parte es hueca"
     },
     {
       "id": "N3.09",
       "speaker": "Platicio",
-      "text": "La cuadrilla siguió la veta doble. Mira dónde entra en la pared"
+      "text": "La cuadrilla siguió la veta. Siguela para saber cual es la correcta"
     },
     {
       "id": "N3.10",
@@ -1168,7 +1168,7 @@
     {
       "id": "N3.12",
       "speaker": "Sistema",
-      "text": "Se más veloz está vez, es una prueba de prueba de error"
+      "text": "Se más veloz está vez, recuerda el orden de los botones hasta tener el correcto"
     },
     {
       "id": "N3.13",
@@ -1213,12 +1213,12 @@
     {
       "id": "N5.06",
       "speaker": "{npc}",
-      "text": "Baja con cuidado. En los pasillos sin luz se esconden más bichos de los que quisiera contar."
+      "text": "Cuidado cuando subas a la vagoneta, escuche que no es muy estable."
     },
     {
       "id": "N5.07",
       "speaker": "{npc}",
-      "text": "La sala de los rieles está más arriba. Hay que subir por la piedra; las escaleras se las llevó el último derrumbe."
+      "text": "La sala de los rieles está más arriba. Habla con el encargado cuando quieras subir."
     },
     {
       "id": "N5.08",
@@ -1264,6 +1264,11 @@
       "id": "N6A.00B",
       "speaker": "Platicio",
       "text": "Los mineros siguen atrapados al fondo del corredor. ¡No te detengas, vamos a sacarlos de ahí!"
+    },
+    {
+      "id": "N1A.08",
+      "speaker": "Platicio",
+      "text": "¿Qué me pasa? Eres hijo de los mineros más famosos de acá, seguramente ya sabes todo esto"
     }
   ]
 }

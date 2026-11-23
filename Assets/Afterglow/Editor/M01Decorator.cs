@@ -54,20 +54,7 @@ namespace Afterglow.M01.EditorTools
             if (colliders.Length == 0) return key + ": sin suelo";
             var world = colliders[0].bounds; foreach (var c in colliders) world.Encapsulate(c.bounds);
 
-            // Puntos a evitar: puertas, personajes, enemigos, mecanismos, ofrendas y vías.
-            var avoid = new List<(Vector3 p, float r)>();
-            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-            {
-                if (!mb) continue; var n = mb.GetType().Name;
-                if (n.Contains("Door") || n.Contains("Lever") || n.Contains("Button") || n.Contains("Gate") || n.Contains("Cart") || n.Contains("Altar") || n.Contains("Checkpoint") || n.Contains("Switch") || n.Contains("Turntable") || n.Contains("Bridge") || n.Contains("Trap") || n.Contains("Plate"))
-                    avoid.Add((mb.transform.position, 2.6f));
-                else if (n.Contains("Enemy") || n.Contains("NPC") || n.Contains("StoryPoint") || n.Contains("DialoguePoint") || n.Contains("Investigation") || n.Contains("Rig") || n.Contains("Hangzzer") || n.Contains("Gasplode") || n.Contains("Lighmet") || n.Contains("Drilly"))
-                    avoid.Add((mb.transform.position, 2.4f));
-                else if (n.Contains("Offering") || n.Contains("Loot") || n.Contains("Treasure") || n.Contains("Pickup") || n.Contains("Crystal") || n.Contains("Breakable") || n.Contains("Rockfall") || n.Contains("Sign"))
-                    avoid.Add((mb.transform.position, 2f));
-            }
-            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
-                if (t.name.StartsWith("Riel") || t.name.StartsWith("Rail") || t.name.StartsWith("Vía") || t.name.Contains("Track")) { var r = t.GetComponentsInChildren<Renderer>(); if (r.Length == 0) continue; var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); for (float x = b.min.x; x <= b.max.x; x += 1f) for (float z = b.min.z; z <= b.max.z; z += 1f) avoid.Add((new Vector3(x, b.center.y, z), 1.4f)); }
+            var avoid = Avoid();
 
             // Candidatos: suelo con una pared justo detrás (+z) y 2,5 m de suelo libre delante.
             var rng = new System.Random(key.GetHashCode()); var placed = new List<Vector3>(); var root = new GameObject("Decoración");
@@ -101,6 +88,71 @@ namespace Afterglow.M01.EditorTools
             return key + ": " + count + " decoraciones (" + string.Join(", ", kinds.Select(kv => kv.Key + " " + kv.Value)) + ")";
         }
 
+        /// <summary>Puntos a evitar: puertas, personajes, enemigos, mecanismos, ofrendas y vías.</summary>
+        static List<(Vector3 p, float r)> Avoid()
+        {
+            var avoid = new List<(Vector3 p, float r)>();
+            foreach (var mb in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
+            {
+                if (!mb) continue; var n = mb.GetType().Name;
+                if (n.Contains("Door") || n.Contains("Lever") || n.Contains("Button") || n.Contains("Gate") || n.Contains("Cart") || n.Contains("Altar") || n.Contains("Checkpoint") || n.Contains("Switch") || n.Contains("Turntable") || n.Contains("Bridge") || n.Contains("Trap") || n.Contains("Plate"))
+                    avoid.Add((mb.transform.position, 2.6f));
+                else if (n.Contains("Enemy") || n.Contains("NPC") || n.Contains("StoryPoint") || n.Contains("DialoguePoint") || n.Contains("Investigation") || n.Contains("Rig") || n.Contains("Hangzzer") || n.Contains("Gasplode") || n.Contains("Lighmet") || n.Contains("Drilly"))
+                    avoid.Add((mb.transform.position, 2.4f));
+                else if (n.Contains("Offering") || n.Contains("Loot") || n.Contains("Treasure") || n.Contains("Pickup") || n.Contains("Crystal") || n.Contains("Breakable") || n.Contains("Rockfall") || n.Contains("Sign"))
+                    avoid.Add((mb.transform.position, 2f));
+            }
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude))
+                if (t.name.StartsWith("Riel") || t.name.StartsWith("Rail") || t.name.StartsWith("Vía") || t.name.Contains("Track")) { var r = t.GetComponentsInChildren<Renderer>(); if (r.Length == 0) continue; var b = r[0].bounds; foreach (var x in r) b.Encapsulate(x.bounds); for (float x = b.min.x; x <= b.max.x; x += 1f) for (float z = b.min.z; z <= b.max.z; z += 1f) avoid.Add((new Vector3(x, b.center.y, z), 1.4f)); }
+
+            return avoid;
+        }
+
+        /// <summary>
+        /// 18 nov (diseñador, N04S01): decoración extra en suelos abiertos, contra paredes laterales, barandas y bordes en
+        /// cualquier dirección (no solo al fondo). Solo piezas pequeñas (rocas, cristales y cajas), sin colisión, y con 2,5 m
+        /// de paso libre del otro lado. Se suma a la decoración que ya hay.
+        /// </summary>
+        public static string DecorateExtra(string scenePath, float spacing = 2.6f)
+        {
+            var crystal = CrystalTemplate();
+            var scene = EditorSceneManager.OpenScene(scenePath); string key = Path.GetFileNameWithoutExtension(scenePath);
+            Physics.SyncTransforms();
+            var root = scene.GetRootGameObjects().FirstOrDefault(g => g.name == "Decoración") ?? new GameObject("Decoración");
+            var colliders = Object.FindObjectsByType<Collider>(FindObjectsInactive.Exclude).Where(c => !c.isTrigger && c.enabled).ToArray();
+            var world = colliders[0].bounds; foreach (var c in colliders) world.Encapsulate(c.bounds);
+            var avoid = Avoid(); var placed = root.GetComponentsInChildren<Transform>().Where(t => t.parent == root.transform).Select(t => t.position).ToList();
+            var rng = new System.Random(key.GetHashCode() ^ 0x5eed); int count = 0;
+            var dirs = new[] { Vector3.left, Vector3.right, Vector3.back, Vector3.forward };
+            for (float x = world.min.x + .8f; x <= world.max.x - .8f; x += .5f)
+                for (float z = world.min.z + .8f; z <= world.max.z - .8f; z += .5f)
+                {
+                    if (!Physics.Raycast(new Vector3(x, world.max.y + 1, z), Vector3.down, out var hit, world.size.y + 3, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < .9f) continue;
+                    var p = hit.point;
+                    if (avoid.Any(a => Vector3.Distance(Flat(a.p), Flat(p)) < a.r && Mathf.Abs(a.p.y - p.y) < 2.5f)) continue;
+                    if (placed.Any(q => Vector3.Distance(q, p) < spacing)) continue;
+                    foreach (var d in dirs)
+                    {
+                        bool blocked = Physics.Raycast(p + Vector3.up * .4f, d, .7f, ~0, QueryTriggerInteraction.Ignore);
+                        bool edge = !blocked && !Physics.Raycast(p + Vector3.up * .5f + d * .7f, Vector3.down, 1.2f, ~0, QueryTriggerInteraction.Ignore);
+                        if (!blocked && !edge) continue;
+                        // Paso libre del otro lado (2,5 m de suelo a la misma altura).
+                        bool clear = true; for (float k = .5f; k <= 2.5f && clear; k += .5f) clear = Physics.Raycast(p + Vector3.up * .5f - d * k, Vector3.down, out var fl, 1.2f, ~0, QueryTriggerInteraction.Ignore) && Mathf.Abs(fl.point.y - p.y) < .1f && !Physics.Raycast(p + Vector3.up * .5f, -d, k, ~0, QueryTriggerInteraction.Ignore);
+                        if (!clear) continue;
+                        double roll = rng.NextDouble(); GameObject go; string kind;
+                        var at = p + d * .25f;
+                        if (roll < .5) { kind = "Roca"; go = Model("Rock_" + "ABC"[rng.Next(3)], at, .4f + (float)rng.NextDouble() * .5f, rng.Next(360)); var st = AssetDatabase.LoadAssetAtPath<Material>("Assets/Afterglow/Environment/Modelado/" + (rng.Next(2) == 0 ? "Slate" : "SlateLight") + ".mat"); if (go && st) foreach (var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(_ => st).ToArray(); }
+                        else if (roll < .8 && crystal) { kind = "Cristal"; go = (GameObject)PrefabUtility.InstantiatePrefab(crystal); go.transform.position = at; go.transform.rotation = Quaternion.Euler(0, rng.Next(360), 0); go.transform.localScale = Vector3.one * (.5f + (float)rng.NextDouble() * .4f); }
+                        else { kind = "Caja"; go = Model("CajaHerramientas", at, .7f, rng.Next(360)); }
+                        if (!go) break;
+                        go.name = kind; go.transform.SetParent(root.transform, true); placed.Add(p); count++;
+                        break;
+                    }
+                }
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+            return key + ": " + count + " decoraciones más";
+        }
+
         static float WallHeight(Vector3 p, float wallZ)
         {
             float h = 0; for (float y = .5f; y < 8; y += .5f) { if (Physics.Raycast(new Vector3(p.x, p.y + y, wallZ - .3f), Vector3.forward, .8f, ~0, QueryTriggerInteraction.Ignore)) h = y; else break; }
@@ -132,7 +184,8 @@ namespace Afterglow.M01.EditorTools
             go.name = kind; go.transform.SetParent(root, true);
             { var gbx = Bounds(go); if (wallHeight > 0) go.transform.position += Vector3.forward * (wallZ - .05f - gbx.max.z); }
             // En el borde de fondo de una plataforma (sin pared) no llevan colisión: podría estar el salto a la siguiente.
-            if (kind != "Cristal" && kind != "Rieles sueltos" && wallHeight > 0 && free >= 4)
+            // 18 nov: la decoración no lleva colisión (es solo ambientación; nunca debe cortar un camino ni un salto).
+            if (false)
             {
                 var b = Bounds(go); var box = go.AddComponent<BoxCollider>();
                 box.center = go.transform.InverseTransformPoint(b.center); var ls = go.transform.lossyScale; box.size = new Vector3(b.size.x / Mathf.Abs(ls.x), b.size.y / Mathf.Abs(ls.y), b.size.z / Mathf.Abs(ls.z));

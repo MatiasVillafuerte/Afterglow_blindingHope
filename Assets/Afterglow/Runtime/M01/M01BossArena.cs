@@ -142,8 +142,9 @@ namespace Afterglow.M01
         {
             var mounted = drill.transform.Find("Resistencias montadas");
             if (!mounted) return;
-            int alive = group.Count(h => h > 0); bool shown = drill.State != "Atascado";
-            for (int i = 0; i < mounted.childCount; i++) mounted.GetChild(i).gameObject.SetActive(shown && i < alive);
+            // 18 nov (diseñador): las resistencias ya no van montadas encima de PerforAudora; solo aparecen cuando el taladro
+            // se atasca (bajan a los lados, Dismount).
+            for (int i = 0; i < mounted.childCount; i++) mounted.GetChild(i).gameObject.SetActive(false);
         }
 
         void Update()

@@ -38,10 +38,19 @@ namespace Afterglow.M01
         void OnDisable() { M01Progress.Acquired -= OnAcquired; }
 
         /// <summary>13 nov: «Conseguiste x» se muestra al terminar la conversación (recompensas de encargos, ayuda de Platicio), no durante.</summary>
-        readonly List<(string name, int count)> pending = new List<(string, int)>();
-        static bool Talking() { foreach (var d in FindObjectsByType<M01Dialogue>(FindObjectsSortMode.None)) if (d.IsOpen && d.panel && d.panel.alpha > .5f) return true; return M01KeyItemCelebration.Playing; }
-        void OnAcquired(string name, int count, bool keyItem) { if (keyItem) return; if (Talking()) pending.Add((name, count)); else Push("Conseguiste " + name, name, count, Life); }
-        void LateUpdate() { if (pending.Count == 0 || Talking()) return; foreach (var (n, c) in pending) Push("Conseguiste " + n, n, c, Life); pending.Clear(); }
+        /// 18 nov (diseñador): las recompensas de los encargos se daban justo antes de abrir la conversación de entrega, en el
+        /// mismo fotograma, y el aviso salía durante la conversación. Ahora todo aviso espera al fotograma siguiente y, si para
+        /// entonces hay una conversación abierta, aparece cuando termina.
+        readonly List<(string name, int count, int frame)> pending = new List<(string, int, int)>();
+        static bool Talking() { foreach (var d in FindObjectsByType<M01Dialogue>(FindObjectsSortMode.None)) if (d.IsOpen) return true; return M01KeyItemCelebration.Playing; }
+        void OnAcquired(string name, int count, bool keyItem) { if (keyItem) return; pending.Add((name, count, Time.frameCount)); }
+        void LateUpdate()
+        {
+            if (pending.Count == 0 || Talking()) return;
+            var ready = pending.FindAll(p => p.frame < Time.frameCount); if (ready.Count == 0) return;
+            foreach (var (n, c, _) in ready) Push("Conseguiste " + n, n, c, Life);
+            pending.RemoveAll(p => p.frame < Time.frameCount);
+        }
         public static int Pending => instance ? instance.pending.Count : 0;
 
         /// <summary>Aviso libre (por ejemplo, el timbre). No agrupa con adquisiciones.</summary>
