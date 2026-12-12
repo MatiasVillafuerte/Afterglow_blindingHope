@@ -115,3 +115,31 @@ InitTestScene*.unity*
 
 # Ejecutables exportados (14 nov)
 /Builds/
+
+# ---------------------------------------------------------------------------
+# Fuera del proyecto Unity (12 dic 2026). Se conservan en el disco local,
+# pero no se suben: documentación de trabajo, referencias, paquetes de
+# entrega, fuentes de arte y herramientas externas. El repositorio guarda
+# solo el proyecto jugable: Assets, Packages y ProjectSettings.
+# ---------------------------------------------------------------------------
+/Docs/
+/Reference/
+/Afterglow_Entrega_*/
+/ArtSource/
+/Tools/
+/ProfilerCaptures/
+/.claude/
+/AGENTS.md
+/CLAUDE.md
+/INDICE_DOCUMENTACION.md
+/Prompt_*.md
+/README_ENTREGA.md
+/*.zip
+
+# Documentación y restos dentro de Assets (no los usa ninguna escena)
+/[Aa]ssets/Docs/
+/[Aa]ssets/Docs.meta
+/[Aa]ssets/Afterglow/Docs/
+/[Aa]ssets/Afterglow/Docs.meta
+/[Aa]ssets/_Recovery/
+/[Aa]ssets/_Recovery.meta
