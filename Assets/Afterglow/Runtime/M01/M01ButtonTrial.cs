@@ -83,7 +83,7 @@ namespace Afterglow.M01
             if (b == buttons[Progress])
             {
                 b.SetLit(true); Progress++;
-                M01Toast.Message("Botón " + Progress + " de " + buttons.Length, 1.1f);
+                M01Toast.Message(Progress + " de " + buttons.Length, 1.1f); // 1 dic (diseñador): «x de 5»
                 if (Progress == buttons.Length) Escape();
             }
             else
@@ -105,6 +105,8 @@ namespace Afterglow.M01
             var data = M01Session.Instance.data; if (!data.events.Contains(eventId)) data.events.Add(eventId);
             if (entryRock) entryRock.SetActive(false); if (entryDoor) entryDoor.enabled = true;
             SetTraps(true, escapeInterval); M01CameraShake.Shake(.18f, 1.2f);
+            // 25 nov: un solo aviso; la reja de este evento no repite «La reja se abrió».
+            foreach (var g in FindObjectsByType<M01Gate>()) if (g.eventId == eventId) g.openedMessage = null;
             M01Toast.Message("¡La reja se abrió! Sal antes de que se acabe el tiempo", 2.4f);
         }
 

@@ -78,7 +78,7 @@ MonoBehaviour:
   interval: 1.6
   speed: 1.6
   visual: {fileID: 2797449048558946274}
-  rewardMaterial: {fileID: 2100000, guid: c5865a8ce892751418af91d7b9d1d016, type: 2}
+  rewardMaterial: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
   stationary: 0
   noReward: 0
   floating: 0

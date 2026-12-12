@@ -15,7 +15,8 @@ namespace Afterglow.M01
         MaterialPropertyBlock block;
         void Update()
         {
-            bool now = FindObjectsByType<M01RailCart>(FindObjectsSortMode.None).Any(c => { var d = c.transform.position - transform.position; return Mathf.Abs(d.y) < .6f && new Vector2(d.x, d.z).magnitude < tolerance; });
+            // 25 nov: también se enciende si un carro cuya placa es esta la está pisando al final de su vía (M01RailCart.OnPlate).
+            bool now = FindObjectsByType<M01RailCart>(FindObjectsSortMode.None).Any(c => { var d = c.transform.position - transform.position; return Mathf.Abs(d.y) < .6f && (new Vector2(d.x, d.z).magnitude < tolerance || (c.hasPlatePoint && new Vector2(c.platePoint.x - transform.position.x, c.platePoint.z - transform.position.z).magnitude < .6f && c.OnPlate)); });
             if (now == Occupied && block != null) return;
             Occupied = now;
             if (!surface) return;

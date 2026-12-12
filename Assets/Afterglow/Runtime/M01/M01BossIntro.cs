@@ -14,6 +14,15 @@ namespace Afterglow.M01
     public sealed class M01BossIntro
     {
         public const float Duration = 4.8f;
+        /// <summary>
+        /// 1 dic 2026 (diseñador; referencia: tráiler de novatos de Smash Bros. Ultimate, 0:05–0:09): tras el contrapicado
+        /// (corte 4) se intercala un primer plano de 2 s con el nombre «PerforAudora» en letra imponente y con movimiento.
+        /// Aprobado por el diseñador el 1 dic con el vídeo Docs/Implementacion/Nivel6/PerforAudora_Presentacion_nombre_propuesta.mp4.
+        /// </summary>
+        public static bool NameCard = true; // 1 dic: aprobado por el diseñador
+        public const float CardStart = 3.8f, CardLength = 2f;
+        public static float Total => NameCard ? Duration + CardLength : Duration;
+        M01NameCard card;
         /// <summary>Inicio de cada corte (s).</summary>
         public static readonly float[] Cuts = { 0f, 1.0f, 1.8f, 2.7f, 3.8f };
 
@@ -29,8 +38,24 @@ namespace Afterglow.M01
         static float Ease(float x) => x * x * (3 - 2 * x);
         static float Seg(float t, float a, float b) => Mathf.Clamp01((t - a) / (b - a));
 
-        /// <summary>Pose de cámara y del taladro en el instante t.</summary>
+        /// <summary>Pose de cámara y del taladro en el instante t (con el cartel del nombre si está activo).</summary>
         public Frame Evaluate(float t)
+        {
+            if (!NameCard || t < CardStart) return EvaluateBase(t);
+            if (t >= CardStart + CardLength) { var after = EvaluateBase(t - CardLength); after.spin = SpinTurns(t - CardLength) + 6f * CardLength; return after; }
+            // Cartel: primer plano frontal y bajo del taladro alzado; la cámara se acerca despacio y las brocas siguen girando.
+            float k = Ease(Seg(t, CardStart, CardStart + CardLength));
+            var root = drill.transform; Vector3 c = root.position, f = root.forward, r = root.right, u = Vector3.up; float front = drill.frontReach;
+            var fr = new Frame { spin = SpinTurns(CardStart) + 6f * (t - CardStart), pitch = 24f };
+            var eye = c + f * (front + Mathf.Lerp(3.3f, 2.6f, k)) - r * Mathf.Lerp(1.4f, 1.1f, k) + u * .35f;
+            var look = c + f * (front * .55f) + u * 3.3f - r * .2f;
+            fr.position = eye; fr.rotation = Quaternion.LookRotation(look - eye, u); fr.fov = Mathf.Lerp(46f, 41f, k);
+            float jolt = Mathf.Exp(-(t - CardStart) * 10f); fr.shake = new Vector3(Mathf.Sin(t * 83) * .05f, Mathf.Sin(t * 61) * .04f, 0) * jolt;
+            fr.position += fr.shake;
+            return fr;
+        }
+
+        Frame EvaluateBase(float t)
         {
             var root = drill.transform; Vector3 c = root.position, f = root.forward, r = root.right, u = Vector3.up;
             float front = drill.frontReach, back = drill.backReach, side = Mathf.Max(drill.armOuter, drill.halfWidth);
@@ -103,7 +128,9 @@ namespace Afterglow.M01
             var fr = Evaluate(t);
             drill.IntroPose(fr.spin * 360f, fr.pitch, fr.shake * .5f);
             if (cam) { cam.transform.SetPositionAndRotation(fr.position, fr.rotation); cam.fieldOfView = fr.fov; }
-            Dust(t);
+            // Con el cartel, el polvo del alzado se apaga durante el primer plano y el de la caída llega 2 s más tarde.
+            Dust(!NameCard || t < CardStart ? t : t < CardStart + CardLength ? Mathf.Min(t, 4.05f) : Mathf.Max(t - CardLength, 4.05f));
+            if (NameCard) { if (card == null) card = new M01NameCard("PerforAudora"); card.Show(t - CardStart, CardLength); }
             return fr;
         }
 
@@ -161,6 +188,7 @@ namespace Afterglow.M01
         {
             // Las brocas no se detienen de golpe: conservan su giro y frenan solas (M01BossDrill.SpinTip).
             drill.IntroPose(SpinTurns(Duration) * 360f, 0, Vector3.zero); drill.HandOffSpin(6f);
+            if (card != null) { card.Destroy(); card = null; }
             foreach (var p in puffs) if (p) Object.DestroyImmediate(p.gameObject);
             puffs.Clear(); plan.Clear();
             if (dust) Object.DestroyImmediate(dust);

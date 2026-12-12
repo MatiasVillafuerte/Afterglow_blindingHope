@@ -7449,6 +7449,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &687763640
 GameObject:
   m_ObjectHideFlags: 0
@@ -12153,9 +12154,6 @@ RectTransform:
   - {fileID: 801431493}
   - {fileID: 1994957714}
   - {fileID: 469017851}
-  - {fileID: 1106920410}
-  - {fileID: 2060447731}
-  - {fileID: 1287125734}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -12627,6 +12625,9 @@ Transform:
   - {fileID: 1854250688}
   - {fileID: 957545319}
   - {fileID: 1465004497}
+  - {fileID: 1106920410}
+  - {fileID: 2060447731}
+  - {fileID: 1287125734}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1063031342
@@ -13089,8 +13090,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
-    Interactuar"
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico    
+    E \xB7 Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
   m_sharedMaterial: {fileID: -4722050887862214412, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
@@ -13372,8 +13373,8 @@ Transform:
   m_GameObject: {fileID: 1106920409}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -643.02, y: -360, z: 0.05}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 0.6666667}
+  m_LocalPosition: {x: -4.5300293, y: 0, z: 0.075}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1919988972}
@@ -13383,7 +13384,7 @@ Transform:
   - {fileID: 2009429407}
   - {fileID: 86707421}
   - {fileID: 1991811133}
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1059429279}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1110328075
 GameObject:
@@ -15507,12 +15508,12 @@ Transform:
   m_GameObject: {fileID: 1287125733}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -642.13116, y: -360, z: 0.050000012}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 0.6666667}
+  m_LocalPosition: {x: -3.1967773, y: 0, z: 0.07500002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 438491949}
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1059429279}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1289864905
 GameObject:
@@ -21872,6 +21873,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1893186118
 GameObject:
   m_ObjectHideFlags: 0
@@ -24447,12 +24449,12 @@ Transform:
   m_GameObject: {fileID: 2060447730}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -642.57556, y: -360, z: 0.050000012}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 0.6666667}
+  m_LocalPosition: {x: -3.8633423, y: 0, z: 0.07500002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1429533955}
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1059429279}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2061803905
 GameObject:
@@ -25519,6 +25521,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &2137941899
 GameObject:
   m_ObjectHideFlags: 0

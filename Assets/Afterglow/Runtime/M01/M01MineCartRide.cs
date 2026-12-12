@@ -29,10 +29,15 @@ namespace Afterglow.M01
         class Shot { public int pass, who; public float sx, ix; public int lane = -1; public Transform ball, marker; public Vector3 from; }
         /// <summary>23 nov (diseñador): tres Lighmet por zona; los disparos se reparten entre ellos.</summary>
         public const int LighmetsPerPass = 3; const float Windup = .35f, MouthOpen = .4f;
+        /// <summary>1 dic (diseñador): en las pasadas de Lighmet del minijuego, la mitad de tiempo entre disparos.</summary>
+        public const float EveryFactor = .5f;
         static readonly Vector3[] LighmetOffset = { new Vector3(4.4f, 1.9f, -.6f), new Vector3(6.8f, 2.6f, -1.6f), new Vector3(9.2f, 2.1f, -2.6f) };
         float[] spitAt;
 
         public const float Snap = .6f, RockHeight = .9f, RockFallTime = 1f, BoulderRadius = 2.6f;
+        /// <summary>1 dic: la roca gigante cae durante ChaseDrop s y su borde se queda a ChaseMinGap m de la vagoneta al final.</summary>
+        public const float ChaseDrop = .9f, ChaseMinGap = 1.7f;
+        readonly System.Collections.Generic.HashSet<Chase> landed = new System.Collections.Generic.HashSet<Chase>(); bool chaseCamera;
         public static readonly float[] LaneZ = { 2.2f, 0f, -2.2f };
         public float speed = 7f, jumpHeight = 1.6f, gravity = 25f, laneChangeTime = .3f, startX = 2f, endX = 168f;
         public Transform cart;
@@ -53,6 +58,11 @@ namespace Afterglow.M01
         /// <summary>Total del recorrido que recibe el minero del andén (−1 si no viene de un recorrido).</summary>
         public static int LastAttemptMinerals = -1;
         public int Collected { get; private set; }
+        /// <summary>
+        /// Total que muestra el contador. 1 dic (diseñador, n.º 16): al terminar la escena, `Finish` ya suma `Collected` a
+        /// `RunMinerals`; antes el contador volvía a sumarlo durante el fundido (subía) y bajaba al entrar en la siguiente escena.
+        /// </summary>
+        public int RunTotal => finished ? RunMinerals : RunMinerals + Collected;
         public int Attempts { get; private set; }
         public int Hits { get; private set; }
         public string LastFail { get; private set; }
@@ -79,7 +89,7 @@ namespace Afterglow.M01
             up = new InputAction("Cart up", InputActionType.Button, "<Keyboard>/upArrow"); up.AddBinding("<Keyboard>/w"); up.performed += _ => { if (!testControl) laneRequested = -1; }; up.Enable();
             down = new InputAction("Cart down", InputActionType.Button, "<Keyboard>/downArrow"); down.AddBinding("<Keyboard>/s"); down.performed += _ => { if (!testControl) laneRequested = 1; }; down.Enable();
         }
-        void OnDisable() { jump?.Dispose(); up?.Dispose(); down?.Dispose(); if (rules) rules.scriptedControl = false; ShowLegs(); AfterglowCamera.RideRailHeight = null; }
+        void OnDisable() { jump?.Dispose(); up?.Dispose(); down?.Dispose(); if (rules) rules.scriptedControl = false; ShowLegs(); AfterglowCamera.RideRailHeight = null; AfterglowCamera.ShotWeight = 0; }
 
         /// <summary>Media de las vías que existen 5 m por delante (si no hay ninguna, la última conocida).</summary>
         float railFocus = float.NaN;
@@ -95,17 +105,31 @@ namespace Afterglow.M01
         {
             player = FindAnyObjectByType<AfterglowPlayer>(); rules = player.GetComponent<M01PlayerRules>();
             if (sceneIndex == 0) RunMinerals = 0;
+            M01Parallax.Attach(sceneIndex);   // 2 dic (diseñador): parallax de la opción A aprobada, con el hito de esta sección
             var canvas = new GameObject("Contador de minerales", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler)); canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay; canvas.GetComponent<Canvas>().sortingOrder = 320;
             var scaler = canvas.GetComponent<UnityEngine.UI.CanvasScaler>(); scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920, 1080);
             counter = new GameObject("Texto", typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>(); counter.transform.SetParent(canvas.transform, false);
             var r = (RectTransform)counter.transform; r.anchorMin = r.anchorMax = new Vector2(1, 1); r.pivot = new Vector2(1, 1); r.anchoredPosition = new Vector2(-40, -200); r.sizeDelta = new Vector2(620, 60);
             counter.fontSize = 38; counter.alignment = TextAlignmentOptions.MidlineRight; counter.color = new Color(1f, .93f, .75f); counter.fontStyle = FontStyles.Bold;
             if (package != null && package.t && M01Session.Instance.data.questItems.Contains(packageItem)) package.t.gameObject.SetActive(false);
+            // 1 dic (diseñador): el paquete es el dibujo de referencia (Objetos/paquete.png), no un bloque.
+            var packageArt = Resources.Load<Sprite>("UI/Imagenes/paquete");
+            if (package != null && package.t && packageArt && !package.t.Find("Dibujo del paquete"))
+            {
+                foreach (var mr in package.t.GetComponents<MeshRenderer>()) mr.enabled = false;
+                var art = new GameObject("Dibujo del paquete").AddComponent<SpriteRenderer>(); art.sprite = packageArt; art.transform.SetParent(package.t, false);
+                var ls = package.t.lossyScale; float k = 1.05f / Mathf.Max(.01f, packageArt.bounds.size.x);
+                art.transform.localScale = new Vector3(k / Mathf.Max(.01f, ls.x), k / Mathf.Max(.01f, ls.y), k / Mathf.Max(.01f, ls.z));
+                art.transform.localPosition = new Vector3(0, .1f / Mathf.Max(.01f, ls.y), 0); art.transform.rotation = Quaternion.identity;
+            }
+            // 1 dic (diseñador): la sombra que avisa de la roca que cae, en rojo.
+            var red = new MaterialPropertyBlock(); red.SetColor("_BaseColor", new Color(.85f, .07f, .05f)); red.SetColor("_Color", new Color(.85f, .07f, .05f)); red.SetColor("_EmissionColor", new Color(.5f, .02f, .01f));
+            foreach (var rf in rockfalls) if (rf.shadow) foreach (var sr in rf.shadow.GetComponentsInChildren<Renderer>(true)) sr.SetPropertyBlock(red);
             fallen = new bool[crumbles.Count]; fallX = new float[crumbles.Count];
             for (int i = 0; i < crumbles.Count; i++) { fallX[i] = crumbles[i].warnX + speed * crumbles[i].delay; if (crumbles[i].piece) crumbles[i].home = crumbles[i].piece.position; }
             killY = float.MaxValue; foreach (var s in segments) killY = Mathf.Min(killY, Mathf.Min(s.y0, s.y1)); killY -= 4;
             for (int p = 0; p < passes.Count; p++)
-                for (int k = 1; passes[p].every * k <= passes[p].duration + 1e-4f; k++) { float sx = passes[p].xIn + speed * passes[p].every * k; shots.Add(new Shot { pass = p, who = (k - 1) % LighmetsPerPass, sx = sx, ix = sx + speed * passes[p].warn }); }
+                for (int k = 1; passes[p].every * EveryFactor * k <= passes[p].duration + 1e-4f; k++) { float sx = passes[p].xIn + speed * passes[p].every * EveryFactor * k; shots.Add(new Shot { pass = p, who = (k - 1) % LighmetsPerPass, sx = sx, ix = sx + speed * passes[p].warn }); }
             lighmets = new SpriteRenderer[passes.Count * LighmetsPerPass]; spitAt = new float[lighmets.Length];
             for (int p = 0; p < lighmets.Length; p++)
             {
@@ -128,10 +152,11 @@ namespace Afterglow.M01
         /// <summary>Vuelve al principio de la escena actual. «reason» nulo = primer arranque.</summary>
         void Restart(string reason)
         {
-            if (reason != null) { Attempts++; LastFail = reason + " (x " + x.ToString("F1") + ", vía " + Lane + ", y " + y.ToString("F2") + ")"; M01Toast.Message(reason + ". La escena vuelve a empezar", 2.4f); if (sound && boom) sound.PlayOneShot(boom); }
+            if (reason != null) { Attempts++; LastFail = reason + " (x " + x.ToString("F1") + ", vía " + Lane + ", y " + y.ToString("F2") + ")"; M01Toast.Message(reason + ". La escena vuelve a empezar", 2.4f); if (Afterglow.UI.AgRoot.Active) Afterglow.UI.AgAudio.Sfx("carro_tope"); else if (sound && boom) sound.PlayOneShot(boom); }
             // 16 nov (diseñador): caer o chocar vuelve al principio de la misma escena SIN perder los minerales recogidos;
             // los ya recogidos no reaparecen. Solo el primer arranque de la escena los muestra todos.
             if (reason == null) { Collected = 0; taken.Clear(); foreach (var m in minerals) if (m.t) m.t.gameObject.SetActive(true); }
+            landed.Clear(); AfterglowCamera.ShotWeight = 0; chaseCamera = false;
             x = startX; y = Rail(1, startX) ?? 0; vy = 0; baseY = y; grounded = true; laneFrom = laneTo = 1; pr = Change; finished = false; pending.Clear();
             for (int i = 0; i < crumbles.Count; i++) { fallen[i] = false; var c = crumbles[i]; if (c.piece) { c.piece.gameObject.SetActive(true); c.piece.position = c.home; } c.fallVel = 0; }
             foreach (var rf in rockfalls) { if (rf.rock) rf.rock.gameObject.SetActive(false); if (rf.shadow) rf.shadow.gameObject.SetActive(false); }
@@ -166,9 +191,12 @@ namespace Afterglow.M01
         }
         public float? Rail(int lane, float at) => Ground(lane, at, null);
 
+        AudioSource rideLoop;
         void Update()
         {
-            counter.text = "Minerales: " + (RunMinerals + Collected);
+            // 30 nov (S3): rumor del carro durante el recorrido.
+            if (Afterglow.UI.AgRoot.Active) { bool on = !finished && Time.timeScale > 0; if (on && !rideLoop) rideLoop = Afterglow.UI.AgAudio.Loop("carro_rodar", transform, .6f); if (!on && rideLoop) { Destroy(rideLoop.gameObject); rideLoop = null; } }
+            counter.text = "Minerales: " + RunTotal;
             if (finished || Time.timeScale == 0) { jumpRequested = false; laneRequested = 0; return; }
             float dt = Time.deltaTime; if (dt <= 0) return; float dx = speed * dt;
             var fallenNext = (bool[])fallen.Clone();
@@ -190,7 +218,7 @@ namespace Afterglow.M01
             for (int i = 0; i < crumbles.Count; i++)
             {
                 var c = crumbles[i];
-                if (prevX < c.warnX && x >= c.warnX && sound && creak) sound.PlayOneShot(creak);
+                if (prevX < c.warnX && x >= c.warnX) { if (Afterglow.UI.AgRoot.Active) Afterglow.UI.AgAudio.Sfx("carro_tope", -1, .5f); else if (sound && creak) sound.PlayOneShot(creak); }
                 fallen[i] = x >= fallX[i];
                 if (!c.piece) continue;
                 if (fallen[i]) { c.fallVel += gravity * dt; c.piece.position += Vector3.down * c.fallVel * dt; if (c.piece.position.y < c.home.y - 14) c.piece.gameObject.SetActive(false); }
@@ -202,7 +230,7 @@ namespace Afterglow.M01
                 float rail = Rail(rf.lane, rf.x) ?? 0; float t = Mathf.Clamp01((x - rf.trigger) / (land - rf.trigger));
                 if (rf.shadow) { rf.shadow.gameObject.SetActive(true); rf.shadow.localScale = new Vector3(.6f + 1.1f * t, .02f, .5f + .8f * t); }
                 if (rf.rock) { rf.rock.gameObject.SetActive(true); rf.rock.position = new Vector3(rf.x, rail + RockHeight / 2 + 8f * (1 - t * t), LaneZ[rf.lane]); }
-                if (prevX < land && x >= land && sound && boom) sound.PlayOneShot(boom);
+                if (prevX < land && x >= land) { if (Afterglow.UI.AgRoot.Active) Afterglow.UI.AgAudio.Sfx("aterrizaje"); else if (sound && boom) sound.PlayOneShot(boom); }
             }
             int lane = Lane;
             // 4 vertical
@@ -241,7 +269,7 @@ namespace Afterglow.M01
             // 7 recogidas
             var c3 = new Vector3(x, y + 1f, CartZ);
             foreach (var m in minerals)
-                if (m.t && m.t.gameObject.activeSelf && !taken.Contains(m.t) && Mathf.Abs(m.t.position.x - x) < 1.2f && Vector3.Distance(m.t.position, c3) < 1.1f) { taken.Add(m.t); m.t.gameObject.SetActive(false); Collected++; }
+                if (m.t && m.t.gameObject.activeSelf && !taken.Contains(m.t) && Mathf.Abs(m.t.position.x - x) < 1.2f && Vector3.Distance(m.t.position, c3) < 1.1f) { taken.Add(m.t); m.t.gameObject.SetActive(false); Collected++; Afterglow.UI.AgAudio.Sfx("gema"); }
             if (package != null && package.t && package.t.gameObject.activeSelf && Vector3.Distance(package.t.position, c3) < 1.2f)
             {
                 package.t.gameObject.SetActive(false); var data = M01Session.Instance.data;
@@ -312,11 +340,25 @@ namespace Afterglow.M01
                 bool on = x >= ch.x0 && x <= ch.x1 + 6; if (ch.front.gameObject.activeSelf != on) ch.front.gameObject.SetActive(on);
                 if (!on) continue;
                 // 16 nov (diseñador): el derrumbe es una roca gigante que rueda detrás de la vagoneta por las tres vías.
-                float front = ch.x0 - ch.lag + ch.speed * (Mathf.Min(x, ch.x1) - ch.x0) / speed;
+                // 1 dic (diseñador): cae del techo y después rueda, acelerando sin parar: la distancia se cierra hasta casi
+                // tocar la vagoneta (ChaseMinGap) pero nunca la alcanza.
+                float cx = Mathf.Min(x, ch.x1), u = Mathf.InverseLerp(ch.x0, ch.x1, cx), since = (x - ch.x0) / Mathf.Max(.1f, speed);
+                float gap = Mathf.Lerp(ch.lag, ChaseMinGap, 1 - (1 - u) * (1 - u));
+                float front = cx - gap;
                 float ground = Rail(1, front) ?? Rail(0, front) ?? Rail(2, front) ?? y;
-                ch.front.position = new Vector3(front - BoulderRadius, ground + BoulderRadius - .3f + Mathf.Abs(Mathf.Sin(front * .9f)) * .12f, 0);
-                ch.front.rotation = Quaternion.Euler(0, 0, -front / BoulderRadius * Mathf.Rad2Deg);
+                float drop = since < ChaseDrop ? 11f * (1 - since / ChaseDrop) * (1 - since / ChaseDrop) : 0;
+                if (since >= ChaseDrop && !landed.Contains(ch)) { landed.Add(ch); M01CameraShake.Shake(.35f, .5f); Afterglow.UI.AgAudio.Sfx("carro_tope"); }
+                ch.front.position = new Vector3(front - BoulderRadius, ground + BoulderRadius - .3f + drop + (drop > 0 ? 0 : Mathf.Abs(Mathf.Sin(front * .9f)) * .12f), 0);
+                if (drop <= 0) ch.front.rotation = Quaternion.Euler(0, 0, -front / BoulderRadius * Mathf.Rad2Deg);
+                // Cámara como en la persecución de la roca de Origami King: tras el impacto gira a una toma baja detrás de la
+                // roca, mirando por la vía hacia la vagoneta; al final de la persecución vuelve a la vista lateral.
+                float w = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ChaseDrop, ChaseDrop + 1.3f, since)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.86f, 1f, u)));
+                if (x > ch.x1) w = 0;
+                var c = ch.front.position; var look = new Vector3(cx + 3.5f, ground + 1.1f, 0);
+                var camPos = new Vector3(c.x - 3.2f, ground + 3.6f, -7.6f);
+                AfterglowCamera.ShotPosition = camPos; AfterglowCamera.ShotRotation = Quaternion.LookRotation(look - camPos); AfterglowCamera.ShotWeight = w; chaseCamera = true;
             }
+            if (chaseCamera && !chases.Exists(ch => ch.front && ch.front.gameObject.activeSelf)) { AfterglowCamera.ShotWeight = 0; chaseCamera = false; }
         }
 
         /// <summary>

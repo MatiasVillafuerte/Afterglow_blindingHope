@@ -127,12 +127,9 @@ namespace Afterglow.M01
             group = root.GetComponent<CanvasGroup>(); group.alpha = 0; group.blocksRaycasts = false; group.interactable = false;
             var b = new GameObject("Bocadillo", typeof(RectTransform), typeof(Image)); b.transform.SetParent(root.transform, false);
             bubble = (RectTransform)b.transform; bubble.anchorMin = bubble.anchorMax = new Vector2(.5f, .5f); bubble.pivot = new Vector2(.5f, 0);
-            var img = b.GetComponent<Image>(); img.sprite = Round(); img.type = Image.Type.Sliced; img.color = Color.white; img.raycastTarget = false;
+            var img = b.GetComponent<Image>(); img.sprite = Round(); img.type = Image.Type.Sliced; img.pixelsPerUnitMultiplier = 28f / 31f; img.color = Color.white; img.raycastTarget = false;
             b.AddComponent<Shadow>().effectDistance = new Vector2(0, -4);
-            // Pico del bocadillo, hacia la cabeza.
-            var tail = new GameObject("Pico", typeof(RectTransform), typeof(Image)); tail.transform.SetParent(bubble, false);
-            var tr = (RectTransform)tail.transform; tr.anchorMin = tr.anchorMax = new Vector2(.5f, 0); tr.sizeDelta = new Vector2(22, 22); tr.anchoredPosition = new Vector2(0, 2); tr.localRotation = Quaternion.Euler(0, 0, 45);
-            tail.GetComponent<Image>().raycastTarget = false; tail.transform.SetAsFirstSibling();
+            // 1 dic (diseñador): óvalo completo, sin pico.
             // Tecla E: círculo oscuro con la letra blanca.
             var key = new GameObject("Tecla", typeof(RectTransform), typeof(Image)); key.transform.SetParent(bubble, false);
             var kr = (RectTransform)key.transform; kr.anchorMin = kr.anchorMax = new Vector2(0, .5f); kr.pivot = new Vector2(0, .5f); kr.sizeDelta = new Vector2(46, 46); kr.anchoredPosition = new Vector2(12, 0);

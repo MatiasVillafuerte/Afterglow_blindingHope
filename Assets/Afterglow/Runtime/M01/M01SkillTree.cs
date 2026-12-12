@@ -39,6 +39,11 @@ namespace Afterglow.M01
         }
         static void SetRank(string id, int rank) { Member.skills ??= new List<string>(); Member.skills.RemoveAll(s => s.StartsWith(id + ":")); if (rank > 0) Member.skills.Add(id + ":" + rank); }
 
+        /// <summary>30 nov (interfaz nueva): rango de un personaje concreto (se compra con las gemas del personaje examinado, C30-03).</summary>
+        public static void SetRank(M01Member m, string id, int rank) { m.skills ??= new List<string>(); m.skills.RemoveAll(s => s.StartsWith(id + ":")); if (rank > 0) m.skills.Add(id + ":" + rank); }
+        public static IEnumerable<Node> DescendantsOf(string id) => Descendants(id);
+        /// <summary>Motivo por el que no se puede editar el árbol ahora, o null si se puede.</summary>
+        public static string EditBlockedReason() => CanEdit(out var r) ? null : r;
         static bool CanEdit(out string reason)
         {
             var player = Object.FindAnyObjectByType<AfterglowPlayer>(); var rules = player ? player.GetComponent<M01PlayerRules>() : null;

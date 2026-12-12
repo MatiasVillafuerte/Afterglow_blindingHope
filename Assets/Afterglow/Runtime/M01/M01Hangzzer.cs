@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -18,6 +19,12 @@ namespace Afterglow.M01
     public sealed class M01Hangzzer : MonoBehaviour
     {
         public Vector3 anchor, ground, tunnel;
+        /// <summary>
+        /// 25 nov (prefab Prefabs/Hangzzer): anchor, ground y tunnel se leen como desplazamientos desde este objeto (que se
+        /// coloca en la mano, bajo el travesaño de su farol) y el suelo se busca debajo. Así se puede arrastrar a cualquier sala.
+        /// Las escenas montadas desde el plano lo tienen apagado (coordenadas del mundo).
+        /// </summary>
+        public bool pointsRelative;
         public float detect = 6.5f, interval = 2.5f, descend = .9f, whistle = 1.3f, exposed = 2f;  // E12: 2 s en el suelo en total
         public int maxAlive = 2, maxPerCycle = 2, maxTotal = 4;
         public GameObject reinforcementPrefab;
@@ -51,6 +58,15 @@ namespace Afterglow.M01
         void Awake()
         {
             enemy = GetComponent<AfterglowEnemy>(); enemy.stationary = true;
+            if (pointsRelative)
+            {
+                var o = transform.position; anchor += o; ground += o; tunnel += o; pointsRelative = false;
+                foreach (var h in Physics.RaycastAll(anchor, Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                {
+                    if (h.collider.transform.IsChildOf(transform) || h.collider.GetComponentInParent<AfterglowEnemy>() || h.collider.GetComponentInParent<AfterglowPlayer>()) continue;
+                    float dy = h.point.y + .05f - ground.y; ground.y += dy; tunnel.y = h.point.y; break;
+                }
+            }
             audioSource = gameObject.AddComponent<AudioSource>(); audioSource.spatialBlend = .6f;
         }
 
@@ -177,6 +193,7 @@ namespace Afterglow.M01
 
         void Whistle()
         {
+            if (Afterglow.UI.AgRoot.Active) { Afterglow.UI.AgAudio.Sfx("hangzzer_silbido"); return; }   // 30 nov (S3)
             if (!whistleClip)
             {
                 const int rate = 22050; var samples = new float[(int)(rate * .8f)];

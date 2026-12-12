@@ -872,8 +872,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
-    Interactuar"
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico    
+    E \xB7 Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
   m_sharedMaterial: {fileID: -4722050887862214412, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
@@ -15717,7 +15717,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1245780275}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0.8, y: 0, z: -3.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -15756,6 +15756,7 @@ MonoBehaviour:
   prerequisiteEvent: N1A.INTRO
   defeatedEnemy: {fileID: 0}
   giftLevel: 
+  blackCutAfter: 
 --- !u!114 &1245780278
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15788,6 +15789,7 @@ MonoBehaviour:
   prerequisiteEvent: M01.N01_ENTERED
   defeatedEnemy: {fileID: 0}
   giftLevel: 
+  blackCutAfter: N1A.03
 --- !u!212 &1245780279
 SpriteRenderer:
   serializedVersion: 3

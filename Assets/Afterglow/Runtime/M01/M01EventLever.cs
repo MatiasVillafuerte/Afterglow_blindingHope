@@ -22,7 +22,10 @@ namespace Afterglow.M01
             var dialogue = FindAnyObjectByType<M01Dialogue>(); if (dialogue && dialogue.IsOpen) return;
             var p = FindAnyObjectByType<AfterglowPlayer>(); if (!p || p.Dead) return;
             var d = p.transform.position - transform.position; if (Mathf.Abs(d.y) > verticalTolerance) return; d.y = 0; if (d.magnitude > radius) return;
-            M01Session.Instance.data.events.Add(eventId); Show(); M01Toast.Message(message, 2.2f);
+            M01Session.Instance.data.events.Add(eventId); Show(); Afterglow.UI.AgAudio.Sfx("palanca");
+            // 25 nov: si una reja abre con este evento, el aviso lo da ella al terminar de subir (uno solo, con este texto).
+            var gates = FindObjectsByType<M01Gate>().Where(g => g.eventId == eventId).ToArray();
+            if (gates.Length > 0) foreach (var g in gates) g.openedMessage = message; else M01Toast.Message(message, 2.2f);
         }
     }
 }

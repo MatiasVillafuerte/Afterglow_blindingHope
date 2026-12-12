@@ -16,18 +16,33 @@ namespace Afterglow.M01
         bool requested, opening;
         void OnEnable() { interact = new InputAction("Offer", InputActionType.Button, "<Keyboard>/e"); interact.performed += _ => { if (!dialogue.IsOpen) requested = true; }; interact.Enable(); }
         void OnDisable() { interact?.Dispose(); }
+        /// <summary>
+        /// 1 dic (diseñador): conversación con el Tío.
+        /// · Sin ofrendas: avisa de que no hay nada que dar (y, si falta aporte, Platicio recuerda a la lectora de coca).
+        /// · Con ofrendas y aporte pendiente: siempre pregunta si entregar (Sí / No), cada vez que se le habla.
+        /// · Entregadas y no alcanzan: ALT.13 y Platicio repite la pista de la lectora de coca.
+        /// · Aporte completo sin terminar la exploración: solo el mensaje de seguir explorando (ALT.09).
+        /// · Aporte completo y exploración terminada: al hablarle se pasa directo a la escena de desbloqueo.
+        /// Antes la escena se lanzaba sola en cuanto se cumplían las dos condiciones y la pregunta no siempre volvía.
+        /// </summary>
         void Update()
         {
             var data = M01Session.Instance.data;
             if (shared && !opening) quotaIndex = Mathf.Clamp(data.currentLevel - 1, 0, 4);
-            if (!data.worldClosed && !opening && data.investigated[quotaIndex] && data.contributions[quotaIndex] >= M01Progress.Quotas[quotaIndex] && !data.opened[quotaIndex]) StartCoroutine(Open());
             if (!requested) return; requested = false;
             var player = FindAnyObjectByType<AfterglowPlayer>();
-            if (!player || player.Dead || dialogue.IsOpen || Vector3.Distance(player.transform.position, transform.position) > interactionRadius) return;
+            if (opening || !player || player.Dead || dialogue.IsOpen || Vector3.Distance(player.transform.position, transform.position) > interactionRadius) return;
+            if (data.worldClosed) { Present(data.Offer(quotaIndex)); return; }
             int missing = Mathf.Max(0, M01Progress.Quotas[quotaIndex] - data.contributions[quotaIndex]);
-            if (data.worldClosed || missing == 0 || data.offerings.Count == 0) { Present(data.Offer(quotaIndex)); return; }
+            if (missing == 0)
+            {
+                if (data.opened[quotaIndex]) { dialogue.Begin(new[] { "ALT.03" }); return; }
+                if (data.investigated[quotaIndex]) { StartCoroutine(Open()); return; }
+                dialogue.Begin(new[] { "ALT.09" }); return;
+            }
+            if (data.offerings.Count == 0) { dialogue.Begin(new[] { "ALT.01" }); StartCoroutine(PlaticioHint()); return; }
             // E04: la confirmación no anticipa cuántas ofrendas tomará el Tío.
-            dialogue.BeginChoice("¿Entregar tus ofrendas al Tío?", new[] { "Entregar", "Cancelar" }, selection =>
+            dialogue.BeginChoice("¿Entregar tus ofrendas al Tío?", new[] { "Sí", "No" }, selection =>
             {
                 if (selection != 0) return;
                 // Commit only after confirmation, before presentation; held input cannot duplicate it.
@@ -36,9 +51,14 @@ namespace Afterglow.M01
         }
         void Present(M01AltarResult result)
         {
+            var data = M01Session.Instance.data;
             dialogue.BeginResolved(result.lineId, result.missing);
             if (result.rejected > 0) StartCoroutine(Reprimand());
-            if (result.lineId == "ALT.13" || result.lineId == "ALT.07") StartCoroutine(PlaticioHint());
+            if (data.worldClosed) return;
+            if (result.missing > 0) { StartCoroutine(PlaticioHint()); return; }
+            // Aporte completo: con la exploración terminada, la escena de desbloqueo; si no, el aviso de seguir explorando.
+            if (result.canOpen) StartCoroutine(Open());
+            else if (!data.investigated[quotaIndex] && !data.opened[quotaIndex]) StartCoroutine(Talk("ALT.09"));
         }
         /// <summary>E04: Platicio sugiere preguntar a la lectora de coca cuando las ofrendas no alcanzan.</summary>
         IEnumerator PlaticioHint()

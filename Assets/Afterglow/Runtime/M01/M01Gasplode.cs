@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace Afterglow.M01
@@ -23,7 +24,21 @@ namespace Afterglow.M01
         public bool WaveShown { get; private set; }
         AfterglowEnemy enemy; Transform player; float armedAt = -1, blastAt; Transform area, wave; Material areaMat, waveMat; int lastStep = -1;
         void Awake() { enemy = GetComponent<AfterglowEnemy>(); enemy.stationary = true; }
-        void Start() { player = FindAnyObjectByType<AfterglowPlayer>()?.transform; if (body && idle) body.sprite = idle; }
+        void Start()
+        {
+            player = FindAnyObjectByType<AfterglowPlayer>()?.transform; if (body && idle) body.sprite = idle;
+            // 25 nov (diseñador): el Gasplode no tiene gravedad (stationary) y se quedaba donde se colocó a mano; varios
+            // estaban hasta 17 cm bajo el suelo (N03S02–S04) y su círculo de aviso quedaba debajo, atravesando el suelo.
+            // Se apoya en el suelo que tiene debajo (o encima, si se hundió) al empezar.
+            var floor = FloorY(); if (floor.HasValue && Mathf.Abs(transform.position.y - (floor.Value + .05f)) > .01f) { var p = transform.position; p.y = floor.Value + .05f; transform.position = p; Physics.SyncTransforms(); }
+        }
+        /// <summary>Altura del suelo bajo el Gasplode (rayo desde 0,6 m por encima, hasta 1,6 m: no salta a un puente o techo), sin contar enemigos ni jugador.</summary>
+        float? FloorY()
+        {
+            foreach (var h in Physics.RaycastAll(transform.position + Vector3.up * .6f, Vector3.down, 1.6f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                if (!h.collider.GetComponentInParent<AfterglowEnemy>() && !h.collider.GetComponentInParent<AfterglowPlayer>()) return h.point.y;
+            return null;
+        }
 
         static Material Translucent(Color c) { var m = new Material(Shader.Find("Sprites/Default")); m.color = c; return m; }
 
@@ -45,15 +60,16 @@ namespace Afterglow.M01
         }
 
         void Arm()
-        {
+        { Afterglow.UI.AgAudio.Sfx("gasplode_aviso");
             State = "Alarma"; armedAt = Time.time; Flashes = 0; lastStep = -1;
             var a = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(a.GetComponent<Collider>()); a.name = "Área de la explosión";
-            a.transform.position = transform.position + Vector3.up * .04f; a.transform.localScale = new Vector3(blastRadius * 2, .01f, blastRadius * 2);
+            var fy = FloorY(); a.transform.position = new Vector3(transform.position.x, (fy ?? transform.position.y) + .04f, transform.position.z); // siempre sobre el suelo real a.transform.localScale = new Vector3(blastRadius * 2, .01f, blastRadius * 2);
             areaMat = Translucent(new Color(1, .12f, .08f, .3f)); a.GetComponent<MeshRenderer>().sharedMaterial = areaMat; area = a.transform; AreaShown = true;
         }
 
         void Explode()
         {
+            Afterglow.UI.AgAudio.Sfx("gasplode_explosion");
             State = "Explotó"; blastAt = Time.time;
             if (area) Destroy(area.gameObject);
             if (body && blast) { body.sprite = blast; body.transform.localScale = Vector3.one * 1.3f; }

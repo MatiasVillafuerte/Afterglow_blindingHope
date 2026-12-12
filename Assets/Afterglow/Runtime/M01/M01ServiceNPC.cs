@@ -42,8 +42,8 @@ namespace Afterglow.M01
         }
         void Reader()
         {
-            dialogue.BeginChoice("Hojas de coca: "+Data.offerings.Count(o=>o.kind=="Coca")+". Preparación actual: "+(Data.preparationRemaining>0?Data.preparation+" · "+Mathf.CeilToInt(Data.preparationRemaining)+" s":"ninguna")+".",new[]{"Pista · 1 hoja","Preparación · 2 hojas","Saber cuántas ofrendas faltan","Volver"},choice=>{
-                if(choice==0)Hint();else if(choice==1)Preparation();else if(choice==2)QuotaReading();
+            dialogue.BeginChoice("Hojas de coca: "+Data.offerings.Count(o=>o.kind=="Coca")+". Preparación actual: "+(Data.preparationRemaining>0?Data.preparation+" · "+Mathf.CeilToInt(Data.preparationRemaining)+" s":"ninguna")+".",new[]{"Preparación · 2 hojas","Saber cuántas ofrendas faltan","Volver"},choice=>{
+                if(choice==0)Preparation();else if(choice==1)QuotaReading(); // 1 dic (diseñador): sin «Pista»
             },"Lectora de coca");
         }
         /// <summary>E04: única fuente de la cuota. Cuesta 1 hoja de coca o 10 de dinero y lee el tramo del altar (nivel actual).</summary>

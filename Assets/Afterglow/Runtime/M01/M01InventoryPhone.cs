@@ -25,6 +25,7 @@ namespace Afterglow.M01
             if (dialogue.IsOpen) { showInventory = call = false; return; }
             if(player.GetComponent<M01PlayerRules>().BlocksControl){showInventory=call=false;return;}
             var data = M01Session.Instance.data;
+            if (Afterglow.UI.AgRoot.Active) showInventory = false;   // 30 nov: I abre el menú unificado (AgPauseMenu)
             if (showInventory)
             {
                 showInventory = false;

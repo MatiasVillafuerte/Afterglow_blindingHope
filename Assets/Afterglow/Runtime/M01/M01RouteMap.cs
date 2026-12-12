@@ -56,7 +56,9 @@ namespace Afterglow.M01
         }
         public bool Open()
         {
-            if(IsOpen||M01Expedition.Transitioning||Data.worldClosed||Data.escortActive||!Available(Data,0)||!dialogue.AcquireModal())return false;
+            // 30 nov: en la escena del selector (standalone) siempre se abre, aunque N1 aún no esté disponible (cada nodo muestra
+            // su estado); antes se quedaba la pantalla en negro sin salida.
+            if(IsOpen||M01Expedition.Transitioning||Data.worldClosed||Data.escortActive||(!standalone&&!Available(Data,0))||!dialogue.AcquireModal())return false;
             IsOpen=true;Focused=Mathf.Clamp(Data.lastMapNode-1,0,5);openingFrame=Time.frameCount;lastClicked=-1;Cursor.visible=true;Cursor.lockState=CursorLockMode.None;
             view.SetActive(false);miniature.SetActive(false);Presentation.Show(Data,Focused,CanReturn);Refresh();return true;
         }

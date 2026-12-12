@@ -55,6 +55,21 @@ namespace Afterglow.M01
             if (Data.events.Contains("N6.VICTORIA")) { drill.gameObject.SetActive(false); ending.Resume(); yield break; }
             M01PlayerRules.SaveBlocked = true;
             drill.OnStuck = Dismount; drill.OnFreed = Remount; drill.OnReleased = SpawnDrillys;
+            // 1 dic (diseñador, vídeo 00:31): al entrar se veía un instante la arena con las resistencias sobre la PerforAudora.
+            // Ahora la escena aparece ya en el primer plano de la presentación, sin resistencias.
+            if (!SkipIntro && drill && player)
+            {
+                var cam0 = Camera.main; var mounted0 = drill.transform.Find("Resistencias montadas"); if (mounted0) mounted0.gameObject.SetActive(false);
+                if (cam0)
+                {
+                    var follow0 = cam0.GetComponent<AfterglowCamera>(); if (follow0) follow0.enabled = false;
+                    originalFov = cam0.fieldOfView; var fr0 = new M01BossIntro(drill, player.transform.position).Evaluate(0);
+                    cam0.transform.SetPositionAndRotation(fr0.position, fr0.rotation); cam0.fieldOfView = fr0.fov; drill.IntroPose(fr0.spin * 360f, fr0.pitch, Vector3.zero);
+                    // Sin HUD desde el primer fotograma (la presentación los devuelve al terminar).
+                    foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+                        if (c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay && c.gameObject.scene == gameObject.scene) { c.enabled = false; preHidden.Add(c); }
+                }
+            }
             yield return null; while (M01Expedition.Transitioning) yield return null;
             if (!SkipIntro)
             {
@@ -71,23 +86,28 @@ namespace Afterglow.M01
         public static int PresentationsPlayed { get; private set; }
 
         /// <summary>
-        /// Presentación de 4,8 s (<see cref="M01BossIntro"/>): la cámara del juego se aparta, la protagonista no se mueve y la
+        /// Presentación de 6,8 s con el cartel del nombre (<see cref="M01BossIntro"/>): la cámara del juego se aparta, la protagonista no se mueve y la
         /// interfaz de pantalla se oculta; al terminar todo vuelve como estaba y las brocas frenan solas.
         /// </summary>
+        float? originalFov; readonly List<Canvas> preHidden = new List<Canvas>();
         IEnumerator Presentation()
         {
             var cam = Camera.main; if (!cam || !drill || !player) yield break;
             PresentationsPlayed++;
             var rules = player.GetComponent<M01PlayerRules>(); if (rules) rules.scriptedControl = true;
             var follow = cam.GetComponent<AfterglowCamera>(); if (follow) follow.enabled = false;
-            float fov = cam.fieldOfView;
+            float fov = originalFov ?? cam.fieldOfView; originalFov = null;
             var hidden = new List<Canvas>();
             foreach (var c in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
                 if (c.enabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay) { c.enabled = false; hidden.Add(c); }
             var intro = new M01BossIntro(drill, player.transform.position);
-            for (float t = 0; t < M01BossIntro.Duration; t += Time.deltaTime) { intro.Apply(t, cam); yield return null; }
-            intro.Apply(M01BossIntro.Duration, cam); intro.End();
+            // 1 dic: música propia de la presentación (va junto con el cartel del nombre; ambos aprobados por el diseñador el 1 dic).
+            if (M01BossIntro.NameCard && Afterglow.UI.AgRoot.Active) { Afterglow.UI.AgMusicDirector.Override = "presentacion_PerforAudora"; Afterglow.UI.AgAudio.Music("presentacion_PerforAudora", false, .05f); }
+            for (float t = 0; t < M01BossIntro.Total; t += Time.deltaTime) { intro.Apply(t, cam); yield return null; }
+            intro.Apply(M01BossIntro.Total, cam); intro.End();
+            Afterglow.UI.AgMusicDirector.Override = null;
             foreach (var c in hidden) if (c) c.enabled = true;
+            foreach (var c in preHidden) if (c) c.enabled = true; preHidden.Clear();
             cam.fieldOfView = fov;
             if (follow) { follow.enabled = true; follow.Snap(); }
             if (rules) rules.scriptedControl = false;
@@ -104,6 +124,12 @@ namespace Afterglow.M01
                 if (dialogue.IsOpen || done) break;
                 yield return null;
             }
+            while (!done) yield return null;
+        }
+        IEnumerator Timed(float seconds, params string[] lines)
+        {
+            bool done = false;
+            for (int tries = 0; tries < 600 && !done; tries++) { while (dialogue.IsOpen) yield return null; dialogue.BeginTimed(lines, seconds, () => done = true); if (dialogue.IsOpen || done) break; yield return null; }
             while (!done) yield return null;
         }
         void Say(string id) { if (said.Add(id)) M01Toast.Message(dialogue.LookupText(id), 3.2f); }
@@ -137,8 +163,15 @@ namespace Afterglow.M01
                 if (!Reachable(pos)) { var other = pos - right * s * 2 * (drill.SideWidth + 1.3f); other.y = pos.y; if (Reachable(other)) pos = other; }
                 pos = Placeable(pos);
                 var go = Instantiate(resistancePrefab, pos, Quaternion.identity); go.name = "N6.RESISTENCIA." + Phase + "." + i;
-                var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.stationary = true; e.noReward = true;
+                var e = go.GetComponent<AfterglowEnemy>(); e.maxHealth = 3; e.stationary = true; e.hopInPlace = true; e.noReward = true;
                 StartCoroutine(SetHealth(e, group[i])); exposed.Add(e);
+            }
+            // 1 dic (diseñador): al bajar saltan en su sitio. En las fases 2 y 3, un 30 % de las que bajan se comportan como una
+            // resistencia normal: persiguen, saltan y atacan.
+            if (Phase >= 2 && exposed.Count > 0)
+            {
+                int wild = Mathf.Max(1, Mathf.RoundToInt(exposed.Count * .3f));
+                foreach (var e in exposed.OrderBy(_ => Random.value).Take(wild)) { e.stationary = false; e.hopInPlace = false; }
             }
             RefreshMounted();
         }
@@ -233,19 +266,24 @@ namespace Afterglow.M01
             if (Effect == "Mejora") { Say("N6B.12"); said.Remove("N6B.12"); return; }
             if (ArenaOfferings < 5) { M01Toast.Message(dialogue.LookupText("N6B.13").Replace("{cantidad}", (5 - ArenaOfferings).ToString()), 2.6f); return; }
             ArenaOfferings -= 5; deadline = Time.time + 40;
-            if (Effect == "Perjuicio") { ClearEffect(); M01Toast.Message(dialogue.LookupText("N6B.11"), 3f); return; }
+            if (Effect == "Perjuicio") { ClearEffect(); M01Toast.Message(dialogue.LookupText("N6B.11"), 3f); M01Toast.Message("Perjuicio eliminado", 2.6f); return; }
             string[] kinds = { "Daño", "Velocidad", "Intervalo" }; buffKind = kinds[Random.Range(0, 3)];
             Effect = "Mejora"; buffUntil = Time.time + 15;
             if (buffKind == "Daño") M01PlayerRules.DamageBonus = 1; else if (buffKind == "Velocidad") M01PlayerRules.SpeedMultiplier = 1.15f; else M01PlayerRules.IntervalMultiplier = .8f;
             M01Toast.Message(dialogue.LookupText("N6B.09"), 3f);
+            // 1 dic (diseñador): en pantalla queda claro qué se ganó.
+            M01Toast.Message("Ganaste: " + (buffKind == "Daño" ? "+1 de daño" : buffKind == "Velocidad" ? "+15 % de velocidad" : "golpes más seguidos (−20 % de intervalo)") + " · 15 s", 3.4f);
+            Afterglow.UI.AgAudio.Sfx("mejora");
         }
 
         void ApplyDebuff()
         {
             ClearEffect(); Effect = "Perjuicio";
             // El daño actual es 1: el sorteo excluye su reducción (GDD 9.5).
-            if (Random.value < .5f) M01PlayerRules.SpeedMultiplier = .85f; else M01PlayerRules.IntervalMultiplier = 1.2f;
+            bool slow = Random.value < .5f; if (slow) M01PlayerRules.SpeedMultiplier = .85f; else M01PlayerRules.IntervalMultiplier = 1.2f;
             M01Toast.Message(dialogue.LookupText("N6B.10"), 3.2f);
+            // 1 dic (diseñador): en pantalla queda claro cómo te perjudicó el Tío.
+            M01Toast.Message("Perjuicio: " + (slow ? "−15 % de velocidad" : "golpes más lentos (+20 % de intervalo)") + " · entrega 5 ofrendas para quitarlo", 3.6f);
         }
 
         void ClearEffect() { Effect = "Neutral"; M01PlayerRules.DamageBonus = 0; M01PlayerRules.SpeedMultiplier = M01PlayerRules.IntervalMultiplier = 1; }
@@ -280,10 +318,10 @@ namespace Afterglow.M01
             foreach (var d in drillys) if (d) Destroy(d.gameObject); drillys.Clear();
             foreach (var r in FindObjectsByType<M01FallingRock>(FindObjectsSortMode.None)) Destroy(r.gameObject);
             if (Phase == 3) { yield return Victory(); yield break; }
+            // 1 dic (diseñador): sin los ~3 s muertos; Platicio habla en cuanto cae la última resistencia de la fase.
             M01Toast.Message("Nuevas resistencias suben al taladro", 2.6f);
-            yield return new WaitForSeconds(2f);
             if (Phase == 1) yield return Talk("N6B.05", "N6B.06");
-            else yield return Talk("N6B.08");
+            else yield return Timed(2f, "N6B.08"); // Platicio: «Parece débil, ya falta poco. Acaba con él.» (2 s, sin E)
             StartPhase(Phase + 1);
         }
 
@@ -295,7 +333,13 @@ namespace Afterglow.M01
             if (!Data.events.Contains("N6.VICTORIA")) Data.events.Add("N6.VICTORIA");
             var flash = new GameObject("Explosión").AddComponent<Light>(); flash.transform.position = drill.transform.position + Vector3.up * 2; flash.type = LightType.Point; flash.range = 14; flash.color = new Color(1, .75f, .3f);
             for (float t = 0; t < 1.2f; t += Time.deltaTime) { flash.intensity = Mathf.Sin(t / 1.2f * Mathf.PI) * 8; drill.transform.localScale = Vector3.one * (1 + t * .15f); yield return null; }
-            Destroy(flash.gameObject); var piecePos = drill.transform.position; drill.gameObject.SetActive(false);
+            Destroy(flash.gameObject); var piecePos = drill.transform.position;
+            // 1 dic (diseñador): explota en fragmentos cuadrados, los mismos que al romper una roca con el pico.
+            var drillBounds = new Bounds(drill.transform.position + Vector3.up * 1.5f, Vector3.one * 2); Material gold = null;
+            foreach (var r in drill.GetComponentsInChildren<MeshRenderer>()) { if (r.name.StartsWith("Aviso")) continue; drillBounds.Encapsulate(r.bounds); if (!gold && r.sharedMaterial) gold = r.sharedMaterial; }
+            M01BreakableRock.Burst(drillBounds, gold, 46, 2.1f, 2.4f, 2.8f, 11, rockMaterial ? new[] { rockMaterial } : null);
+            M01CameraShake.Shake(.45f, .8f); Afterglow.UI.AgAudio.Sfx("golpe_roca");
+            drill.gameObject.SetActive(false);
             M01PlayerRules.SaveBlocked = false;
             ending.Begin(piecePos);
         }

@@ -93,6 +93,19 @@ namespace Afterglow.M01
         {
             if (!placed) return;
             bool open = dialogue.IsOpen && dialogue.panel.alpha > .5f;
+            // 30 nov: con la interfaz nueva el bocadillo es el del prototipo, abajo (AgDialogueSkin); aquí solo queda el encuadre.
+            bool skin = Afterglow.UI.AgDialogueSkin.Active;
+            if (skin)
+            {
+                if (tail) tail.gameObject.SetActive(false);
+                if (open)
+                {
+                    var pc = new Vector3[4]; panel.GetWorldCorners(pc); var cv = panel.GetComponentInParent<Canvas>();
+                    float topY = RectTransformUtility.WorldToScreenPoint(cv && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null, pc[1]).y / Mathf.Max(1, Screen.height);
+                    float bottom = Mathf.Clamp(topY + .03f, .1f, .6f); AfterglowCamera.FreeViewport = new Rect(.07f, bottom, .86f, .95f - bottom);
+                }
+                goto Framing;
+            }
             // Compacto para 3 líneas; con opciones a elegir vuelve a la altura completa para que quepan.
             // 13 nov: con 1–2 opciones (altar del Tío, encargos) el bocadillo también es compacto: botones algo más bajos y juntos.
             // Con 3 o más (teléfono) vuelve a la altura completa para que quepan.
@@ -131,9 +144,10 @@ namespace Afterglow.M01
                 float top = Mathf.Clamp(bottom - .05f, .35f, .9f);
                 AfterglowCamera.FreeViewport = new Rect(.07f, .05f, .86f, top - .05f);
             }
+            Framing:
             string now = open ? dialogue.CurrentSpeaker : null;
             if (now != speaker) { speaker = now; speakerTarget = FindSpeaker(now); FocusedSpeaker = speakerTarget ? now : null; }
-            if (!open || !speakerTarget) { tail.gameObject.SetActive(false); if (framing) { AfterglowCamera.FocusOverride = null; AfterglowCamera.FramePoints = null; framing = false; } M01Occluders.Clear(); return; }
+            if (!open || !speakerTarget) { if (tail) tail.gameObject.SetActive(false); if (framing) { AfterglowCamera.FocusOverride = null; AfterglowCamera.FramePoints = null; framing = false; } M01Occluders.Clear(); return; }
             if (!cam) cam = Camera.main;
             var head = Head(speakerTarget);
             if (!player) player = FindAnyObjectByType<AfterglowPlayer>();
@@ -146,7 +160,7 @@ namespace Afterglow.M01
             // 17 nov (diseñador): lo que tape a los personajes durante el diálogo (marcos de puerta, bloques) se oculta.
             if (cam && player) M01Occluders.Hide(cam, Body(cam, player.transform.position, 1.9f).Concat(Body(cam, feet, Mathf.Max(1.2f, head.y - feet.y))).ToArray());
             // Cola: apunta a la cabeza del hablante en pantalla, dentro del ancho del bocadillo.
-            if (cam)
+            if (cam && !skin)
             {
                 var sp = cam.WorldToScreenPoint(head + Vector3.up * .15f);
                 var canvas = panel.GetComponentInParent<Canvas>(); var root = (RectTransform)canvas.transform;

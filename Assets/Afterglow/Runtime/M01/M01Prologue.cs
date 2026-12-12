@@ -14,7 +14,10 @@ namespace Afterglow.M01
             var hidden=new System.Collections.Generic.List<GameObject>();
             foreach(Transform child in rect.parent)if(child!=rect && child.name!="Fade" && child.gameObject.activeSelf){hidden.Add(child.gameObject);child.gameObject.SetActive(false);}
             var position=rect.anchoredPosition;var size=rect.sizeDelta;
-            rect.anchoredPosition=new Vector2(0,60);rect.sizeDelta=new Vector2(1180,600);
+            // 25 nov (diseñador): la carta salía cortada por arriba. M01SpeechBubble ancla el panel al borde superior,
+            // así que (0, 60) lo dejaba 60 px fuera de pantalla. Con ancla arriba se usa el mismo margen que el bocadillo.
+            bool topAnchored=rect.anchorMax.y>.99f&&rect.pivot.y>.99f;
+            rect.anchoredPosition=topAnchored?new Vector2(0,-34):new Vector2(0,60);rect.sizeDelta=new Vector2(1180,600);
             dialogue.Begin(new[]{"P01.02","P01.03"},()=>{
                 M01Session.Instance.data.events.Add("P01.LETTER");
                 rect.anchoredPosition=position;rect.sizeDelta=size;
@@ -35,6 +38,8 @@ namespace Afterglow.M01
         }
         void RingBell()
         {
+            // 30 nov (S3): el timbre sintético se sustituye por el del banco, con la misma función.
+            if (Afterglow.UI.AgRoot.Active) { Afterglow.UI.AgAudio.Sfx("timbre"); return; }
             const int rate=22050;var samples=new float[rate];
             for(int i=0;i<samples.Length;i++){float t=(float)i/rate;float f=t<.42f?880:660;float local=t<.42f?t:t-.42f;samples[i]=Mathf.Sin(t*f*Mathf.PI*2)*.15f*Mathf.Exp(-local*7);}
             var clip=AudioClip.Create("Afterglow doorbell",rate,1,rate,false);clip.SetData(samples,0);

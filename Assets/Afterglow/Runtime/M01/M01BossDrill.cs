@@ -37,8 +37,17 @@ namespace Afterglow.M01
         public float[] armSpeedScale = { 1.35f, 1.2f };
         public System.Action OnStuck, OnFreed;
         static readonly float[] Speeds = { 6, 7, 8 }, Turn = { 0, 15, 25 };
-        /// <summary>Atasco 7, 7 y 8 s (el diseñador, 16 nov: se mantienen los del GDD).</summary>
-        public float[] stuckTimes = { 7, 7, 8 };
+        /// <summary>Atasco por fase. 30 nov (diseñador): en las fases 2 y 3 se desatasca antes (antes 7, 7 y 8 s).</summary>
+        public float[] stuckTimes = { 7, 5, 6 };
+        /// <summary>30 nov (diseñador): choques contra la pared hasta atascarse. Fase 1: el primero. Fase 2: el primero no lo
+        /// atasca, vuelve al centro de un salto y embiste otra vez; se atasca en el segundo. Fase 3: tres embestidas seguidas;
+        /// tras el primer y el segundo choque se queda junto a la pared, sigue al jugador «analyzeTime» s y vuelve a embestir
+        /// desde ahí; se atasca en el tercero.</summary>
+        public int[] chargesToStick = { 1, 2, 3 };
+        public float analyzeTime = 1f;
+        int wallHits;
+        /// <summary>Choques contra la pared desde el último atasco (pruebas).</summary>
+        public int WallHits => wallHits;
         /// <summary>Al liberarse vuelve al centro de la arena (23 nov: de un salto) y desde ahí apunta (cada embestida empieza en el centro).</summary>
         public float returnSpeed = 5f;
         /// <summary>Aviso de la arena: se llama cuando el taladro se libera de un atasco (para los Drillys de las fases 2 y 3).</summary>
@@ -55,7 +64,7 @@ namespace Afterglow.M01
         public Vector3 Heading => heading;
         public Vector3 TipPosition => transform.position + heading * frontReach;
 
-        public void Begin(int newPhase) { phase = Mathf.Clamp(newPhase, 1, 3); active = true; Set("Apuntando"); }
+        public void Begin(int newPhase) { phase = Mathf.Clamp(newPhase, 1, 3); active = true; wallHits = 0; Set("Apuntando"); }
         public void Halt() { active = false; Set("Quieto"); if (warning) warning.gameObject.SetActive(false); }
         void Awake() { Capture(); }
         bool captured;
@@ -105,7 +114,7 @@ namespace Afterglow.M01
                 case "Apuntando":
                     heading = Vector3.RotateTowards(heading, ToPlayer(), 4f * Time.deltaTime, 0);
                     Face(); Pose(Vector3.zero, 0);
-                    if (StateTime > aimTime) { Set("Aviso"); ShowWarning(true); }
+                    if (StateTime > aimTime) { Set("Aviso"); ShowWarning(true); Afterglow.UI.AgAudio.Sfx("jefe_aviso"); }
                     break;
                 case "Aviso":
                     // N6 v2: dirección fija durante el aviso (antes reapuntaba desde la fase 2 y causaba derrotas injustas).
@@ -119,9 +128,15 @@ namespace Afterglow.M01
                     Face();
                     var next = transform.position + heading * Speeds[i] * Time.deltaTime;
                     var tipFlat = next + heading * frontReach - arenaCenter; tipFlat.y = 0;
-                    if (tipFlat.magnitude > arenaRadius) { Set("Atascado"); OnStuck?.Invoke(); M01Toast.Message("¡El taladro se atascó!", 2f); break; }
+                    if (tipFlat.magnitude > arenaRadius) { HitWall(i); break; }
                     transform.position = next;
                     if (Hurts(player.position, .45f)) { var p = player.GetComponent<AfterglowPlayer>(); if (p.TakeDamage(2)) Set("Retrocediendo"); }
+                    break;
+                case "Analizando":
+                    // Fase 3: junto a la pared, sigue al jugador y la franja roja muestra hacia dónde irá; después embiste.
+                    heading = Vector3.RotateTowards(heading, ToPlayer(), 4f * Time.deltaTime, 0);
+                    Face(); Pose(new Vector3(Mathf.Sin(Time.time * 45) * .05f, 0, 0), 0); ShowWarning(true);
+                    if (StateTime > analyzeTime) { Set("Embistiendo"); chargeStart = Time.time; ShowWarning(false); Pose(Vector3.zero, 0); }
                     break;
                 case "Retrocediendo":
                     if (StateTime < .5f) transform.position -= heading * 2.5f * Time.deltaTime;
@@ -148,11 +163,22 @@ namespace Afterglow.M01
                         break;
                     }
                     tj -= jumpTime;
-                    if (!landed) { landed = true; transform.position = jumpTo; Landed?.Invoke(); PushPlayerOut(); }
+                    if (!landed) { landed = true; Afterglow.UI.AgAudio.Sfx("jefe_golpe"); transform.position = jumpTo; Landed?.Invoke(); PushPlayerOut(); }
                     { float k = Mathf.Clamp01(tj / jumpLand); Pose(new Vector3(0, -.15f * (1 - k), 0), 0, 0, 1 - .2f * (1 - k)); }
                     if (tj > jumpLand) { Pose(Vector3.zero, 0); Set("Apuntando"); }
                     break;
             }
+        }
+
+        /// <summary>La punta llega a la pared: se atasca solo en el choque que toca según la fase (30 nov).</summary>
+        void HitWall(int i)
+        {
+            wallHits++;
+            M01CameraShake.Shake(.25f, .2f); Afterglow.UI.AgAudio.Sfx("jefe_golpe");
+            if (wallHits >= chargesToStick[i]) { wallHits = 0; Set("Atascado"); OnStuck?.Invoke(); M01Toast.Message("¡El taladro se atascó!", 2f); return; }
+            transform.position -= heading * 1.2f;
+            if (phase >= 3) { Set("Analizando"); return; }
+            jumpFrom = transform.position; jumpTo = new Vector3(arenaCenter.x, groundY, arenaCenter.z); Set("Volviendo");
         }
 
         /// <summary>¿Un punto toca el cuerpo (rectángulo de largo frontReach + backReach y ancho 2·halfWidth) más un margen?</summary>

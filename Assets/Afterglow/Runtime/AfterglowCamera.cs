@@ -39,6 +39,9 @@ namespace Afterglow
         public static Rect FreeViewport = new Rect(.07f, .05f, .86f, .56f);
         /// <summary>17 nov: inclinación extra durante una presentación de evento (ver la reja de N04S04 por encima de los bloques).</summary>
         public static float PitchBoost;
+        /// <summary>1 dic (diseñador, roca gigante de N5): toma especial mezclada con la cámara normal según ShotWeight (0..1).</summary>
+        public static Vector3 ShotPosition; public static Quaternion ShotRotation = Quaternion.identity; public static float ShotWeight;
+        Vector3 basePos; Quaternion baseRot; bool shotBlend;
         Camera cam;
 
         void Start() => Snap();
@@ -125,6 +128,15 @@ namespace Afterglow
             }
             if (Time.deltaTime <= 0) return;
             Target(out var position, out var rotation);
+            if (ShotWeight > .001f)
+            {
+                if (!shotBlend) { basePos = transform.position; baseRot = transform.rotation; shotBlend = true; }
+                basePos = Vector3.SmoothDamp(basePos, position, ref velocity, smoothing);
+                baseRot = Quaternion.Slerp(baseRot, rotation, 1 - Mathf.Exp(-Time.deltaTime * 6));
+                transform.SetPositionAndRotation(Vector3.Lerp(basePos, ShotPosition, ShotWeight), Quaternion.Slerp(baseRot, ShotRotation, ShotWeight));
+                return;
+            }
+            if (shotBlend) { shotBlend = false; transform.SetPositionAndRotation(basePos, baseRot); }
             transform.position = Vector3.SmoothDamp(transform.position, position, ref velocity, smoothing);
             if (followDepth || RideRailHeight.HasValue)
                 transform.rotation = Quaternion.Slerp(transform.rotation, rotation, 1 - Mathf.Exp(-Time.deltaTime * 6));

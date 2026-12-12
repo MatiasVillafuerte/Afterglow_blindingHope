@@ -29,7 +29,7 @@ namespace Afterglow.M01
         /// </summary>
         public void ApplyMember()
         {
-            bool son = Progress.activeMember == 1;
+            bool son = Progress.activeMember == 1; player.ClearBlink();
             if (!bolivianitaAnimator) bolivianitaAnimator = player.animator;
             if (son && !sonRig)
             {
@@ -39,6 +39,8 @@ namespace Afterglow.M01
                     var go = Instantiate(prefab, player.visual, false); go.name = "Figura de Platicio (piezas)";
                     var vs = player.visual.localScale; go.transform.localScale = new Vector3(1 / Mathf.Abs(vs.x), 1 / Mathf.Abs(vs.y), 1 / Mathf.Abs(vs.z));
                     sonRig = go; var rig = go.GetComponent<M01CharacterRig>(); if (rig) rig.enabled = false;
+                    // 1 dic (diseñador): reposo, salto y caída propios de Platicio (M01PlaticioStyle).
+                    var sonAnimator = go.GetComponentInChildren<Animator>(true); if (sonAnimator) sonAnimator.gameObject.AddComponent<M01PlaticioStyle>().player = player;
                     foreach (var v in go.GetComponentsInChildren<M01PickaxeVisual>(true)) v.player = player;
                 }
             }
@@ -67,7 +69,37 @@ namespace Afterglow.M01
         public M01Progress Progress => M01Session.Instance.data;
 
         void Awake() { player = GetComponent<AfterglowPlayer>();baseSpeed=player.speed; if(!GetComponent<M01SkillEffects>())gameObject.AddComponent<M01SkillEffects>(); }
-        void Start() { if (foundationTestKit) Progress.phoneOwned = true; else hasPickaxe = Progress.pickaxeOwned; player.SynchronizeWorldOneState(); }
+        void Start() { if (foundationTestKit) Progress.phoneOwned = true; else hasPickaxe = Progress.pickaxeOwned; player.SynchronizeWorldOneState(); if (Progress.activeMember == 1) ApplyMember(); } // 1 dic: al cargar con Platicio activo se ve Platicio
+        /// <summary>
+        /// 1 dic (diseñador): jugando con Platicio, el Platicio de la escena (personaje con quien se habla o que sigue) se
+        /// oculta para no verse duplicado, y vuelve al cambiar a la bolivianita.
+        /// </summary>
+        readonly System.Collections.Generic.List<GameObject> hiddenNpcPlaticio = new System.Collections.Generic.List<GameObject>(); float nextNpcCheck;
+        M01Dialogue talk;
+        void LateUpdate()
+        {
+            // 1 dic (diseñador): durante una conversación la protagonista mira a quien habla (minero, Platicio, capitán).
+            if (!talk) talk = FindAnyObjectByType<M01Dialogue>();
+            if (talk && talk.IsOpen && !player.Dead)
+            {
+                var speaker = M01CharacterRig.SpeakerRig(talk.CurrentSpeaker, transform.position);
+                if (speaker && !speaker.GetComponentInParent<AfterglowPlayer>())
+                {
+                    float dx = speaker.transform.position.x - transform.position.x;
+                    if (Mathf.Abs(dx) > .15f && Vector3.Distance(speaker.transform.position, transform.position) < 9f && Mathf.Sign(dx) != Mathf.Sign(player.visual.localScale.x)) player.RestoreWorldOneFacing(new Vector3(Mathf.Sign(dx), 0, 0));
+                }
+            }
+            if (Time.unscaledTime < nextNpcCheck) return; nextNpcCheck = Time.unscaledTime + .25f;
+            if (Progress.activeMember != 1) { foreach (var g in hiddenNpcPlaticio) if (g) g.SetActive(true); hiddenNpcPlaticio.Clear(); return; }
+            foreach (var rig in FindObjectsByType<M01CharacterRig>(FindObjectsSortMode.None))
+            {
+                if (!rig || rig.GetComponentInParent<AfterglowPlayer>() || !rig.name.Contains("Platicio")) continue;
+                var parent = rig.transform.parent;
+                bool npc = parent && (parent.GetComponent<M01DialoguePoint>() || parent.GetComponent<M01Follower>() || parent.GetComponent<SpriteRenderer>());
+                if (!npc && !rig.name.Contains("Platicio_NPC")) continue;
+                var root = npc ? parent.gameObject : rig.gameObject; root.SetActive(false); hiddenNpcPlaticio.Add(root);
+            }
+        }
         public bool CanAttack(bool grounded) => hasPickaxe && !BlocksControl && (grounded || airAttackUnlocked);
         void Update()
         {
@@ -89,8 +121,21 @@ namespace Afterglow.M01
         {
             // This local transition does not replace the level or erase permanent session data.
             if (fade) { fade.transform.SetAsLastSibling(); for (float t = 0; t < M01Expedition.FadeHalf; t += Time.unscaledDeltaTime) { fade.alpha = t / M01Expedition.FadeHalf; yield return null; } fade.alpha = 1; }
-            yield return new WaitForSecondsRealtime(.15f);
-            if(death && FindAnyObjectByType<M01Expedition>() && !FindAnyObjectByType<M01Expedition>().safeArea) { M01Expedition.RespawnLevel(); yield break; }
+            // 1 dic (diseñador): al morir, el negro dura 2 s antes del Game Over.
+            yield return new WaitForSecondsRealtime(death && Afterglow.UI.AgRoot.Active ? 2f : .15f);
+            var room = FindAnyObjectByType<M01Expedition>();
+            if (death && Afterglow.UI.AgRoot.Active)
+            {
+                // 30 nov (diseñador, C30-01): después de la transición a negro de siempre aparece la pantalla de Game Over.
+                // No se pierde nada y la partida se guarda en la primera escena del nivel (C30-02).
+                if (room && !room.safeArea && !M01Expedition.SaveAtLevelStart(out string saveError)) Debug.LogWarning("M01 autosave: " + saveError);
+                bool chosen = false, restart = false; float scale = Time.timeScale; Time.timeScale = 0;
+                Afterglow.UI.AgGameOver.Show(() => { chosen = true; restart = true; }, () => chosen = true);
+                while (!chosen) yield return null;
+                Time.timeScale = scale <= 0 ? 1 : scale;
+                if (!restart) { M01Expedition.ToTitle(); yield break; }
+            }
+            if(death && room && !room.safeArea) { M01Expedition.RespawnLevel(); yield break; }
             var controller = GetComponent<CharacterController>();
             controller.enabled = false;
             transform.position = death ? levelEntrance : sectionEntrance;

@@ -78,7 +78,17 @@ namespace Afterglow.M01
             bool talking = Talking;
             float toPlayer = player ? Vector3.Distance(Flat(player.position), Flat(mover.position)) : 99;
             if (talking) { if (player) Face(player.position.x - mover.position.x); Play("Talk"); return; }
-            if (Time.timeScale == 0) { Play("Idle"); return; }
+            // 25 nov (diseñador, vídeo de N01S01): quien escucha mira a quien habla (si está a menos de 6 m). Antes, con el
+            // diálogo abierto (tiempo parado), Platicio se quedaba mirando hacia el otro lado hasta que le tocaba hablar.
+            if (Time.timeScale == 0)
+            {
+                if (dialogue && dialogue.IsOpen)
+                {
+                    var speaker = SpeakerRig(dialogue.CurrentSpeaker, player ? player.position : mover.position);
+                    if (speaker && speaker != this && Vector3.Distance(Flat(speaker.transform.position), Flat(mover.position)) < 6f) Face(speaker.transform.position.x - mover.position.x);
+                }
+                Play("Idle"); return;
+            }
             // Si otro componente lo mueve (escolta), camina mirando hacia donde va.
             var moved = mover.position - lastPos; moved.y = 0; lastPos = mover.position;
             if (!pace && moved.magnitude > .004f) { if (Mathf.Abs(moved.x) > .002f) Face(moved.x); movingUntil = Time.time + .15f; }
@@ -205,6 +215,10 @@ namespace Afterglow.M01
             foreach (var sr in FindObjectsByType<SpriteRenderer>())
             {
                 if (!sr || !sr.sprite || sr.GetComponentInParent<AfterglowPlayer>() || sr.GetComponentInParent<M01CharacterRig>() || sr.GetComponentInChildren<M01CharacterRig>()) continue;
+                // 25 nov (diseñador): un sprite de minero apagado a propósito en la escena (p. ej. «Marca del equipo» de N03S03,
+                // que solo es un punto de historia) no es un personaje: no se sustituye. Los que muestra/oculta M01EventVisible
+                // (rescatados, escoltas) sí, porque su renderer se apaga y enciende en ejecución.
+                if (!sr.enabled && !sr.GetComponentInParent<M01EventVisible>() && !hiddenFlat.Contains(sr)) continue;
                 string sprite = sr.sprite.name, n = sr.gameObject.name;
                 string who = null;
                 // Figuras planas antiguas: «Hijo» (Platicio), «Minero» y «Capitan» (nombres de sprite de los .asset de Modelado).

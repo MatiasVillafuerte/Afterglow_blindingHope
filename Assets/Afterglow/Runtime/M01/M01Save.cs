@@ -14,7 +14,12 @@ namespace Afterglow.M01
     }
     public static class M01Save
     {
-        public static string Path=>System.IO.Path.Combine(Application.persistentDataPath,"afterglow-m01.json");
+        /// <summary>30 nov: las pruebas guardan en otro archivo (el guardado automático al morir no debe tocar la partida del diseñador).</summary>
+        public static string PathOverride;
+        public static string Path=>PathOverride??System.IO.Path.Combine(Application.persistentDataPath,"afterglow-m01.json");
+        /// <summary>30 nov: el menú de pausa (modal) guarda sin que su propia apertura cuente como diálogo abierto.</summary>
+        public static bool FromMenu;
+        public static bool AllowedFromMenu { get { FromMenu = true; try { return Allowed; } finally { FromMenu = false; } } }
         public static bool Allowed
         {
             get
@@ -22,7 +27,7 @@ namespace Afterglow.M01
                 var player=UnityEngine.Object.FindAnyObjectByType<AfterglowPlayer>();
                 var rules=player?player.GetComponent<M01PlayerRules>():null;
                 var dialogue=UnityEngine.Object.FindAnyObjectByType<M01Dialogue>();
-                return !M01PlayerRules.SaveBlocked&&player&&rules&&!player.Dead&&player.Grounded&&!rules.Recovering&&!rules.scriptedControl&&!rules.restrictedActivity&&!M01Expedition.Transitioning&&(!dialogue||!dialogue.IsOpen);
+                return !M01PlayerRules.SaveBlocked&&player&&rules&&!player.Dead&&player.Grounded&&!rules.Recovering&&!rules.scriptedControl&&!rules.restrictedActivity&&!M01Expedition.Transitioning&&(!dialogue||!dialogue.IsOpen||FromMenu);
             }
         }
         public static bool TryWrite(out string error,string file=null)
@@ -57,7 +62,7 @@ namespace Afterglow.M01
             {
                 if(!File.Exists(file)){error="No hay una partida guardada.";return false;}
                 save=JsonUtility.FromJson<M01SaveFile>(File.ReadAllText(file));
-                if(save==null||save.schema<1||save.schema>7||save.progress==null||save.progress.members==null||save.progress.members.Length!=2||save.progress.contributions==null||save.progress.contributions.Length!=5||save.progress.investigated==null||save.progress.investigated.Length!=5||save.progress.opened==null||save.progress.opened.Length!=5||string.IsNullOrEmpty(save.scene)||!save.scene.StartsWith("Assets/Afterglow/Scenes/M01/",StringComparison.Ordinal))
+                if(save==null||save.schema<1||save.schema>7||save.progress==null||save.progress.members==null||save.progress.members.Length!=2||save.progress.contributions==null||save.progress.contributions.Length!=5||save.progress.investigated==null||save.progress.investigated.Length!=5||save.progress.opened==null||save.progress.opened.Length!=5||string.IsNullOrEmpty(save.scene)||!(save.scene.StartsWith("Assets/Afterglow/Scenes/M01/",StringComparison.Ordinal)||save.scene.StartsWith("Assets/Afterglow/Scenes/M02/",StringComparison.Ordinal)))   // 2 dic: también el Mundo 2 (cueva de llegada)
                 {error="La partida es incompatible o está incompleta.";save=null;return false;}
                 if(save.progress.activeMember<0||save.progress.activeMember>=save.progress.members.Length||save.progress.members[save.progress.activeMember]==null||save.progress.members[save.progress.activeMember].maxHealth<=0){error="Datos de personaje incompatibles.";save=null;return false;}
                 Migrate(save);

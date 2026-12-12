@@ -473,17 +473,17 @@
     {
       "id": "N6A.02",
       "speaker": "{npc}",
-      "text": "¿Han oído eso?"
+      "text": "¡Auxilio!"
     },
     {
       "id": "N6A.03",
       "speaker": "{npc}",
-      "text": "¡Aquí! ¡Estamos aquí!"
+      "text": "¡Ayuda!"
     },
     {
       "id": "N6A.04",
       "speaker": "{npc}",
-      "text": "Despacio con la puerta. Ya somos suficientes aqui."
+      "text": "¡Estamos aquí!"
     },
     {
       "id": "N6A.06",
@@ -557,8 +557,8 @@
     },
     {
       "id": "N6B.08",
-      "speaker": "Sistema",
-      "text": "¿Comó se reproducen tan rápido? Acaba con ellos."
+      "speaker": "Platicio",
+      "text": "Parece débil, ya falta poco. Acaba con él."
     },
     {
       "id": "N6B.09",
@@ -978,7 +978,7 @@
     {
       "id": "N4.02~2",
       "speaker": "Platicio",
-      "text": "Es demasiadp papeleo."
+      "text": "Es demasiado papeleo."
     },
     {
       "id": "N4M.03",
@@ -1183,7 +1183,7 @@
     {
       "id": "N3M.05",
       "speaker": "Minero principiante",
-      "text": "¿Estás perdido? Yo igual, la persona que sabia el recorrido no aparece, seria muy irónico que se haya perdido."
+      "text": "¿Estás perdido? Yo igual, la persona que sabia el recorrido no aparece, seria muy irónico que se haya perdido. Seguramente fue por otra ruta, deberias ir a buscarlo en otra parte."
     },
     {
       "id": "N4.06",
@@ -1269,6 +1269,71 @@
       "id": "N1A.08",
       "speaker": "Platicio",
       "text": "¿Qué me pasa? Eres hijo de los mineros más famosos de acá, seguramente ya sabes todo esto"
+    },
+    {
+      "id": "REC.Q01",
+      "speaker": "{npc}",
+      "text": "¿Todavía andan saltando esas cosas raras? Derrota a tres en la galería y te daré la ofrenda que te guardé."
+    },
+    {
+      "id": "REC.Q02",
+      "speaker": "{npc}",
+      "text": "Mi casco sigue por el ramal de la derecha. Tráemelo, por favor; sin él no me dejan ni mirar la entrada."
+    },
+    {
+      "id": "REC.Q03",
+      "speaker": "{npc}",
+      "text": "Recuerda: dos vagonetas marcadas en su apartadero. Si no sabes cuáles son, mueve todas las que encuentres."
+    },
+    {
+      "id": "REC.Q04",
+      "speaker": "{npc}",
+      "text": "Mi caja de herramientas sigue tras las rocas del desvío alto. Rompe las rocas y tráemela, por favor."
+    },
+    {
+      "id": "REC.Q05",
+      "speaker": "{npc}",
+      "text": "¿Me llevas hasta la entrada? Yo te sigo; tú no me pierdas de vista."
+    },
+    {
+      "id": "REC.Q06",
+      "speaker": "{npc}",
+      "text": "Siguen las tres señales giradas en la galería lateral. Acomódalas para que nadie más se pierda."
+    },
+    {
+      "id": "REC.Q08",
+      "speaker": "{npc}",
+      "text": "El paquete quedó junto al recorrido de la vagoneta. Recógelo y entrégaselo a su dueña al final del recorrido."
+    },
+    {
+      "id": "REC.Q09",
+      "speaker": "{npc}",
+      "text": "La lámpara del refugio sigue apagada. Acércame el carro de la lámpara encendida, por favor."
+    },
+    {
+      "id": "REC.Q10",
+      "speaker": "{npc}",
+      "text": "Las cuatro arañas saltantes siguen rondando el cruce. Despéjalo y podremos llevar las herramientas al fondo."
+    },
+    {
+      "id": "VIA.01",
+      "speaker": "Platicio",
+      "text": "¡Llegamos! Y la vagoneta entera… casi."
+    },
+    {
+      "id": "VIA.02",
+      "speaker": "Platicio",
+      "text": "De pequeño veníamos por aquí con mi papá. Esta cueva sale cerca del pueblo."
+    },
+    {
+      "id": "VIA.03",
+      "speaker": "Platicio",
+      "text": "Guarda bien la pieza. Si alguien sabe de dónde salió esa máquina, estará allí."
+    },
+    {
+      "id": "VIA.04",
+      "speaker": "Platicio",
+      "text": "Tú primero. Yo voy detrás… por si acaso."
     }
   ]
 }

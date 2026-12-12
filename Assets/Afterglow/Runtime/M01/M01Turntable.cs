@@ -36,7 +36,7 @@ namespace Afterglow.M01
             {
                 var pivot = transform.position; var p = player.transform.position;
                 var moved = pivot + Quaternion.Euler(0, delta, 0) * (p - pivot);
-                controller.Move(new Vector3(moved.x - p.x, 0, moved.z - p.z)); Carrying = true;
+                controller.Move(new Vector3(moved.x - p.x, -.04f, moved.z - p.z)); Carrying = true; // 1 dic: con un toque hacia abajo sigue «en el suelo» y Espacio salta
             }
             transform.rotation = baseRotation * Quaternion.Euler(0, Angle, 0);
         }

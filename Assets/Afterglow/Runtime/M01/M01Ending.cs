@@ -41,9 +41,18 @@ namespace Afterglow.M01
         public void Resume()
         {
             player = FindAnyObjectByType<AfterglowPlayer>();
-            if (Data.events.Contains("FIN.VIAJE")) { ShowContinua(); step = "Continúa"; return; }
+            // 2 dic (diseñador): el destino ya no es «Continuará». Migración por significado: FIN.VIAJE = «subió a la vagoneta»;
+            // una partida guardada así continúa en la llegada al Mundo 2 (sin repetir el viaje, el jefe, la pieza ni la EXP).
+            if (Data.events.Contains("FIN.VIAJE")) { step = "Viaje"; StartCoroutine(ALaLlegada()); return; }
             if (Data.events.Contains("FIN.CONVERSACION")) { captain.SetActive(true); cartMiner.SetActive(true); Figures(); OpenPassage(false); step = "Vagoneta"; return; }
             piece.SetActive(true); step = "Pieza";
+        }
+
+        /// <summary>Partida antigua con FIN.VIAJE: espera a que termine la carga de la sala y continúa en la llegada (sin viaje).</summary>
+        IEnumerator ALaLlegada()
+        {
+            while (M01Expedition.Transitioning) yield return null;
+            Afterglow.M02.M02Llegada.DesdeViaje = false; M01Expedition.Travel(Afterglow.M02.M02Llegada.Escena, Afterglow.M02.M02Llegada.Anden);
         }
 
         void Update()
@@ -55,7 +64,8 @@ namespace Afterglow.M01
             if (!player || player.Dead || dialogue.IsOpen) return;
             if (step == "Pieza" && Near(piece, 2.2f))
             {
-                Data.GrantKeyItem("PIEZA");
+                // 1 dic (diseñador): la pieza sube al halo como el pico y el teléfono (icono en Resources/KeyItems); no se queda en el suelo.
+                Data.GrantKeyItem("PIEZA"); piece.SetActive(false);
                 StartCoroutine(Conversation());
             }
             // 16 nov: al subir a la vagoneta, corte a «Continuará» (sin pregunta).
@@ -106,6 +116,8 @@ namespace Afterglow.M01
             yield return Fade(1, .5f);
             var right = Vector3.right; var at = player.transform.position;
             captain.transform.position = new Vector3(at.x + 1.8f, captain.transform.position.y, at.z + .3f); captain.SetActive(true); Figures();
+            // 1 dic (diseñador, imagen 11): el capitán mira a la protagonista, no al otro lado.
+            foreach (var crig in captain.GetComponentsInChildren<M01CharacterRig>(true)) { crig.fixedFacing = false; crig.faceTarget = player.transform; }
             if (platicio) platicio.position = new Vector3(at.x - 1.8f, at.y, at.z + .3f);
             yield return new WaitForSecondsRealtime(.6f);
             yield return Fade(0, .5f);
@@ -150,16 +162,42 @@ namespace Afterglow.M01
             step = "Viaje"; var rules = player.GetComponent<M01PlayerRules>(); rules.scriptedControl = true;
             Data.worldClosed = true; if (!Data.events.Contains("FIN.VIAJE")) Data.events.Add("FIN.VIAJE");
             var cc = player.GetComponent<CharacterController>(); cc.enabled = false;
-            var son = new GameObject("Platicio en la vagoneta").AddComponent<SpriteRenderer>(); son.sprite = sonSprite;
-            if (platicio) platicio.gameObject.SetActive(false);
-            Vector3 a = cart.transform.position, b = cartPath ? cartPath.position : a + Vector3.right * 3;
-            for (float t = 0; t < 2.2f; t += Time.deltaTime)
+            // 1 dic (diseñador, vídeo 4): los dos (bolivianita y Platicio) van de rodillas en la vagoneta como en el minijuego de
+            // N5, avanzan, corte a negro y «Continuará». Sin la figura plana antigua de Platicio. El acompañante es quien no se
+            // controla: el Platicio de la escena o, si se juega con Platicio, una copia de la figura de la bolivianita.
+            Transform companion = null;
+            if (Data.activeMember == 1)
             {
-                var p = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, t / 2.2f));
-                cart.transform.position = p; player.transform.position = p + new Vector3(-.35f, .55f, 0); son.transform.position = p + new Vector3(.45f, .55f, 0);
+                var copy = Instantiate(player.visual.gameObject); copy.name = "Bolivianita en la vagoneta";
+                foreach (Transform c in copy.transform) if (c.name.StartsWith("Figura de Platicio")) c.gameObject.SetActive(false);
+                foreach (var r in copy.GetComponentsInChildren<SpriteRenderer>(true)) r.enabled = !r.name.StartsWith("Pickaxe") && !r.name.StartsWith("Figura de Platicio");
+                foreach (var mb in copy.GetComponentsInChildren<MonoBehaviour>(true)) if (!(mb is M01CharacterRig)) mb.enabled = false;
+                companion = copy.transform; var s0 = companion.localScale; s0.x = Mathf.Abs(s0.x); companion.localScale = s0;
+                if (platicio) platicio.gameObject.SetActive(false);
+            }
+            else if (platicio)
+            {
+                platicio.gameObject.SetActive(true); companion = platicio;
+                foreach (var dp in platicio.GetComponents<M01DialoguePoint>()) dp.enabled = false; var fol = platicio.GetComponent<M01Follower>(); if (fol) fol.enabled = false;
+                foreach (var rig in platicio.GetComponentsInChildren<M01CharacterRig>(true)) { rig.pace = false; rig.faceTarget = null; rig.fixedFacing = false; }
+            }
+            player.RestoreWorldOneFacing(Vector3.right);
+            if (player.animator) player.animator.gameObject.AddComponent<M01KneelPose>();
+            if (companion) { var anim = companion.GetComponentInChildren<Animator>(); (anim ? anim.gameObject : companion.gameObject).AddComponent<M01KneelPose>(); }
+            Vector3 a = cart.transform.position, b = cartPath ? cartPath.position : a + Vector3.right * 3;
+            var follow = FindAnyObjectByType<AfterglowCamera>(); if (follow) follow.focusX.y = Mathf.Max(follow.focusX.y, b.x + 1); // la cámara acompaña a la vagoneta por la vía nueva
+            var seatA = new Vector3(-.38f, -.27f, 0); var seatB = new Vector3(.42f, -.27f, .05f);
+            for (float t = 0; t < 2.6f; t += Time.deltaTime)
+            {
+                var p = Vector3.Lerp(a, b, Mathf.SmoothStep(0, 1, t / 2.6f));
+                cart.transform.position = p; player.transform.position = p + seatA; if (companion) companion.position = p + seatB;
+                if (companion) foreach (var rig in companion.GetComponentsInChildren<M01CharacterRig>()) if (rig.visual) { var vs = rig.visual.localScale; vs.x = Mathf.Abs(vs.x); rig.visual.localScale = vs; }
                 yield return null;
             }
-            ShowContinua(); step = "Continúa";
+            yield return Fade(1, .6f);
+            // 2 dic (diseñador): viaje de 30–45 s y llegada jugable a una cueva del Mundo 2 (Scenes/M02/M02_LLEGADA).
+            step = "Viaje"; Afterglow.M02.M02Llegada.DesdeViaje = true;
+            M01Expedition.Travel(Afterglow.M02.M02Llegada.Escena, Afterglow.M02.M02Llegada.Anden);
         }
 
         void ShowContinua()

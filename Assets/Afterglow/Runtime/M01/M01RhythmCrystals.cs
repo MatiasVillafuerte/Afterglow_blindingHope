@@ -42,7 +42,8 @@ namespace Afterglow.M01
                 lastBeat = beat; float t = (beat * beatLen) % phase;
                 bool isChange = t < 1e-3f || phase - t < 1e-3f, isWarn = false;
                 foreach (var w in warnAt) if (Mathf.Abs(t - w) < 1e-3f) isWarn = true;
-                if (audioSource) audioSource.PlayOneShot(isChange ? change : isWarn ? warn : tick);
+                if (Afterglow.UI.AgRoot.Active) Afterglow.UI.AgAudio.Sfx(isChange ? "cristal_cambio" : isWarn ? "cristal_aviso" : "cristal_pulso");   // 30 nov (S3)
+                else if (audioSource) audioSource.PlayOneShot(isChange ? change : isWarn ? warn : tick);
             }
             Apply();
         }

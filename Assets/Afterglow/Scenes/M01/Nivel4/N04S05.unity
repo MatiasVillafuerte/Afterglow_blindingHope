@@ -1380,14 +1380,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 22562024}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -1409,6 +1413,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &23768467
 GameObject:
   m_ObjectHideFlags: 0
@@ -6697,6 +6702,7 @@ MonoBehaviour:
   lineId: SYS.TOPES
   hintEvent: N2.LEVER_HINT
   radius: 1.8
+  releaseLatched: 1
 --- !u!1 &135685261
 GameObject:
   m_ObjectHideFlags: 0
@@ -12279,6 +12285,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &226288742
 GameObject:
   m_ObjectHideFlags: 0
@@ -14706,6 +14713,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &292749863
 GameObject:
   m_ObjectHideFlags: 0
@@ -21153,6 +21161,7 @@ MonoBehaviour:
   anchor: {x: -13.1, y: 7.3, z: -24.6}
   ground: {x: -13.1, y: 3.65, z: -24.6}
   tunnel: {x: -16, y: 3.6, z: -23.1}
+  pointsRelative: 0
   detect: 5
   interval: 2.5
   descend: 0.9
@@ -21196,6 +21205,7 @@ MonoBehaviour:
   money: 4
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &400563942
 GameObject:
   m_ObjectHideFlags: 0
@@ -21243,10 +21253,11 @@ MonoBehaviour:
   dialogue: {fileID: 1035580930}
   carts:
   - {fileID: 1024270481}
-  arm: {fileID: 0}
+  arm: {fileID: 2066416469}
   lineId: SYS.TOPES
   hintEvent: N2.LEVER_HINT
   radius: 1.8
+  releaseLatched: 0
 --- !u!1 &401613318
 GameObject:
   m_ObjectHideFlags: 0
@@ -21631,6 +21642,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &412938441
 GameObject:
   m_ObjectHideFlags: 0
@@ -24930,6 +24942,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &474831961
 GameObject:
   m_ObjectHideFlags: 0
@@ -27262,6 +27275,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &512578469
 GameObject:
   m_ObjectHideFlags: 0
@@ -29667,14 +29681,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 559407095}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -29696,6 +29714,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1001 &561706759
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -29808,14 +29827,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 561706761}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -29837,6 +29860,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &561749521
 GameObject:
   m_ObjectHideFlags: 0
@@ -37494,6 +37518,7 @@ Transform:
   - {fileID: 339832110}
   - {fileID: 1434181323}
   - {fileID: 1070486146}
+  - {fileID: 2066416469}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &709131443
@@ -45300,7 +45325,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f880091752cdb241af962e85c222df1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01BreakableRock
-  eventId: ROCA.N04S05.1
+  eventId: 
   questId: 
   perAttempt: 0
 --- !u!65 &854065524
@@ -47721,6 +47746,7 @@ MonoBehaviour:
   anchor: {x: 25.335, y: 3.7, z: -25.4}
   ground: {x: 25.335, y: 0.05, z: -25.4}
   tunnel: {x: 29.4, y: 0, z: -23.9}
+  pointsRelative: 0
   detect: 5
   interval: 2.5
   descend: 0.9
@@ -47764,6 +47790,7 @@ MonoBehaviour:
   money: 4
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &898656476
 GameObject:
   m_ObjectHideFlags: 0
@@ -54357,6 +54384,7 @@ MonoBehaviour:
   lift: 2.9
   duration: 0.8
   lockedMessage: "Cerrada. Busca c\xF3mo abrirla."
+  openedMessage: "La reja se abri\xF3"
 --- !u!1 &1026394483
 GameObject:
   m_ObjectHideFlags: 0
@@ -54831,6 +54859,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1035580929
 GameObject:
   m_ObjectHideFlags: 0
@@ -57065,6 +57094,7 @@ MonoBehaviour:
   anchor: {x: 1.905, y: 3.7, z: 3.4}
   ground: {x: 1.905, y: 0.05, z: 3.4}
   tunnel: {x: 2.6, y: 0, z: 4.9}
+  pointsRelative: 0
   detect: 5
   interval: 2.5
   descend: 0.9
@@ -57108,6 +57138,7 @@ MonoBehaviour:
   money: 4
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1060665051
 GameObject:
   m_ObjectHideFlags: 0
@@ -58226,14 +58257,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 1077058706}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -58255,6 +58290,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1079540692
 GameObject:
   m_ObjectHideFlags: 0
@@ -59123,8 +59159,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
-    Interactuar"
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico    
+    E \xB7 Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
   m_sharedMaterial: {fileID: -4722050887862214412, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
@@ -60176,6 +60212,7 @@ MonoBehaviour:
   anchor: {x: 21.2, y: 3.7, z: 5.8}
   ground: {x: 21.2, y: 0.05, z: 5.8}
   tunnel: {x: 18.3, y: 0, z: 7.3}
+  pointsRelative: 0
   detect: 5
   interval: 2.5
   descend: 0.9
@@ -60219,6 +60256,7 @@ MonoBehaviour:
   money: 4
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1121313844
 GameObject:
   m_ObjectHideFlags: 0
@@ -62315,7 +62353,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f880091752cdb241af962e85c222df1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01BreakableRock
-  eventId: ROCA.N04S05.1
+  eventId: 
   questId: 
   perAttempt: 0
 --- !u!65 &1163572842
@@ -65106,6 +65144,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1251684986
 GameObject:
   m_ObjectHideFlags: 0
@@ -68112,6 +68151,38 @@ Transform:
   - {fileID: 1787547768}
   m_Father: {fileID: 4072282343413477035}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1306290886
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1306290887}
+  m_Layer: 0
+  m_Name: ResetArm
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1306290887
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1306290886}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -25, y: -0.55, z: -18.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1851376836}
+  m_Father: {fileID: 2066416469}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1307629074
 GameObject:
   m_ObjectHideFlags: 0
@@ -68792,6 +68863,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1318124692
 GameObject:
   m_ObjectHideFlags: 0
@@ -73974,6 +74046,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1413048952
 GameObject:
   m_ObjectHideFlags: 0
@@ -74298,15 +74371,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 6218480520867742295, guid: 18c30c0578c36304c99c35264ba7d934, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -23.92042
+      value: -23.38
       objectReference: {fileID: 0}
     - target: {fileID: 6218480520867742295, guid: 18c30c0578c36304c99c35264ba7d934, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.831995
+      value: 0.83
       objectReference: {fileID: 0}
     - target: {fileID: 6218480520867742295, guid: 18c30c0578c36304c99c35264ba7d934, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.619052
+      value: -5.98
       objectReference: {fileID: 0}
     - target: {fileID: 6218480520867742295, guid: 18c30c0578c36304c99c35264ba7d934, type: 3}
       propertyPath: m_LocalRotation.w
@@ -82520,6 +82593,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1596308411
 GameObject:
   m_ObjectHideFlags: 0
@@ -92666,6 +92740,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1797786653
 GameObject:
   m_ObjectHideFlags: 0
@@ -94601,14 +94676,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 1836742763}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -94630,6 +94709,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1836885487
 GameObject:
   m_ObjectHideFlags: 0
@@ -96084,6 +96164,96 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3b6e73ed40bd8a746b3d80a43935f079, type: 3}
+--- !u!1 &1851376835
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1851376836}
+  - component: {fileID: 1851376838}
+  - component: {fileID: 1851376837}
+  m_Layer: 0
+  m_Name: Export_ResetArm
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1851376836
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851376835}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1306290887}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1851376837
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851376835}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 066fbb25cb4ba8a4f86c2d016e0c0708, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1851376838
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1851376835}
+  m_Mesh: {fileID: 4300000, guid: f7312aec009b5594da4ee884d4af9dcd, type: 2}
 --- !u!1001 &1851377692
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97047,6 +97217,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1868442756
 GameObject:
   m_ObjectHideFlags: 0
@@ -104837,7 +105008,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f880091752cdb241af962e85c222df1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01BreakableRock
-  eventId: ROCA.N04S05.1
+  eventId: 
   questId: 
   perAttempt: 0
 --- !u!65 &2036492787
@@ -106116,6 +106287,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &2065850578
 GameObject:
   m_ObjectHideFlags: 0
@@ -106163,6 +106335,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01CartBarrier
   openEvent: ROCA.N04S05.0
   gate: {fileID: 0}
+--- !u!1 &2066416468
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2066416469}
+  m_Layer: 0
+  m_Name: Pivote palanca de topes (B)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2066416469
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066416468}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 25, y: 0.55, z: 18.6}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1306290887}
+  m_Father: {fileID: 709131442}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2066723268
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -108710,14 +108914,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 2125797921}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -108739,6 +108947,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &2126801632
 GameObject:
   m_ObjectHideFlags: 0
@@ -109234,6 +109443,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &2136690778
 GameObject:
   m_ObjectHideFlags: 0
@@ -110539,7 +110749,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5110496963234224892}
-  m_Mesh: {fileID: 5812128396257789723, guid: d76a578ec27d7d74eab6f331f54d3d8a, type: 3}
+  m_Mesh: {fileID: 4300000, guid: dab9a5783abc168468a5eb964c1e1de6, type: 2}
 --- !u!1 &3647737065363395016
 GameObject:
   m_ObjectHideFlags: 0
@@ -111376,7 +111586,7 @@ Transform:
   m_GameObject: {fileID: 406607809781912532}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

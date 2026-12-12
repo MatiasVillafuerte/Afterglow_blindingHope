@@ -6,10 +6,13 @@ namespace Afterglow.M01
         public int referenceLevel = 1, baseExperience = 3, money = 2;
         public bool firstTutorialOffering;
         public Material material;
+        /// <summary>25 nov (prefabs de enemigos): el nivel de referencia de la EXP es el de la escena (N0X…), sea cual sea.</summary>
+        public bool levelFromScene;
         bool dropped;
         public void Drop()
         {
             if (dropped) return; dropped = true;
+            if (levelFromScene) { var sn = gameObject.scene.name; if (sn.Length >= 3 && sn[0] == 'N' && int.TryParse(sn.Substring(1, 2), out var lv)) referenceLevel = lv; }
             M01QuestNPC.RecordKill(name);
             var data = M01Session.Instance.data;
             int experience = Mathf.Max(0, baseExperience - Mathf.Max(0, data.teamLevel - referenceLevel));

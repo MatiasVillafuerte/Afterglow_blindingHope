@@ -23,6 +23,10 @@ namespace Afterglow.M01
         int releasedFrame=-1;
         float modalTimeScale;
         public bool IsOpen => conversationOpen||externalModal||Time.frameCount<=releasedFrame;
+        /// <summary>30 nov: hay una conversación (no un menú modal); la música se atenúa y se oyen murmullos.</summary>
+        public bool InConversation => conversationOpen;
+        /// <summary>30 nov: botón de opción elegido (para el bocadillo de la interfaz nueva), o −1.</summary>
+        public int SelectedSlot { get; private set; } = -1;
         public bool AcquireModal()
         {
             if(IsOpen)return false;externalModal=true;modalTimeScale=Time.timeScale;Time.timeScale=0;return true;
@@ -43,6 +47,8 @@ namespace Afterglow.M01
         /// <summary>Nombre del hablante de la línea visible, o null si no hay diálogo (E14: anima a quien habla).</summary>
         public string CurrentSpeaker => IsOpen && speakerLabel ? speakerLabel.text : null;
         public string LookupText(string id) => Array.Find(catalog.lines, line => line.id == id).text;
+        /// <summary>30 nov: ¿existe la línea en el guion? (recordatorios de encargo opcionales).</summary>
+        public bool HasLine(string id) { if (catalog == null && script) catalog = JsonUtility.FromJson<M01Script>(script.text); return catalog != null && Array.Exists(catalog.lines, line => line.id == id); }
         /// <summary>18 nov: quién dice la línea (para que la figura del minero sea del mismo tipo que habla).</summary>
         public string LookupSpeaker(string id) { if (catalog == null && script) catalog = JsonUtility.FromJson<M01Script>(script.text); var l = catalog != null ? Array.Find(catalog.lines, line => line.id == id) : null; return l != null ? l.speaker : null; }
         public void BeginChoice(string text, string[] options, Action<int> onChosen, string title = "Teléfono de minas")
@@ -62,6 +68,7 @@ namespace Afterglow.M01
             // Con más opciones que botones, la lista se desplaza alrededor de la elegida (▲/▼ indican que hay más).
             int slots=choiceLabels!=null?choiceLabels.Length:0;
             int first=hasChoices&&choices.Length>slots?Mathf.Clamp(choiceIndex-slots/2,0,choices.Length-slots):0;
+            SelectedSlot=hasChoices?choiceIndex-first:-1;
             if(choiceLabels!=null)for(int i=0;i<choiceLabels.Length;i++){
                 int option=first+i;
                 bool active=hasChoices&&option<choices.Length;choiceLabels[i].transform.parent.gameObject.SetActive(active);
@@ -78,6 +85,10 @@ namespace Afterglow.M01
             BeginText("Altar del Tío", LookupText(id).Replace("{cantidad}", missing.ToString()));
             if (IsOpen) CurrentId = id; // conserva el identificador del guion (ALT.xx) para pruebas y registros
         }
+        /// <summary>1 dic (diseñador): línea que se cierra sola a los «seconds» s, sin pulsar E (aviso de Platicio en el jefe).</summary>
+        public void BeginTimed(string[] lineIds, float seconds, Action onFinished = null) { Begin(lineIds, onFinished); if (conversationOpen) autoCloseAt = Time.unscaledTime + seconds; }
+        public bool Timed => conversationOpen && autoCloseAt > 0;
+        float autoCloseAt;
         public void BeginText(string speaker, string text, Action onFinished = null)
         {
             if (IsOpen) return;
@@ -107,7 +118,7 @@ namespace Afterglow.M01
             foreach (var id in lineIds)
                 if (Array.Find(catalog.lines, line => line.id == id) == null)
                     throw new ArgumentException("Unknown dialogue ID: " + id);
-            ids = Expand(lineIds); finished = onFinished; LineIndex = 0; choices = null;
+            ids = Expand(lineIds); finished = onFinished; LineIndex = 0; choices = null; autoCloseAt = 0;
             previousTimeScale = Time.timeScale;
             Time.timeScale = 0; conversationOpen = true; requested = false;
             panel.transform.SetAsLastSibling();
@@ -152,23 +163,48 @@ namespace Afterglow.M01
             body.overflowMode=TextOverflowModes.Page;page=1;body.pageToDisplay=page;
             UpdateChoicePresentation();
             body.ForceMeshUpdate();
-            body.maxVisibleCharacters = 0; visible = 0;
+            body.maxVisibleCharacters = 0; visible = 0; shownSoFar = 0; since = 3; pauseUntil = 0;
+            voice = Afterglow.UI.AgAudio.VoiceFor(speakerLabel ? speakerLabel.text : line.speaker);
             hint.text = "[ E ]  Completar";
+        }
+        // 30 nov (interfaz y audio aprobados): murmullos y pausas en la puntuación, como el prototipo. Una sílaba como
+        // mínimo cada 3 letras y nunca a menos de 75 ms de la anterior; nada en espacios ni signos; tras una coma se espera
+        // 4 letras y tras otro signo 9. Al acelerar el texto se oyen menos sílabas, no más.
+        int shownSoFar, since = 3; float pauseUntil, lastVoice; string voice;
+        float Cps => Afterglow.UI.AgRoot.Active ? Afterglow.UI.AgSettings.CharactersPerSecond : charactersPerSecond;
+        int Reveal(int target)
+        {
+            int shown = shownSoFar; var info = body.textInfo;
+            while (shown < target)
+            {
+                char ch = shown < info.characterCount ? info.characterInfo[shown].character : ' '; shown++; since++;
+                if (".,;:!?¿¡…".IndexOf(ch) >= 0) { pauseUntil = Time.unscaledTime + (ch == ',' ? 4 : 9) / Cps; since = 2; visible = shown; break; }
+                if (char.IsLetter(ch) && since >= 3 && Time.unscaledTime - lastVoice > .075f) { Afterglow.UI.AgAudio.Voice(voice); lastVoice = Time.unscaledTime; since = 0; }
+            }
+            shownSoFar = shown; return shown;
         }
         void Update()
         {
             if (!conversationOpen) { requested = false; return; }
-            visible += charactersPerSecond * Time.unscaledDeltaTime;
-            body.maxVisibleCharacters = Mathf.Min((int)visible, PageEnd);
+            if (Time.unscaledTime >= pauseUntil) visible += Cps * Time.unscaledDeltaTime;
+            int target = Mathf.Min((int)visible, PageEnd);
+            body.maxVisibleCharacters = target > shownSoFar ? Reveal(target) : target;
             if(choices==null)hint.text=body.maxVisibleCharacters<PageEnd?"[ E ]  Completar":"[ E ]  Siguiente";
+            if (autoCloseAt > 0)
+            {
+                hint.text = ""; requested = false;
+                if (Time.unscaledTime < autoCloseAt) return;
+                autoCloseAt = 0; conversationOpen = false; panel.alpha = 0; Time.timeScale = previousTimeScale;
+                var timedCallback = finished; finished = null; timedCallback?.Invoke(); return;
+            }
             if (!requested) return;
             requested = false;
             if (body.maxVisibleCharacters < PageEnd)
             {
-                visible = PageEnd;
+                visible = PageEnd; shownSoFar = PageEnd; pauseUntil = 0;
                 body.maxVisibleCharacters = PageEnd;
             }
-            else if(page<body.textInfo.pageCount){page++;body.pageToDisplay=page;visible=body.textInfo.pageInfo[page-1].firstCharacterIndex;body.maxVisibleCharacters=(int)visible;}
+            else if(page<body.textInfo.pageCount){page++;body.pageToDisplay=page;visible=body.textInfo.pageInfo[page-1].firstCharacterIndex;shownSoFar=(int)visible;body.maxVisibleCharacters=(int)visible;}
             else if (++LineIndex < ids.Length) ShowLine();
             else
             {

@@ -29,7 +29,13 @@ namespace Afterglow.M01
         public bool OnTrunk => !Shaped || s <= TrunkLength + .01f;
         public bool Shaped => trunk != null && trunk.Length >= 2;
         public float TrunkLength { get; private set; }
-        public bool OnPlate => Shaped ? (hasPlatePoint && Flat(transform.position - platePoint) < .32f) : Mathf.Abs(transform.position.x - plate) < .32f;
+        public bool OnPlate => Shaped ? (hasPlatePoint && (Flat(transform.position - platePoint) < .32f || AtEndPlate)) : Mathf.Abs(transform.position.x - plate) < .32f;
+        /// <summary>
+        /// 25 nov (diseñador, N04S05 bloqueado): si la placa está al final de la vía, el carro no puede centrarse en ella
+        /// (el tope lo deja a medio largo del final, 0,73 m) y nunca se activaba. Cuenta como pisada cuando el carro llega
+        /// al tope y la placa queda debajo de su caja.
+        /// </summary>
+        bool AtEndPlate => cum.Count > 0 && s >= max - .02f && PlateS >= max - .02f && Flat(transform.position - platePoint) < halfLength + .15f;
         AfterglowPlayer player; float s; bool onB;
         readonly List<Vector3> path = new List<Vector3>(); readonly List<float> cum = new List<float>();
 
@@ -41,17 +47,25 @@ namespace Afterglow.M01
         {
             player = FindAnyObjectByType<AfterglowPlayer>();
             var data = M01Session.Instance.data;
-            if (!string.IsNullOrEmpty(eventId) && data.events.Contains(eventId))
+            // 23 nov (diseñador): al morir o volver a la escena, el carro sigue donde se dejó.
+            // 25 nov (diseñador, N04S05): también el carro que ya pisó su placa. Antes, si el evento existía, volvía siempre a
+            // la placa, aunque la palanca de topes lo hubiera devuelto a su inicio. Se engancha solo si está sobre su placa.
+            var saved = data.carts != null ? data.carts.Find(c => c.id == Key) : null;
+            bool done = !string.IsNullOrEmpty(eventId) && data.events.Contains(eventId);
+            if (saved != null)
+            {
+                if (Shaped) BuildPath(saved.onB); SetS(saved.s);
+                if (done && marked && OnPlate) { SetS(PlateS); Latched = true; }
+            }
+            else if (done)
             {
                 if (Shaped && hasPlatePoint && railSwitch) { Project(platePoint, out float off); if (off > .5f) BuildPath(!railSwitch.branchB); }
                 SetS(PlateS); Latched = marked;
             }
-            else
-            {
-                // 23 nov (diseñador): al morir o volver a la escena, el carro sigue donde se dejó.
-                var saved = data.carts != null ? data.carts.Find(c => c.id == Key) : null;
-                if (saved != null) { if (Shaped) BuildPath(saved.onB); SetS(saved.s); } else SetS(start);
-            }
+            else SetS(start);
+            // 1 dic (diseñador, Q03): un carro guardado sobre su placa sin el evento (la placa lógica de N02S07 estaba 1,1 m
+            // más allá de la visible) cuenta al volver a la escena.
+            if (!done && saved != null && !string.IsNullOrEmpty(eventId) && OnPlate) { data.events.Add(eventId); if (marked) { SetS(PlateS); Latched = true; Remember(); } }
         }
 
         string Key => gameObject.scene.name + "/" + cartId;
@@ -111,7 +125,8 @@ namespace Afterglow.M01
             off = best; return bestS;
         }
 
-        public void ResetToStart() { if (Latched) return; s = start; if (Shaped && railSwitch && railSwitch.branchB != onB) BuildPath(); SetS(start); Remember(); }
+        /// <summary>Vuelve al inicio. Un carro enganchado solo vuelve con «release» (palanca «Tope A» de N04S05, 25 nov).</summary>
+        public void ResetToStart(bool release = false) { if (Latched && !release) return; Latched = false; s = start; if (Shaped && railSwitch && railSwitch.branchB != onB) BuildPath(); SetS(start); Remember(); }
 
         void SetS(float d)
         {
@@ -134,6 +149,8 @@ namespace Afterglow.M01
             }
         }
 
+        AudioSource roll; float lastRoll; bool bumped = true;
+        void LateUpdate() { if (roll && Time.time - lastRoll > .15f) { Destroy(roll.gameObject); roll = null; } }
         void Update()
         {
             if (Latched || Time.timeScale == 0 || !player || player.Dead) return;
@@ -150,6 +167,9 @@ namespace Afterglow.M01
             if (!fromBack && !fromFront) return;
             Limits(out float lo, out float hi);
             float next = Mathf.Clamp(s + Mathf.Sign(push) * speed * Time.deltaTime, Mathf.Min(lo, s), Mathf.Max(hi, s));
+            // 30 nov (S3): rumor mientras rueda y golpe seco al llegar al tope.
+            if (Mathf.Abs(next - s) > 1e-4f) { lastRoll = Time.time; bumped = false; if (!roll && Afterglow.UI.AgRoot.Active) roll = Afterglow.UI.AgAudio.Loop("carro_rodar", transform, .7f); }
+            else if (!bumped) { bumped = true; Afterglow.UI.AgAudio.Sfx("carro_tope", -1, .8f); }
             // Al volver al tronco, el carro adopta el ramal de la aguja para el siguiente empuje.
             SetS(next);
             if (Shaped && railSwitch && s <= TrunkLength + .01f && railSwitch.branchB != onB) { BuildPath(); SetS(s); }
@@ -157,8 +177,8 @@ namespace Afterglow.M01
             if (OnPlate && !string.IsNullOrEmpty(eventId))
             {
                 var data = M01Session.Instance.data;
-                if (!data.events.Contains(eventId)) { data.events.Add(eventId); if (marked) M01Toast.Message("Carro en su apartadero", 2.2f); }
-                if (marked) { SetS(PlateS); Latched = true; }
+                if (!data.events.Contains(eventId)) { data.events.Add(eventId); M01Toast.Message("Vagoneta en su lugar", 2.2f); } // 1 dic (diseñador)
+                if (marked) { SetS(PlateS); Latched = true; Remember(); }
             }
         }
     }

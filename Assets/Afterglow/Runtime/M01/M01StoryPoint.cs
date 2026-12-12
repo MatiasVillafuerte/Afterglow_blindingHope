@@ -17,6 +17,12 @@ namespace Afterglow.M01
         public AfterglowEnemy defeatedEnemy;
         /// <summary>Si no está vacío, al terminar la conversación se evalúa el regalo único de Platicio de ese nivel.</summary>
         public string giftLevel;
+        /// <summary>
+        /// 25 nov (diseñador): si no está vacío, después de esta línea hay un corte a negro (mismo fundido y duración que el
+        /// del altar) durante el que desaparecen los personajes que se van al terminar esta conversación (M01EventVisible
+        /// con el mismo evento y hideWhenEvent); al volver la imagen sigue el resto de líneas. N01S01: N1A.03, el Capitán se va.
+        /// </summary>
+        public string blackCutAfter;
         InputAction interact;
         bool requested, running;
         void OnEnable()
@@ -39,7 +45,36 @@ namespace Afterglow.M01
             if((!string.IsNullOrEmpty(prerequisiteEvent)&&!data.events.Contains(prerequisiteEvent))||(defeatedEnemy&&!defeatedEnemy.Defeated))return;
             if(!string.IsNullOrEmpty(eventId)&&data.events.Contains(eventId))return;
             running=true;
-            dialogue.Begin(lineIds,()=>{
+            int cut=string.IsNullOrEmpty(blackCutAfter)?-1:System.Array.IndexOf(lineIds,blackCutAfter);
+            if(cut>=0&&cut<lineIds.Length-1)
+            {
+                var before=new string[cut+1];System.Array.Copy(lineIds,before,cut+1);
+                var after=new string[lineIds.Length-cut-1];System.Array.Copy(lineIds,cut+1,after,0,after.Length);
+                dialogue.Begin(before,()=>StartCoroutine(BlackCut(player,after)));
+                return;
+            }
+            Converse(player,lineIds);
+        }
+        /// <summary>Corte a negro a mitad de la conversación: el diálogo sigue «abierto» (tiempo parado) mientras dura.</summary>
+        System.Collections.IEnumerator BlackCut(AfterglowPlayer player,string[] rest)
+        {
+            var rules=player?player.GetComponent<M01PlayerRules>():null;var fade=rules?rules.fade:null;
+            if(rules)rules.scriptedControl=true;
+            bool modal=dialogue.AcquireModal();
+            if(fade){fade.transform.SetAsLastSibling();for(float t=0;t<M01Expedition.FadeHalf;t+=Time.unscaledDeltaTime){fade.alpha=t/M01Expedition.FadeHalf;yield return null;}fade.alpha=1;}
+            foreach(var v in FindObjectsByType<M01EventVisible>(FindObjectsInactive.Exclude))
+                if(v.hideWhenEvent&&v.eventId==eventId)v.gameObject.SetActive(false);
+            yield return new WaitForSecondsRealtime(.1f);
+            if(fade){for(float t=0;t<M01Expedition.FadeHalf;t+=Time.unscaledDeltaTime){fade.alpha=1-t/M01Expedition.FadeHalf;yield return null;}fade.alpha=0;}
+            if(modal)dialogue.ReleaseModal();
+            while(dialogue.IsOpen)yield return null;
+            if(rules)rules.scriptedControl=false;
+            Converse(player,rest);
+        }
+        void Converse(AfterglowPlayer player,string[] ids)
+        {
+            var data=M01Session.Instance.data;
+            dialogue.Begin(ids,()=>{
                 if(!string.IsNullOrEmpty(eventId))data.events.Add(eventId);
                 if(eventId=="P02.CAPTAIN"&&!data.events.Contains("M01.WORLD_STARTED"))data.events.Add("M01.WORLD_STARTED");
                 if(givePickaxe){data.GrantKeyItem("PICO");player.GetComponent<M01PlayerRules>().hasPickaxe=true;}

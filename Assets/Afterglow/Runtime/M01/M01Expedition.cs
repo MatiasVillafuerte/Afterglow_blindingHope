@@ -47,7 +47,8 @@ namespace Afterglow.M01
         /// 13 nov: escenas ordenadas por nivel. N0xSyy → Scenes/M01/Nivelx/, PRO_* → Scenes/M01/Prologo/, el resto
         /// (menú, mapa, pueblo, base) en Scenes/M01/. Los guardados antiguos se corrigen al continuar (M01Save).
         /// </summary>
-        public static string ScenePath(string id) => "Assets/Afterglow/Scenes/M01/" + SceneFolder(id) + id + ".unity";
+        /// <summary>2 dic: las escenas del Mundo 2 (M02_*) están en Scenes/M02/.</summary>
+        public static string ScenePath(string id) => id.StartsWith("M02_") ? "Assets/Afterglow/Scenes/M02/" + id + ".unity" : "Assets/Afterglow/Scenes/M01/" + SceneFolder(id) + id + ".unity";
         public static string SceneFolder(string id) => id.Length >= 3 && id[0] == 'N' && id[1] == '0' && char.IsDigit(id[2]) ? "Nivel" + id[2] + "/" : id.StartsWith("PRO_") ? "Prologo/" : "";
         public static readonly Vector3 MineEntrance = new Vector3(-1,.05f,-5.55f);
         public static readonly Vector3 PhoneReturn = new Vector3(3,.05f,-4.6f);
@@ -155,6 +156,23 @@ namespace Afterglow.M01
             if(fade){fade.transform.SetAsLastSibling();for(float t=0;t<FadeHalf;t+=Time.unscaledDeltaTime){fade.alpha=t/FadeHalf;yield return null;}fade.alpha=1;}
             SceneManager.LoadScene(ScenePath(destination));
         }
+        /// <summary>
+        /// 30 nov (diseñador, C30-02): al morir la partida se guarda sola en la primera escena del nivel, con todo lo
+        /// conseguido y la vida al máximo (como el reinicio). Así «Volver a la pantalla de inicio» → «Continuar» no pierde nada.
+        /// </summary>
+        public static bool SaveAtLevelStart(out string error)
+        {
+            error = null; var data = M01Session.Instance.data; var room = FindAnyObjectByType<M01Expedition>();
+            if (!room || room.safeArea) { error = "No hay un nivel en curso."; return false; }
+            room.Capture();
+            foreach (var state in data.rooms) { state.enemies.Clear(); state.loot.Clear(); }
+            data.escortActive = false; data.preparationRemaining = 0; data.Active.health = data.Active.maxHealth;
+            string entrance = "N" + data.currentLevel.ToString("00") + "S01";
+            var save = new M01SaveFile { scene = ScenePath(entrance), position = SectionEntrance(entrance), facing = Vector3.right, progress = data };
+            return M01Save.WriteFile(save, M01Save.Path, out error);
+        }
+        /// <summary>Vuelve a la pantalla de inicio (desde el Game Over o el menú).</summary>
+        public static void ToTitle() { Time.timeScale = 1; Transitioning = false; M01PlayerRules.ResetTemporary(); SceneManager.LoadScene(ScenePath("M01_MENU")); }
         public static void RespawnLevel()
         {
             var data = M01Session.Instance.data;

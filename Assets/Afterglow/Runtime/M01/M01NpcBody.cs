@@ -23,7 +23,15 @@ namespace Afterglow.M01
 
         public static int Applied { get; private set; }
 
+        /// <summary>Duración de la última sustitución (ms) y número de veces; para la sonda de tirones (25 nov).</summary>
+        public static float LastApplyMs; public static int ApplyCount;
         public static void Apply()
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew(); ApplyCount++;
+            ApplyInner();
+            LastApplyMs = (float)watch.Elapsed.TotalMilliseconds;
+        }
+        static void ApplyInner()
         {
             M01CharacterRig.Swap(); // primero las figuras por piezas (E14–E17), después su cuerpo sólido
             foreach (var mb in Object.FindObjectsByType<MonoBehaviour>())

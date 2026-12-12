@@ -13,7 +13,7 @@ namespace Afterglow.M01
         void OnEnable()
         {
             interact = new InputAction("Talk", InputActionType.Button, "<Keyboard>/e");
-            interact.performed += _ => { if (!dialogue.IsOpen) requested = true; }; interact.Enable();
+            interact.performed += _ => { if (dialogue && !dialogue.IsOpen) requested = true; }; interact.Enable();
         }
         void Update()
         {

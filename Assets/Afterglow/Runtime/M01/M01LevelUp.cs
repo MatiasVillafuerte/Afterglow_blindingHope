@@ -34,6 +34,7 @@ namespace Afterglow.M01
 
         IEnumerator Show(int level)
         {
+            Afterglow.UI.AgAudio.Sfx("subir_nivel");
             var player = FindAnyObjectByType<AfterglowPlayer>();
             var banner = Banner(level); var group = banner.GetComponent<CanvasGroup>(); var panel = (RectTransform)banner.transform.GetChild(0);
             Transform halo = null; Light light = null;
@@ -46,6 +47,7 @@ namespace Afterglow.M01
             for (float t = 0; t < 2.4f; t += Time.unscaledDeltaTime)
             {
                 float a = t < .25f ? t / .25f : t > 1.9f ? 1 - (t - 1.9f) / .5f : 1;
+                if (!group || !panel) yield break;   // 30 nov: el aviso desaparece si cambia la escena a mitad
                 group.alpha = a; panel.localScale = Vector3.one * Mathf.Lerp(.8f, 1f, Mathf.Clamp01(t / .25f));
                 if (halo)
                 {

@@ -98,6 +98,7 @@ namespace Afterglow.M01
         }
         void Emerge(float distance)
         {
+            Afterglow.UI.AgAudio.Sfx("drilly");
             State = "Fuera"; stateAt = Time.time;
             facingLeft = player.position.x < transform.position.x;
             if (mound) { mound.localScale = Vector3.one; mound.gameObject.SetActive(false); }

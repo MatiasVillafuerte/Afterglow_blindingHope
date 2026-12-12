@@ -3478,6 +3478,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &143100081
 GameObject:
   m_ObjectHideFlags: 0
@@ -3800,14 +3801,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 155464334}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -3829,6 +3834,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &157255527
 GameObject:
   m_ObjectHideFlags: 0
@@ -9297,14 +9303,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 427038261}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -9326,6 +9336,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1001 &429277910
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9446,6 +9457,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1001 &430978601
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9853,14 +9865,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 438778394}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -9882,6 +9898,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &441002077
 GameObject:
   m_ObjectHideFlags: 0
@@ -10114,6 +10131,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1001 &449936954
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11904,14 +11922,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 533041759}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -11933,6 +11955,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &533697724
 GameObject:
   m_ObjectHideFlags: 0
@@ -13221,6 +13244,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &593376666
 GameObject:
   m_ObjectHideFlags: 0
@@ -14864,14 +14888,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 714096200}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -14893,6 +14921,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &719285594
 GameObject:
   m_ObjectHideFlags: 0
@@ -16931,6 +16960,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &829779533
 GameObject:
   m_ObjectHideFlags: 0
@@ -21678,8 +21708,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
-    Interactuar"
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico    
+    E \xB7 Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
   m_sharedMaterial: {fileID: -4722050887862214412, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
@@ -26045,6 +26075,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1001 &1338259940
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -34107,14 +34138,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01Lighmet
   wander: 2.5
   hover: 1.1
-  detect: 7
+  detect: 11
   interval: 2.4
   shotSpeed: 5
   windup: 0.45
   mouthOpen: 0.35
   shotDamage: 1
+  chaseSpeed: 1.8
+  keepDistance: 3
+  leash: 8
   mouth: {x: 0.14, y: 0.2}
   headHeight: 2.35
+  drawingHeight: 1.4
   body: {fileID: 1791841776}
   idle: {fileID: 21300000, guid: 6510130dcb27e904c8c266a8dd1841b1, type: 3}
   cast: {fileID: 21300000, guid: 4fdc0fbb27680204fb8b0fba2ef60942, type: 3}
@@ -34136,6 +34171,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1796267202
 GameObject:
   m_ObjectHideFlags: 0

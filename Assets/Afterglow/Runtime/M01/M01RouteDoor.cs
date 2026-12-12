@@ -33,6 +33,30 @@ namespace Afterglow.M01
             interact.Enable();
         }
         void OnDisable(){interact?.Dispose();}
+        /// <summary>
+        /// 1 dic (diseñador): toda puerta de cambio de escena lleva un muro invisible del tamaño de su marco, para no
+        /// meterse en el hueco. Se toma el hueco oscuro («Túnel» o «Hueco») más cercano; si el marco no tiene hueco (puertas
+        /// hacia la cámara), el muro va entre sus dos jambas. Fino, así que la E y las puertas de paso siguen al alcance.
+        /// </summary>
+        void Start()
+        {
+            if(transform.Find("Muro invisible de puerta"))return;
+            Vector3 p=transform.position;Bounds? box=null;float best=1.7f;var jambs=new System.Collections.Generic.List<Bounds>();
+            foreach(var r in FindObjectsByType<MeshRenderer>())
+            {
+                if(r.name!="Túnel"&&r.name!="Hueco"&&r.name!="Jamba")continue;
+                var b=r.bounds;float d=Vector3.Distance(b.ClosestPoint(p),p);
+                if(r.name=="Jamba"){if(d<2.2f)jambs.Add(b);continue;}
+                if(d<best){best=d;box=b;}
+            }
+            if(box==null&&jambs.Count>=2){var b=jambs[0];b.Encapsulate(jambs[1]);box=b;}
+            if(box==null)return;
+            var w=box.Value;var size=w.size;
+            // Plano fino: el eje delgado (x o z) se engrosa a 0,3 m; la altura va desde el suelo de la puerta.
+            if(size.x<size.z)size.x=Mathf.Max(.3f,Mathf.Min(size.x,.5f));else size.z=Mathf.Max(.3f,Mathf.Min(size.z,.5f));
+            var go=new GameObject("Muro invisible de puerta");go.transform.SetParent(transform,false);go.transform.position=w.center;go.transform.rotation=Quaternion.identity;
+            var col=go.AddComponent<BoxCollider>();var ls=go.transform.lossyScale;col.size=new Vector3(size.x/Mathf.Max(.001f,ls.x),Mathf.Max(size.y,2.6f)/Mathf.Max(.001f,ls.y),size.z/Mathf.Max(.001f,ls.z));
+        }
         void Update()
         {
             bool pressed=requested;requested=false;
@@ -56,6 +80,7 @@ namespace Afterglow.M01
                 bool first=!data.events.Contains("N3.ERROR");if(first)data.events.Add("N3.ERROR");M01Expedition.PendingLines=new[]{first?firstErrorLine:laterErrorLine};
             }
             if(!string.IsNullOrEmpty(setsEvent)&&!data.events.Contains(setsEvent))data.events.Add(setsEvent);
+            Afterglow.UI.AgAudio.Sfx("puerta");
             M01Expedition.Travel(destination,arrival,leaveExpedition,enterExpedition,fade);
         }
     }

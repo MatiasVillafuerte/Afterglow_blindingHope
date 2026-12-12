@@ -77,6 +77,15 @@ namespace Afterglow.M01
             textGo.transform.SetParent(go.transform, false);
             var text = textGo.GetComponent<TextMeshProUGUI>();
             text.fontSize = centered ? 40 : 30; text.color = new Color(.97f, .95f, .9f); text.alignment = centered ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineRight; text.raycastTarget = false;
+            if (Afterglow.UI.AgRoot.Active)
+            {
+                // 1 dic (diseñador): mismo diseño de texto que la interfaz nueva: tarjeta redondeada de papel, tinta y sombra, Nunito negrita.
+                var p = Afterglow.UI.AgPalette.Current; float h = centered ? 68 : 50;
+                background.sprite = Afterglow.UI.AgShapes.Rounded; background.type = Image.Type.Sliced; background.pixelsPerUnitMultiplier = Afterglow.UI.AgShapes.R / (h / 2); background.color = p.papel;
+                var outline = go.AddComponent<Outline>(); outline.effectColor = p.tinta; outline.effectDistance = new Vector2(2.5f, -2.5f);
+                var shadow = go.AddComponent<Shadow>(); shadow.effectColor = p.sombra; shadow.effectDistance = new Vector2(5, -5);
+                text.font = Afterglow.UI.AgFonts.NunitoBold; text.color = p.tinta; text.fontSize = centered ? 30 : 26;
+            }
             text.textWrappingMode = TextWrappingModes.NoWrap;
             var textRect = (RectTransform)textGo.transform; textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one; textRect.offsetMin = new Vector2(22, 0); textRect.offsetMax = new Vector2(-22, 0);
             var entry = new Entry { centered = centered, key = key, label = label, count = count, born = Time.unscaledTime, rect = rect, group = go.GetComponent<CanvasGroup>(), text = text, life = life };
@@ -95,7 +104,7 @@ namespace Afterglow.M01
             int side = 0, middle = 0;
             for (int i = 0; i < entries.Count; i++)
             {
-                float target = entries[i].centered ? -330 - (middle++) * 80 : -292 - (side++) * Spacing;
+                float target = entries[i].centered ? -150 - (middle++) * 80 : -292 - (side++) * Spacing;
                 if (snapNew && i == 0) entries[i].y = target + 18;
                 entries[i].y = Mathf.Lerp(entries[i].y, target, snapNew && i == 0 ? 0 : 1 - Mathf.Exp(-Time.unscaledDeltaTime * 14));
             }

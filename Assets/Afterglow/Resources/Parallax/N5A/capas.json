@@ -1,0 +1,395 @@
+{
+ "version": 1,
+ "fuente": "Tools/Prototipos/Parallax (maqueta procedural aprobada como opción A, 2 dic 2026)",
+ "alto": 1080,
+ "velocidadReferencia": 642,
+ "capas": [
+  {
+   "id": "L0",
+   "nombre": "Fondo remoto",
+   "f": 0.04,
+   "periodo": 2400,
+   "delante": false,
+   "opaca": true,
+   "piezas": [
+    {
+     "img": "n5a_L0_0",
+     "x": 0,
+     "y": 0,
+     "ax": 0,
+     "ay": 0,
+     "w": 2400,
+     "h": 1080,
+     "interior": false
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "nombre": "Relieve distante",
+   "f": 0.14,
+   "periodo": 3000,
+   "delante": false,
+   "opaca": false,
+   "piezas": [
+    {
+     "img": "n5a_L1_1",
+     "x": 0,
+     "y": 0,
+     "ax": 0,
+     "ay": 0,
+     "w": 3000,
+     "h": 1080,
+     "interior": false
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "nombre": "Roca y estructuras intermedias",
+   "f": 0.38,
+   "periodo": 3600,
+   "delante": false,
+   "opaca": false,
+   "piezas": [
+    {
+     "img": "n5a_L2_2",
+     "x": 200,
+     "y": 1080,
+     "ax": 20,
+     "ay": 880,
+     "w": 340,
+     "h": 880,
+     "interior": false
+    },
+    {
+     "img": "n5a_L2_3",
+     "x": 900,
+     "y": 1120,
+     "ax": 0,
+     "ay": 1100,
+     "w": 440,
+     "h": 1100,
+     "interior": false
+    },
+    {
+     "img": "n5a_L2_4",
+     "x": 1700,
+     "y": 1080,
+     "ax": 20,
+     "ay": 760,
+     "w": 280,
+     "h": 760,
+     "interior": false
+    },
+    {
+     "img": "n5a_L2_5",
+     "x": 2700,
+     "y": 1080,
+     "ax": 20,
+     "ay": 940,
+     "w": 400,
+     "h": 940,
+     "interior": false
+    }
+   ]
+  }
+ ],
+ "primerPlano": {
+  "suave": {
+   "id": "L4",
+   "nombre": "Primer plano (suave)",
+   "f": 1.7,
+   "periodo": 5600,
+   "delante": true,
+   "opaca": false,
+   "piezas": [
+    {
+     "img": "n5a_L4_6",
+     "x": 200,
+     "y": 1080,
+     "ax": 0,
+     "ay": 300,
+     "w": 620,
+     "h": 300,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_7",
+     "x": 1500,
+     "y": 0,
+     "ax": 0,
+     "ay": 0,
+     "w": 700,
+     "h": 190,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_8",
+     "x": 2700,
+     "y": 1080,
+     "ax": 0,
+     "ay": 240,
+     "w": 540,
+     "h": 240,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_9",
+     "x": 3700,
+     "y": -20,
+     "ax": 0,
+     "ay": 0,
+     "w": 900,
+     "h": 150,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_6",
+     "x": 4700,
+     "y": 1080,
+     "ax": 0,
+     "ay": 300,
+     "w": 620,
+     "h": 300,
+     "interior": false
+    }
+   ]
+  },
+  "marcada": {
+   "id": "L4",
+   "nombre": "Primer plano (marcada)",
+   "f": 1.7,
+   "periodo": 5600,
+   "delante": true,
+   "opaca": false,
+   "piezas": [
+    {
+     "img": "n5a_L4_6",
+     "x": 200,
+     "y": 1080,
+     "ax": 0,
+     "ay": 300,
+     "w": 620,
+     "h": 300,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_7",
+     "x": 1500,
+     "y": 0,
+     "ax": 0,
+     "ay": 0,
+     "w": 700,
+     "h": 190,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_8",
+     "x": 2700,
+     "y": 1080,
+     "ax": 0,
+     "ay": 240,
+     "w": 540,
+     "h": 240,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_9",
+     "x": 3700,
+     "y": -20,
+     "ax": 0,
+     "ay": 0,
+     "w": 900,
+     "h": 150,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_6",
+     "x": 4700,
+     "y": 1080,
+     "ax": 0,
+     "ay": 300,
+     "w": 620,
+     "h": 300,
+     "interior": false
+    },
+    {
+     "img": "n5a_L4_14",
+     "x": 1050,
+     "y": 0,
+     "ax": 80,
+     "ay": 0,
+     "w": 160,
+     "h": 286,
+     "interior": true
+    },
+    {
+     "img": "n5a_L4_15",
+     "x": 1250,
+     "y": 0,
+     "ax": 40,
+     "ay": 0,
+     "w": 80,
+     "h": 286,
+     "interior": true
+    },
+    {
+     "img": "n5a_L4_16",
+     "x": 3150,
+     "y": 1080,
+     "ax": 45,
+     "ay": 360,
+     "w": 90,
+     "h": 360,
+     "interior": true
+    },
+    {
+     "img": "n5a_L4_15",
+     "x": 4250,
+     "y": 0,
+     "ax": 40,
+     "ay": 0,
+     "w": 80,
+     "h": 286,
+     "interior": true
+    }
+   ]
+  }
+ },
+ "rayo": {
+  "img": "n5a_rayo",
+  "f": 0.55,
+  "periodo": 2600,
+  "separacion": 650,
+  "desfase": 200,
+  "alfa": [
+   0.05,
+   0.09
+  ]
+ },
+ "hitos": [
+  {
+   "seccion": "N05S02",
+   "texto": "Gran farol de la estación colgado sobre el vacío",
+   "img": "n5a_hito_17",
+   "f": 0.38,
+   "y": 0,
+   "ax": 250,
+   "ay": 0,
+   "w": 500,
+   "h": 420,
+   "tiempo": 11
+  },
+  {
+   "seccion": "N05S03",
+   "texto": "Galería con vagonetas abandonadas al fondo",
+   "img": "n5a_hito_18",
+   "f": 0.14,
+   "y": 830,
+   "ax": 0,
+   "ay": 0,
+   "w": 1820,
+   "h": 320,
+   "tiempo": 11,
+   "vagonetas": {
+    "ini": [
+     60,
+     230,
+     400
+    ],
+    "fin": 1300,
+    "pantalla": 1380,
+    "sep": 170
+   }
+  },
+  {
+   "seccion": "N05S04",
+   "texto": "Bóveda de amatista",
+   "img": "n5a_hito_19",
+   "f": 0.3,
+   "y": 1080,
+   "ax": 450,
+   "ay": 900,
+   "w": 900,
+   "h": 900,
+   "tiempo": 11
+  },
+  {
+   "seccion": "N05S05",
+   "texto": "Cascada subterránea fina",
+   "img": "n5a_hito_20",
+   "f": 0.3,
+   "y": 1120,
+   "ax": 130,
+   "ay": 1120,
+   "w": 260,
+   "h": 1120,
+   "tiempo": 11,
+   "fotogramas": [
+    "n5a_hito_20",
+    "n5a_cascada_1",
+    "n5a_cascada_2",
+    "n5a_cascada_3"
+   ]
+  },
+  {
+   "seccion": "N05S06",
+   "texto": "Tolva y maquinaria de extracción",
+   "img": "n5a_hito_21",
+   "f": 0.3,
+   "y": 1080,
+   "ax": 0,
+   "ay": 900,
+   "w": 600,
+   "h": 900,
+   "tiempo": 11
+  },
+  {
+   "seccion": "N05S07",
+   "texto": "Boca de salida con luz cálida",
+   "img": "n5a_hito_22",
+   "f": 0.38,
+   "y": 1080,
+   "ax": 0,
+   "ay": 800,
+   "w": 700,
+   "h": 800,
+   "tiempo": 11
+  }
+ ],
+ "vagonetaLejana": [
+  "n5a_vagoneta_lejana_0",
+  "n5a_vagoneta_lejana_1",
+  "n5a_vagoneta_lejana_2"
+ ],
+ "imagenes": [
+  "n5a_L0_0",
+  "n5a_L1_1",
+  "n5a_L2_2",
+  "n5a_L2_3",
+  "n5a_L2_4",
+  "n5a_L2_5",
+  "n5a_L4_6",
+  "n5a_L4_7",
+  "n5a_L4_8",
+  "n5a_L4_9",
+  "n5a_L4_14",
+  "n5a_L4_15",
+  "n5a_L4_16",
+  "n5a_rayo",
+  "n5a_hito_17",
+  "n5a_hito_18",
+  "n5a_hito_19",
+  "n5a_hito_20",
+  "n5a_cascada_1",
+  "n5a_cascada_2",
+  "n5a_cascada_3",
+  "n5a_hito_21",
+  "n5a_hito_22",
+  "n5a_vagoneta_lejana_0",
+  "n5a_vagoneta_lejana_1",
+  "n5a_vagoneta_lejana_2"
+ ],
+ "_nota": "Piezas de la maqueta procedural aprobada (N5 opción A, 2 dic 2026). Sustituir cada PNG por la ilustración final con el mismo nombre y tamaño; este archivo no cambia. Fuente: Tools/Prototipos/Parallax/js/exportar.js."
+}

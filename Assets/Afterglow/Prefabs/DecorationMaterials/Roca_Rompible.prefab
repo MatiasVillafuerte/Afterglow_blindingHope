@@ -157,6 +157,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f880091752cdb241af962e85c222df1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Afterglow.M01.M01BreakableRock
-  eventId: N02.S05.ROCA.0
+  eventId: 
   questId: 
   perAttempt: 0

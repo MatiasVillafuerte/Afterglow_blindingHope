@@ -9168,11 +9168,11 @@ Transform:
   m_GameObject: {fileID: 721992799}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.370865, z: -0, w: 0.9286868}
-  m_LocalPosition: {x: -642.1316, y: -360, z: -1.6456861}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 1.3912}
+  m_LocalPosition: {x: -3.1973877, y: 0, z: -2.4685292}
+  m_LocalScale: {x: 1, y: 1, z: 2.0868}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1303509161}
   m_LocalEulerAnglesHint: {x: 0, y: 43.538, z: 0}
 --- !u!23 &721992801
 MeshRenderer:
@@ -10320,6 +10320,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &820315609
 GameObject:
   m_ObjectHideFlags: 0
@@ -11769,6 +11770,7 @@ MonoBehaviour:
   lift: 2.9
   duration: 0.8
   lockedMessage: "Derr\xF3talos a todos para avanzar."
+  openedMessage: "La reja se abri\xF3"
 --- !u!1 &930657131
 GameObject:
   m_ObjectHideFlags: 0
@@ -12470,6 +12472,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &972398555
 GameObject:
   m_ObjectHideFlags: 0
@@ -13251,9 +13254,6 @@ RectTransform:
   - {fileID: 801431493}
   - {fileID: 1994957714}
   - {fileID: 469017851}
-  - {fileID: 721992800}
-  - {fileID: 1680774366}
-  - {fileID: 1792165562}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -14077,6 +14077,7 @@ MonoBehaviour:
   anchor: {x: 2.4, y: 3.7, z: -1.5}
   ground: {x: 2.4, y: 0.05, z: -1.5}
   tunnel: {x: 4, y: 0.65, z: 4.3}
+  pointsRelative: 0
   detect: 8
   interval: 2.5
   descend: 0.9
@@ -14120,6 +14121,7 @@ MonoBehaviour:
   money: 4
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1074489637
 GameObject:
   m_ObjectHideFlags: 0
@@ -14375,8 +14377,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico     E \xB7
-    Interactuar"
+  m_text: "Flechas/WASD \xB7 Caminar     Espacio \xB7 Saltar     X \xB7 Pico    
+    E \xB7 Interactuar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
   m_sharedMaterial: {fileID: -4722050887862214412, guid: 0436c4bcfbef8fb44b4943362a518fb2, type: 2}
@@ -17391,6 +17393,9 @@ Transform:
   - {fileID: 1760041060}
   - {fileID: 166572740}
   - {fileID: 2059781759}
+  - {fileID: 721992800}
+  - {fileID: 1680774366}
+  - {fileID: 1792165562}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1305680672
@@ -17701,6 +17706,7 @@ MonoBehaviour:
   money: 2
   firstTutorialOffering: 0
   material: {fileID: 2100000, guid: bd406602ffa7d5148a925a1c5f473879, type: 2}
+  levelFromScene: 0
 --- !u!1 &1328819829
 GameObject:
   m_ObjectHideFlags: 0
@@ -21016,11 +21022,11 @@ Transform:
   m_GameObject: {fileID: 1680774365}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.370865, z: -0, w: 0.9286868}
-  m_LocalPosition: {x: -641.81, y: -360, z: -1.95}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 1.3912}
+  m_LocalPosition: {x: -2.7149658, y: 0, z: -2.9250002}
+  m_LocalScale: {x: 1, y: 1, z: 2.0868}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1303509161}
   m_LocalEulerAnglesHint: {x: 0, y: 43.538, z: 0}
 --- !u!23 &1680774367
 MeshRenderer:
@@ -22877,11 +22883,11 @@ Transform:
   m_GameObject: {fileID: 1792165561}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.370865, z: -0, w: 0.9286868}
-  m_LocalPosition: {x: -641.4918, y: -360, z: -2.2532637}
-  m_LocalScale: {x: 0.6666667, y: 0.6666667, z: 1.3912}
+  m_LocalPosition: {x: -2.237732, y: 0, z: -3.3798957}
+  m_LocalScale: {x: 1, y: 1, z: 2.0868}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1035580931}
+  m_Father: {fileID: 1303509161}
   m_LocalEulerAnglesHint: {x: 0, y: 43.538, z: 0}
 --- !u!23 &1792165563
 MeshRenderer:

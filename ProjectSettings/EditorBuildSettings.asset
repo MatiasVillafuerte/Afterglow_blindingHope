@@ -167,5 +167,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Afterglow/Scenes/M01/Nivel5/N05S08.unity
     guid: 26532e7b5e3d3d84586a32c1e777b6d1
+  - enabled: 1
+    path: Assets/Afterglow/Scenes/M02/M02_LLEGADA.unity
+    guid: 2e3aee71a6b0cbd46a54b1a6b1cc5406
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

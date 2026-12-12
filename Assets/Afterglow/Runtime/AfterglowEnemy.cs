@@ -7,6 +7,8 @@ public class AfterglowEnemy:MonoBehaviour {
  public Transform visual;public Material rewardMaterial;
  // stationary: sin persecución ni mordida (lo mueve otro componente, p. ej. Hangzzer). noReward: refuerzos sin botín.
  public bool stationary,noReward;
+ /// <summary>1 dic (diseñador, jefe): quieta pero brincando en su sitio (resistencias que bajan a desatascar la PerforAudora).</summary>
+ public bool hopInPlace;
  /// <summary>14 nov (N4 v3): sin gravedad (Lighmet que flota sobre el vacío).</summary>
  public bool floating;
  public bool Moving {get;private set;}
@@ -18,7 +20,7 @@ public class AfterglowEnemy:MonoBehaviour {
  public void RestoreWorldOneState(int health,Vector3 position){controller.enabled=false;transform.position=position;Health=Mathf.Clamp(health,0,maxHealth);Defeated=Health==0;visual.gameObject.SetActive(!Defeated);controller.enabled=!Defeated;}
  void Update(){
   if(flashing&&Time.time>=flashUntil)SetFlash(false);
-  if(Time.timeScale==0||Defeated||player==null||player.Dead||stationary){Moving=false;return;}
+  if(Time.timeScale==0||Defeated||player==null||player.Dead||stationary){Moving=stationary&&hopInPlace&&!Defeated&&Time.timeScale>0;return;}
   Vector3 delta=player.transform.position-transform.position;Vector3 flat=new Vector3(delta.x,0,delta.z);float distance=flat.magnitude;
   float phase=Time.time-attackStart;
   if(phase<.7f){float tilt=phase<.28f?-12*phase/.28f:phase<.4f?35:Mathf.Lerp(35,0,(phase-.4f)/.3f);visual.localRotation=Quaternion.Euler(0,0,-Mathf.Sign(attackDirection.x==0?1:attackDirection.x)*tilt);
@@ -48,7 +50,12 @@ public class AfterglowEnemy:MonoBehaviour {
   if(Health>0){SetFlash(true);flashUntil=Time.time+.14f;return true;}
   Defeated=true;SetFlash(false);controller.enabled=false;visual.gameObject.SetActive(false);
   if(noReward)return true;
-  var worldLoot=GetComponent<Afterglow.M01.M01EnemyLoot>();if(worldLoot){worldLoot.Drop();return true;}
+  var worldLoot=GetComponent<Afterglow.M01.M01EnemyLoot>();
+  // 25 nov (diseñador): un enemigo arrastrado desde Prefabs/Enemy.prefab (o sus variantes) sin M01EnemyLoot soltaba los discos
+  // del prototipo, todos iguales y fuera del inventario del Mundo 1. Ahora suelta el botín normal (EXP, dinero, ofrenda con su
+  // dibujo y curativo con su color) con los valores por defecto de una resistencia (base 3, referencia 1).
+  if(!worldLoot&&Afterglow.M01.M01Session.Instance!=null){worldLoot=gameObject.AddComponent<Afterglow.M01.M01EnemyLoot>();worldLoot.material=rewardMaterial;}
+  if(worldLoot){worldLoot.Drop();return true;}
   for(int i=0;i<3;i++){Vector3 p=transform.position+new Vector3((i-1)*.55f,.6f,.45f);if(!Physics.Raycast(p,Vector3.down,out var floor,3,1<<0)){p=transform.position+Vector3.up*.6f;Physics.Raycast(p,Vector3.down,out floor,3,1<<0);}p.y=floor.point.y+.35f;
    var coin=new GameObject("EXP +1");coin.transform.position=p;var pickup=coin.AddComponent<AfterglowPickup>();pickup.player=player;
    var disc=GameObject.CreatePrimitive(PrimitiveType.Cylinder);disc.name="Flat circle";disc.transform.SetParent(coin.transform,false);disc.transform.localScale=new Vector3(.3f,.025f,.3f);disc.transform.localRotation=Quaternion.Euler(70,0,0);Destroy(disc.GetComponent<Collider>());disc.GetComponent<Renderer>().sharedMaterial=rewardMaterial;}
